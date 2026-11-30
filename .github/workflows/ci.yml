@@ -29,7 +29,6 @@ jobs:
   api:
     name: API (PHP 8.4, ${{ matrix.db.name }})
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('apps/api/composer.json') != '' }}
     strategy:
       fail-fast: false
       matrix:
