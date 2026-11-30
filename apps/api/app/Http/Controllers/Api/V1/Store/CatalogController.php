@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Store;
 
 use App\Http\Problem;
+use App\Http\Resources\AuctionItemResource;
 use App\Http\Resources\ProductResource;
+use DoleLeilao\Auction\Domain\AuctionStatus;
+use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionItemRecord;
 use DoleLeilao\Catalog\Domain\ProductStatus;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductRecord;
 use DoleLeilao\Identity\Infrastructure\BidderUser;
@@ -58,15 +61,39 @@ final class CatalogController
         ]);
     }
 
-    public function show(string $slug, string $product): JsonResponse
+    /** Produto e, se ele estiver num leilão agendado ou ao vivo, qual (a página leva o visitante até lá). */
+    public function show(Request $request, string $slug, string $product): JsonResponse
     {
         $this->resolveStore($slug);
         $record = ProductRecord::query()->with(['photos', 'category'])->where('slug', $product)
             ->where('status', '!=', ProductStatus::Draft->value)->first();
+        if ($record === null) {
+            return Problem::make(404, 'Não encontramos este produto.');
+        }
 
-        return $record === null
-            ? Problem::make(404, 'Não encontramos este produto.')
-            : response()->json(ProductResource::forPublic($record));
+        return response()->json([...ProductResource::forPublic($record)->resolve($request), 'auction' => $this->auctionOf($record)]);
+    }
+
+    /** @return array{slug: string, name: string, status: string, starts_at: string|null}|null */
+    private function auctionOf(ProductRecord $product): ?array
+    {
+        if ($product->status !== ProductStatus::InAuction) {
+            return null;
+        }
+
+        $auction = AuctionItemRecord::query()
+            ->where('product_id', $product->id)
+            ->whereHas('auction', fn ($q) => $q->whereIn('status', [AuctionStatus::Scheduled, AuctionStatus::Live])->where('visible_in_store', true))
+            ->with('auction')
+            ->latest('id')
+            ->first()?->auction;
+
+        return $auction === null ? null : [
+            'slug' => $auction->slug,
+            'name' => $auction->name,
+            'status' => $auction->status->value,
+            'starts_at' => AuctionItemResource::iso($auction->starts_at),
+        ];
     }
 
     /**

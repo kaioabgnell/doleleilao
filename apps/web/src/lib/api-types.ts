@@ -199,6 +199,15 @@ export interface Product {
   views_count: number;
   photos: ProductPhoto[];
   created_at?: string;
+  /** Loja pública, página do produto: o leilão agendado ou ao vivo em que ele está (null fora de leilão). */
+  auction?: ProductAuction | null;
+}
+
+export interface ProductAuction {
+  slug: string;
+  name: string;
+  status: "scheduled" | "live";
+  starts_at: string;
 }
 
 export interface ProductPage {

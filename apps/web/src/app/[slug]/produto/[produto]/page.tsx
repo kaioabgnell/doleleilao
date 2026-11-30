@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { FavoriteButton } from "@/components/store/favorite-button";
+import { ProductAuctionCta } from "@/components/store/product-auction-cta";
 import { ViewCounter } from "@/components/store/view-counter";
 import { ProductDetailLayout } from "@/components/store/templates/product-detail";
-import { getBidder, getFavoriteIds } from "@/lib/bidder-session";
+import type { BidderAuctionSituation } from "@/lib/api-types";
+import { bidderApi, getBidder, getFavoriteIds } from "@/lib/bidder-session";
 import { formatCents } from "@/lib/money";
 import { getProduct, getStorefront } from "@/lib/storefront";
 
@@ -34,9 +37,14 @@ async function ProductDetail({ params }: Pick<PageProps<"/[slug]/produto/[produt
   const [product, bidder, favorites, lookup] = await Promise.all([getProduct(slug, produto), getBidder(), getFavoriteIds(), getStorefront(slug)]);
   if (!product || lookup.kind !== "found") notFound();
   const favorite = favorites.includes(product.id);
+  const auction = product.status === "in_auction" ? (product.auction ?? null) : null;
+  // "Começa hoje/amanhã às 20h" usa a hora atual: com leilão, renderiza na hora da requisição.
+  if (auction) await connection();
+  const situation = auction && bidder ? await bidderApi<BidderAuctionSituation>(`/bidders/me/auctions/${encodeURIComponent(auction.slug)}`) : null;
 
-  const notice =
-    product.status === "in_auction" ? (
+  const notice = auction ? (
+    <ProductAuctionCta slug={slug} auction={auction} loggedIn={bidder !== null} participating={situation?.ok ? situation.data.participating : false} />
+  ) : product.status === "in_auction" ? (
       <p className="rounded-card border border-state-live/30 bg-state-live/5 p-4 text-sm">
         Este produto está num leilão.{" "}
         <Link href={`/${slug}/leiloes`} className="font-semibold text-store-link underline-offset-4 hover:underline">

@@ -542,3 +542,24 @@ describe('taxa na página do leilão (D-58)', function () {
             ->assertJsonPath('fee', null);
     });
 });
+
+describe('produto em leilão na loja', function () {
+    it('a página do produto diz em qual leilão ele está, para levar o visitante até lá', function () {
+        ['auth' => $auth, 'auction' => $auction, 'products' => [$p1]] = scheduledAuction();
+        $loose = createProduct($auth, ['title' => 'Cartier Tank']);
+        $product = fn (string $slug) => test()->withoutToken()->getJson("/api/v1/storefronts/leiloes-silva/products/{$slug}")->assertOk();
+
+        $product($p1['slug'])
+            ->assertJsonPath('status', 'in_auction')
+            ->assertJsonPath('auction', [
+                'slug' => $auction['slug'],
+                'name' => 'Relógios de Coleção',
+                'status' => 'scheduled',
+                'starts_at' => '2026-11-21T23:00:00.000Z',
+            ]);
+        $product($loose['slug'])->assertJsonPath('auction', null);
+
+        as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$auction['id']}/start")->assertOk();
+        $product($p1['slug'])->assertJsonPath('auction.status', 'live');
+    });
+});

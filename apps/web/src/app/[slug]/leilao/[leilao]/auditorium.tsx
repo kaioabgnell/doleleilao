@@ -9,7 +9,7 @@ import { Countdown } from "@/components/auction/countdown";
 import { FeeLine } from "@/components/auction/fee-line";
 import { ItemStatusBadge, LiveBadge } from "@/components/auction/status-badges";
 import { HighlightFeed } from "@/components/chat/highlight-feed";
-import { storeButton, storeButtonOutline, storeInput } from "@/components/store/store-ui";
+import { StoreNotice, storeButton, storeButtonOutline, storeInput } from "@/components/store/store-ui";
 import { YouTubeFacade } from "@/components/store/youtube-facade";
 import type { AuctionFee, AuctionItem, AuctionState, AwardFee, BidderAuctionSituation, PublicAuction } from "@/lib/api-types";
 import { formatAuctionDate, formatRelativeStart } from "@/lib/auction-time";
@@ -479,7 +479,31 @@ function BeforeStart({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [joined, setJoined] = useState(false);
   const [soon] = useState(() => Date.parse(auction.starts_at) - Date.now() < 86_400_000);
+
+  // Veio do "Participar do leilão" da página do produto (direto ou depois de entrar/criar a conta):
+  // marca a presença uma vez e limpa o endereço, para atualizar a página não repetir.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("participar") !== "1") return;
+    url.searchParams.delete("participar");
+    url.searchParams.delete("bem-vindo");
+    window.history.replaceState(window.history.state, "", url);
+    if (!situation || situation.participating) return;
+
+    fetch(`${base}/participar/${auction.slug}`, { method: "PUT" })
+      .then(async (response) => (response.ok ? ((await response.json()) as BidderAuctionSituation) : null))
+      .catch(() => null)
+      .then((body) => {
+        if (body) {
+          setSituation(body);
+          setJoined(true);
+        } else setError("Não foi possível marcar sua presença. Toque em “Quero participar”.");
+      });
+    // Só ao abrir a página: o parâmetro some do endereço logo acima.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function toggle() {
     if (!situation) return;
@@ -494,6 +518,14 @@ function BeforeStart({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      {joined && situation ? (
+        <div className="lg:col-span-2">
+          <StoreNotice tone="success">
+            <strong className="font-semibold">Pronto, você está participando deste leilão.</strong>{" "}
+            {situation.eligible ? "Avisamos na véspera e no dia. No horário, é só voltar aqui e dar seus lances." : "Falta completar seu cadastro para dar lances."}
+          </StoreNotice>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-6">
         {auction.description ? <p className="whitespace-pre-line text-store-text-muted">{auction.description}</p> : null}
         <section className="flex flex-col gap-3">
