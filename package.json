@@ -15,6 +15,7 @@
     "dev:schedule": "bin/artisan schedule:work",
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w @doleleilao/design-tokens && npm run build -w web",
+    "build:hostinger": "bash infra/hostinger/build-site.sh",
     "test": "npm run test -w @doleleilao/design-tokens && npm run test:api",
     "test:api": "cd apps/api && ../../bin/php vendor/bin/pest",
     "lint": "npm run lint -w web && npm run lint:api",

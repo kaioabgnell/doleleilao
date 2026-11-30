@@ -130,6 +130,8 @@ apps/web/app/
 
 ## Hospedagem e infraestrutura (v1)
 
+> **Como está em produção (30/11/2026, D-64):** a v1 subiu numa **hospedagem compartilhada da Hostinger**, não no VPS descrito abaixo. O código é o mesmo; mudam a configuração e os processos: Pusher no lugar do Reverb, cron no lugar do Supervisor, banco e arquivo no lugar do Redis, MariaDB 11.8. Guia de operação e deploy em [`infra/hostinger/`](../infra/hostinger/README.md). O desenho abaixo continua sendo o destino quando a carga pedir um VPS.
+
 Hospedagem definida: **HostGator** (D-30, D-36). Requisito: **plano VPS** (servidor virtual com acesso root), e **não** hospedagem compartilhada. A hospedagem compartilhada não serve porque não permite:
 - processos rodando o tempo todo: o servidor WebSocket (Reverb), os workers de fila (Horizon) e o relógio dos leilões (`auction:clock`);
 - Node.js rodando o Next.js no servidor;

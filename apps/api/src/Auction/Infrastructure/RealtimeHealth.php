@@ -36,9 +36,15 @@ final class RealtimeHealth
         return $count;
     }
 
-    /** O servidor do Reverb aceita conexões? */
+    /**
+     * O servidor do Reverb aceita conexões? Com o Pusher (serviço externo, sem porta local) só as
+     * falhas de envio contam.
+     */
     public static function reachable(): bool
     {
+        if (config('broadcasting.default') !== 'reverb') {
+            return true;
+        }
         $host = config()->string('reverb.servers.reverb.hostname', '127.0.0.1');
         $host = $host === '0.0.0.0' ? '127.0.0.1' : $host;
         $port = Scalar::int(config('reverb.servers.reverb.port', 8080)); // vem do .env como texto

@@ -48,8 +48,11 @@ PM/PO em paralelo: logo oficial (até F7) · textos e termos (até F7) · 2 ou 3
 - [x] Next.js 16.4 + Tailwind 4 lendo os tokens, `next/font` com as 6 fontes, página interna `/design-system`
 - [x] `packages/design-tokens`: paleta, 10 cores, fundos, fontes, `resolveStoreTheme()` + testes de contraste de todas as combinações. Validado pela ui-ux-pro-max ([07](07-design-system.md#validação-pela-ui-ux-pro-max-07112026))
 - [x] Logo provisória em SVG ([`refs/logo-provisoria/`](../refs/logo-provisoria/))
-- [ ] **PM/PO:** contratar o **VPS** na **HostGator** (D-36), apontar o domínio para a Cloudflare
-- [ ] VPS sem Docker: nginx, PHP-FPM 8.4, MySQL 8.4 LTS, Redis, Node 24, Supervisor (`infra/production/`), staging em `staging.doleleilao.com.br`, deploy pelo GitHub Actions, backup diário
+- [x] **PM/PO:** domínio `doleleilao.com.br` registrado e hospedagem contratada: Hostinger compartilhada no lugar do VPS (D-64), DNS na Hostinger
+- [x] Deploy automático da `main` (D-64, [`infra/hostinger/`](../infra/hostinger/README.md)): CI verde → API por SSH + branch `producao` → site publicado pela Hostinger. CI também no MariaDB 11.8
+- [ ] Primeira instalação no servidor (API, banco, cron, secrets do deploy) e primeiro deploy no ar
+- [ ] Staging, backup diário do banco e das fotos fora do servidor
+- [ ] VPS (nginx, PHP-FPM 8.4, MySQL 8.4 LTS, Redis, Supervisor) quando a carga pedir (Fase 8); a volta é só configuração
 - [x] CI (`.github/workflows/ci.yml`): web + tokens + API (MySQL 8.4 e Redis instalados direto na máquina do GitHub, sem container)
 - [x] `CONTEXT.md` (glossário) na raiz + `CLAUDE.md`
 

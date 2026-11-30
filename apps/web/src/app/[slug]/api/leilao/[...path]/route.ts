@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getBidderToken } from "@/lib/bidder-session";
 import { isSameOrigin } from "@/lib/same-origin";
+import { ipFromHeaders, visitorIpHeaders } from "@/lib/visitor-ip";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
 const ID = "[0-9a-z]{26}";
@@ -51,8 +52,7 @@ async function forward(request: NextRequest, { params }: RouteContext<"/[slug]/a
   if (contentType) headers.set("Content-Type", contentType);
   const idempotencyKey = request.headers.get("idempotency-key");
   if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
-  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip) headers.set("X-Forwarded-For", ip);
+  for (const [name, value] of Object.entries(visitorIpHeaders(ipFromHeaders(request.headers)))) headers.set(name, value);
 
   const response = await fetch(`${API_URL}${target}${request.method === "GET" ? request.nextUrl.search : ""}`, {
     method: request.method,

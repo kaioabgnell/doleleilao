@@ -27,18 +27,26 @@ jobs:
       - run: npm run build
 
   api:
-    name: API (PHP 8.4)
+    name: API (PHP 8.4, ${{ matrix.db.name }})
     runs-on: ubuntu-latest
     if: ${{ hashFiles('apps/api/composer.json') != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        db:
+          # MySQL: o do desenvolvimento local. MariaDB 11.8: o da produção na Hostinger.
+          - { name: "MySQL 8.4", distribution: mysql, version: "8.4", connection: mysql, lint: true }
+          - { name: "MariaDB 11.8", distribution: mariadb, version: "11.8", connection: mariadb, lint: false }
     defaults:
       run:
         working-directory: apps/api
     steps:
       - uses: actions/checkout@v4
-      - name: MySQL 8.4 LTS instalado direto na máquina (sem container, D-41)
+      - name: ${{ matrix.db.name }} instalado direto na máquina (sem container, D-41)
         uses: shogo82148/actions-setup-mysql@v1
         with:
-          mysql-version: "8.4"
+          distribution: ${{ matrix.db.distribution }}
+          mysql-version: ${{ matrix.db.version }}
           root-password: secret
       - run: mysql -h127.0.0.1 -uroot -psecret -e "CREATE DATABASE testing"
       - uses: shivammathur/setup-php@v2
@@ -51,15 +59,18 @@ jobs:
       - name: Redis (instalado direto na máquina, sem container)
         run: sudo apt-get install -y redis-server && sudo systemctl start redis-server
       - name: Estilo (Pint)
+        if: ${{ matrix.db.lint }}
         run: vendor/bin/pint --test
       - name: Análise estática (PHPStan)
+        if: ${{ matrix.db.lint }}
         run: vendor/bin/phpstan analyse --no-progress
       - name: Regras de arquitetura (Deptrac)
+        if: ${{ matrix.db.lint }}
         run: vendor/bin/deptrac analyse --no-progress
       - name: Testes (Pest)
         run: vendor/bin/pest
         env:
-          DB_CONNECTION: mysql
+          DB_CONNECTION: ${{ matrix.db.connection }}
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
           DB_DATABASE: testing

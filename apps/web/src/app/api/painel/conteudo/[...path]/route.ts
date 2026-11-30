@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOrigin } from "@/lib/same-origin";
 import { getToken } from "@/lib/session";
+import { ipFromHeaders, visitorIpHeaders } from "@/lib/visitor-ip";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
 
@@ -59,8 +60,7 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/pain
   const headers = new Headers({ Accept: "application/json", Authorization: `Bearer ${token}` });
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
-  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip) headers.set("X-Forwarded-For", ip);
+  for (const [name, value] of Object.entries(visitorIpHeaders(ipFromHeaders(request.headers)))) headers.set(name, value);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
   try {

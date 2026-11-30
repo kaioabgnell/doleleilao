@@ -1,0 +1,61 @@
+name: Deploy
+
+# Produção na Hostinger (infra/hostinger/README.md). Só depois do CI verde num push na main:
+# 1) API: entra por SSH, põe o servidor no commit testado e roda infra/hostinger/deploy.sh;
+# 2) site: atualiza o branch `producao`, de onde o app Node.js da Hostinger publica sozinho.
+# O repositório é público: tudo que identifica o servidor fica em secrets (mascarados nos logs).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  producao:
+    name: Produção (Hostinger)
+    runs-on: ubuntu-latest
+    # Liga com a variável do repositório DEPLOY_ENABLED=true (Settings → Variables), depois que o
+    # servidor e os secrets existirem.
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+
+      - name: Acesso SSH
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          USER: ${{ secrets.HOSTINGER_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host hostinger\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/hostinger\n  IdentitiesOnly yes\n' \
+            "$HOST" "$PORT" "$USER" > ~/.ssh/config
+
+      - name: API (migrations, cache, fila)
+        run: |
+          ssh hostinger "set -e; cd ~/apps/doleleilao && git fetch --quiet origin && git -c advice.detachedHead=false checkout --quiet --force $SHA && bash infra/hostinger/deploy.sh"
+
+      - name: Site (branch producao → Hostinger)
+        run: git push --force origin "$SHA:refs/heads/producao"

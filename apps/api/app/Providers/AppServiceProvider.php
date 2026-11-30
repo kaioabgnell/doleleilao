@@ -73,6 +73,7 @@ use DoleLeilao\Storefront\Domain\AuctioneerRegistered;
 use DoleLeilao\Storefront\Domain\StorefrontChanged;
 use DoleLeilao\Storefront\Domain\StorefrontPublished;
 use DoleLeilao\Storefront\Domain\ThemeCatalog;
+use DoleLeilao\Storefront\Infrastructure\CacheVisitorPresence;
 use DoleLeilao\Storefront\Infrastructure\EloquentAuctioneerRepository;
 use DoleLeilao\Storefront\Infrastructure\EloquentOnboardingRepository;
 use DoleLeilao\Storefront\Infrastructure\EloquentStorefrontRepository;
@@ -84,6 +85,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -98,7 +100,6 @@ class AppServiceProvider extends ServiceProvider
         AuctioneerRepository::class => EloquentAuctioneerRepository::class,
         StorefrontRepository::class => EloquentStorefrontRepository::class,
         OnboardingRepository::class => EloquentOnboardingRepository::class,
-        VisitorPresence::class => RedisVisitorPresence::class,
         PasswordHasher::class => HashPasswordHasher::class,
         NotificationRepository::class => EloquentNotificationRepository::class,
         TransactionManager::class => DatabaseTransactionManager::class,
@@ -127,6 +128,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        // Presença na loja (D-60): Redis no desenvolvimento e num VPS; um store do cache onde não há Redis.
+        $this->app->singleton(VisitorPresence::class, function (): VisitorPresence {
+            $store = config()->string('doleleilao.presence_store', 'redis');
+
+            return $store === 'redis'
+                ? new RedisVisitorPresence
+                : new CacheVisitorPresence(Cache::store($store));
+        });
+
         $this->app->singleton(ThemeCatalog::class, fn (): ThemeCatalog => JsonThemeCatalog::load(
             config()->string('doleleilao.theme_catalog'),
         ));

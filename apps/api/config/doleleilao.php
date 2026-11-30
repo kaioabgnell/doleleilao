@@ -16,6 +16,19 @@ return [
     */
     'revalidate_secret' => env('REVALIDATE_SECRET', ''),
 
+    /*
+    | Segredo compartilhado com o site (BFF) para informar o IP do visitante (X-Visitor-Ip +
+    | X-Bff-Secret). Necessário quando o site chega à API por fora (CDN da Hostinger) e não pelo
+    | proxy local. Vazio = desligado: vale o X-Forwarded-For do proxy local (desenvolvimento).
+    */
+    'bff_secret' => env('BFF_SECRET', ''),
+
+    /*
+    | Onde guardar a presença na loja (D-60): `redis` (padrão, conjunto ordenado) ou o nome de um
+    | store do cache (ex.: `file` na hospedagem compartilhada, que não tem Redis).
+    */
+    'presence_store' => env('PRESENCE_STORE', 'redis'),
+
     'theme_catalog' => resource_path('design/theme-catalog.json'),
 
     /*

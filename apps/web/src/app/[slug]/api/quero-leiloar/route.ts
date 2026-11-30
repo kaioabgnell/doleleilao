@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getBidderToken } from "@/lib/bidder-session";
 import { isSameOrigin } from "@/lib/same-origin";
+import { ipFromHeaders, visitorIpHeaders } from "@/lib/visitor-ip";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
 
@@ -9,15 +10,13 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/[slu
   if (!isSameOrigin(request)) return NextResponse.json({ status: 403 }, { status: 403 });
   const { slug } = await params;
   const token = await getBidderToken();
-  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-
   const response = await fetch(`${API_URL}/storefronts/${encodeURIComponent(slug)}/consignment-requests`, {
     method: "POST",
     headers: {
       Accept: "application/json",
       "Content-Type": request.headers.get("content-type") ?? "multipart/form-data",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(ip ? { "X-Forwarded-For": ip } : {}),
+      ...visitorIpHeaders(ipFromHeaders(request.headers)),
     },
     body: await request.arrayBuffer(),
     cache: "no-store",

@@ -18,10 +18,10 @@ final class HealthController
 {
     public function __invoke(Clock $clock): JsonResponse
     {
-        $checks = [
-            'database' => $this->check(static fn () => DB::select('select 1')),
-            'redis' => $this->check(static fn () => Redis::connection()->ping()),
-        ];
+        $checks = ['database' => $this->check(static fn () => DB::select('select 1'))];
+        if (self::usesRedis()) {
+            $checks['redis'] = $this->check(static fn () => Redis::connection()->ping());
+        }
         $ok = ! in_array(false, $checks, true);
 
         return response()->json([
@@ -29,6 +29,17 @@ final class HealthController
             'checks' => $checks,
             'serverNow' => $clock->now()->format(DATE_RFC3339_EXTENDED),
         ], $ok ? 200 : 503);
+    }
+
+    /** Na hospedagem compartilhada não há Redis: cache, fila, sessão e presença vão para outro lugar. */
+    private static function usesRedis(): bool
+    {
+        return in_array('redis', [
+            config('cache.default'),
+            config('queue.default'),
+            config('session.driver'),
+            config('doleleilao.presence_store'),
+        ], true);
     }
 
     private function check(callable $probe): bool

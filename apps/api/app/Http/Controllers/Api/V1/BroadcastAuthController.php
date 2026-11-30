@@ -66,10 +66,12 @@ final class BroadcastAuthController
         return $request->string('channel_name')->value();
     }
 
+    /** Assina com as credenciais do servidor em uso: Reverb (padrão) ou Pusher (hospedagem compartilhada). */
     private function sign(Request $request, string $channel): JsonResponse
     {
-        $key = config()->string('broadcasting.connections.reverb.key');
-        $secret = config()->string('broadcasting.connections.reverb.secret');
+        $connection = config('broadcasting.default') === 'pusher' ? 'pusher' : 'reverb';
+        $key = config()->string("broadcasting.connections.{$connection}.key");
+        $secret = config()->string("broadcasting.connections.{$connection}.secret");
         $signature = hash_hmac('sha256', $request->string('socket_id')->value().':'.$channel, $secret);
 
         return response()->json(['auth' => "{$key}:{$signature}"]);

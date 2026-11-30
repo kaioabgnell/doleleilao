@@ -14,13 +14,15 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Relógio dos leilões (regra 8, T-03): laço de 250 ms supervisionado (Supervisor em produção,
- * `npm run dev` no desenvolvimento). Também vigia o WebSocket: com o Reverb fora do ar por duas
- * verificações seguidas, pausa os itens em pregão (regra 9). Quem retoma é o leiloeiro.
+ * Relógio dos leilões (regra 8, T-03): laço de 250 ms supervisionado (Supervisor num VPS,
+ * `npm run dev` no desenvolvimento). Na hospedagem compartilhada, sem processo contínuo, o cron
+ * roda o relógio por 60 s a cada minuto (`--max-seconds`, infra/hostinger/cron.sh). Também vigia
+ * o WebSocket: com falhas em duas verificações seguidas, pausa os itens em pregão (regra 9).
+ * Quem retoma é o leiloeiro.
  */
 final class AuctionClockCommand extends Command
 {
-    protected $signature = 'auction:clock {--once : uma volta só (testes)} {--interval=250 : milissegundos entre as voltas}';
+    protected $signature = 'auction:clock {--once : uma volta só (testes)} {--interval=250 : milissegundos entre as voltas} {--max-seconds=0 : sai depois de tantos segundos (0 = sem limite)}';
 
     protected $description = 'Inicia lotes, encerra itens, abre o próximo item e pausa o pregão se o WebSocket cair';
 
@@ -35,7 +37,9 @@ final class AuctionClockCommand extends Command
         }
 
         $interval = max(50, (int) $this->option('interval')) * 1000;
-        $watchRealtime = config('broadcasting.default') === 'reverb';
+        $maxSeconds = max(0, (int) $this->option('max-seconds'));
+        $stopAt = $maxSeconds > 0 ? microtime(true) + $maxSeconds : null;
+        $watchRealtime = in_array(config('broadcasting.default'), ['reverb', 'pusher'], true);
         $lastHealthCheck = 0.0;
         $failures = 0;
         if (! $this->option('once')) {
@@ -66,7 +70,7 @@ final class AuctionClockCommand extends Command
                 }
             }
 
-            if ($this->option('once')) {
+            if ($this->option('once') || ($stopAt !== null && microtime(true) >= $stopAt)) {
                 break;
             }
             usleep($interval);

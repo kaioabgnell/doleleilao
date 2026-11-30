@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import type { Problem } from "./api-types";
+import { ipFromHeaders, visitorIpHeaders } from "./visitor-ip";
 
 /** A API Laravel. Em produção roda na mesma máquina (specs/04 hospedagem). */
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
@@ -23,8 +24,7 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<ApiResul
   const requestHeaders = new Headers({ Accept: "application/json" });
   if (init.body !== undefined) requestHeaders.set("Content-Type", "application/json");
   if (init.token) requestHeaders.set("Authorization", `Bearer ${init.token}`);
-  const ip = await visitorIp();
-  if (ip) requestHeaders.set("X-Forwarded-For", ip);
+  for (const [name, value] of Object.entries(visitorIpHeaders(await visitorIp()))) requestHeaders.set(name, value);
 
   let response: Response;
   try {
@@ -60,13 +60,7 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<ApiResul
 
 async function visitorIp(): Promise<string | null> {
   try {
-    const h = await headers();
-    return (
-      h.get("cf-connecting-ip") ??
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      h.get("x-real-ip") ??
-      null
-    );
+    return ipFromHeaders(await headers());
   } catch {
     return null; // fora de uma requisição (build)
   }

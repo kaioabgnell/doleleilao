@@ -3,6 +3,7 @@
 use App\Http\Middleware\AuthenticateBidder;
 use App\Http\Middleware\EnsureAuctioneerNotSuspended;
 use App\Http\Middleware\SetTenantFromAuctioneer;
+use App\Http\Middleware\TrustBffVisitorIp;
 use App\Http\Problem;
 use DoleLeilao\Auction\Application\BidderNotAllowed;
 use DoleLeilao\Auction\Application\ItemNotFound;
@@ -33,8 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // O Next.js (BFF) roda na mesma máquina e repassa o IP do visitante (limites de requisição).
+        // O Next.js (BFF) repassa o IP do visitante (limites de requisição): pelo proxy local no
+        // desenvolvimento, ou por cabeçalho assinado quando chega pela CDN (Hostinger).
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        $middleware->prepend(TrustBffVisitorIp::class);
 
         $middleware->alias([
             'abilities' => CheckAbilities::class,
