@@ -72,6 +72,10 @@ Variáveis de ambiente do app (usadas no build e no servidor; as `NEXT_PUBLIC_*`
 
 Os nomes `NEXT_PUBLIC_REVERB_*` ficaram por compatibilidade: o cliente fala o protocolo Pusher, e o Pusher é só outro servidor desse protocolo.
 
+O `NEXT_PUBLIC_SITE_URL` também diz ao Next o endereço público dele (`server.hostinger.mjs`). Atrás do LiteSpeed, sem isso, as rotas do site se achavam em `https://localhost:3000`: o "Sair" redirecionava para lá, e os envios do painel (logo, banners) levavam 403 na checagem de mesma origem.
+
+Segredos da API (banco, Pusher, Sequenzy) ficam só no `.env` da API **no servidor** (`~/apps/doleleilao/apps/api/.env`), não nas variáveis do app Node.js. Depois de mudar: `php artisan optimize && php artisan queue:restart`.
+
 ## Por que o build é diferente aqui
 
 A conta aceita só cerca de 75 processos e threads ao mesmo tempo, e o servidor mostra 64 núcleos. O Turbopack abre processos auxiliares do Node para o CSS, e cada processo do Node abre threads conforme o número de núcleos, então o build estoura o limite (`uv_thread_create`, `EAGAIN`). O `build-site.sh` resolve assim:
