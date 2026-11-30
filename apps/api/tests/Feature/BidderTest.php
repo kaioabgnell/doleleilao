@@ -29,8 +29,9 @@ it('cadastra o participante na loja com CPF obrigatório e manda a validação d
 
     expect($auth['bidder'])->toMatchArray([
         'name' => 'Ana Paula Souza', 'nickname' => 'Ana S.', 'cpf_masked' => '***.982.247-**',
-        'phone' => '(21) 99876-5432', 'eligible' => false, 'missing' => ['email'],
+        'phone' => '(21) 99876-5432', 'eligible' => true, 'missing' => [], 'email_verified' => false,
     ]);
+    expect(BidderUser::query()->sole()->profile_completed_at)->not->toBeNull();
     $bidder = BidderUser::query()->sole();
     expect(DB::table('bidders')->value('cpf_enc'))->not->toContain('52998224725');
     Notification::assertSentTo($bidder, VerifyBidderEmail::class);
@@ -61,7 +62,7 @@ it('recusa CPF inválido e loja fora do ar', function () {
     $this->postJson('/api/v1/storefronts/nao-existe/bidders', [])->assertNotFound();
 });
 
-it('confirma o e-mail e o cadastro fica completo (habilitado, D-23)', function () {
+it('confirma o e-mail (a confirmação é exigida só nos lotes que pedem, D-56)', function () {
     liveStore();
     app('auth')->forgetGuards();
     $auth = registerBidder();
@@ -69,8 +70,8 @@ it('confirma o e-mail e o cadastro fica completo (habilitado, D-23)', function (
 
     $this->get(VerifyBidderEmail::url($bidder))->assertRedirect('http://localhost:3000/leiloes-silva/minha-conta?email=verificado');
 
-    $this->withToken($auth['token'])->getJson('/api/v1/bidders/me/eligibility')->assertExactJson(['eligible' => true, 'missing' => []]);
-    expect($bidder->refresh()->profile_completed_at)->not->toBeNull();
+    $this->withToken($auth['token'])->getJson('/api/v1/bidders/me/eligibility')->assertExactJson(['eligible' => true, 'missing' => [], 'email_verified' => true]);
+    $this->withToken($auth['token'])->getJson('/api/v1/bidders/me')->assertJsonPath('email_verified', true);
 });
 
 it('o login vale só na loja do cadastro', function () {

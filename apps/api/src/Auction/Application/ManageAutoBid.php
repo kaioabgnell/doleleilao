@@ -27,23 +27,24 @@ final readonly class ManageAutoBid
 
     public function set(int $bidderId, string $itemPublicId, int $maxCents): ItemState
     {
-        $this->gate->assertCanBid($bidderId);
+        $itemId = $this->items->idOf($itemPublicId) ?? throw new ItemNotFound;
+        $this->gate->assertCanBid($bidderId, $itemId);
 
-        return $this->mutate($itemPublicId, $bidderId, function ($item) use ($bidderId, $maxCents): void {
+        return $this->mutate($itemId, $bidderId, function ($item) use ($bidderId, $maxCents): void {
             $item->setAutoBid($bidderId, Money::fromCents($maxCents), $this->clock->now(), $this->auctions->settingsOf($item->auctionId));
         });
     }
 
     public function cancel(int $bidderId, string $itemPublicId): ItemState
     {
-        return $this->mutate($itemPublicId, $bidderId, fn ($item) => $item->cancelAutoBid($bidderId));
+        $itemId = $this->items->idOf($itemPublicId) ?? throw new ItemNotFound;
+
+        return $this->mutate($itemId, $bidderId, fn ($item) => $item->cancelAutoBid($bidderId));
     }
 
     /** @param callable(AuctionItem): void $change */
-    private function mutate(string $itemPublicId, int $bidderId, callable $change): ItemState
+    private function mutate(int $itemId, int $bidderId, callable $change): ItemState
     {
-        $itemId = $this->items->idOf($itemPublicId) ?? throw new ItemNotFound;
-
         [$state, $events] = $this->tx->run(function () use ($itemId, $bidderId, $change): array {
             $item = $this->items->lockForUpdate($itemId);
             $change($item);

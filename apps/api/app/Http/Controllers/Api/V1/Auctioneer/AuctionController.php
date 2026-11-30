@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Auctioneer;
 
+use App\Http\BidderFee;
 use App\Http\Resources\AuctionResource;
 use App\Http\Resources\ProductResource;
 use DoleLeilao\Auction\Application\Port\CatalogGateway;
@@ -68,9 +69,13 @@ final class AuctionController
         ]);
     }
 
-    public function show(string $auction): AuctionResource
+    /** O lote, com as faixas da taxa quando ela é repassada a quem arrematou (D-59). */
+    public function show(Request $request, string $auction, BidderFee $fees): JsonResponse
     {
-        return $this->resource($this->find($auction));
+        $record = $this->find($auction);
+        $resource = $this->resource($record);
+
+        return response()->json([...$resource->resolve($request), 'fee' => $fees->tiers($record->settings)]);
     }
 
     public function store(Request $request): JsonResponse

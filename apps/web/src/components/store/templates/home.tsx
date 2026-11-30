@@ -6,6 +6,7 @@ import type { Auction, AuctionItem, Product, StoreBanner, StoreCategory } from "
 import { formatAuctionDate } from "@/lib/auction-time";
 import { formatCents } from "@/lib/money";
 import { ProductGridLayout } from "./cards";
+import { FirstVisit } from "./first-visit";
 import { type ArtFor, ProductFrame, type TemplateKey, Wrap } from "./kit";
 import { AuctionWhen } from "./when";
 
@@ -30,6 +31,10 @@ export interface HomeProps {
   art?: ArtFor;
   /** Prévia no painel: fica dentro de outro formulário, então a busca não pode ser um <form>. */
   preview?: boolean;
+  /** Mostra o "Primeira vez aqui?" (sempre na home; fica de fora na busca e nas páginas seguintes). */
+  firstVisit?: boolean;
+  /** Participante logado: o "Primeira vez aqui?" troca "Criar minha conta" pela agenda. */
+  loggedIn?: boolean;
 }
 
 const primaryButton =
@@ -115,7 +120,7 @@ function Consign({ slug, align = "left" }: { slug: string; align?: "left" | "cen
 
 /* ---------------- Relógios: vitrine de joalheria ---------------- */
 
-function WatchesHome({ slug, name, banners, categories, featured, others, products, q, pagination, favorite, art, preview }: HomeProps) {
+function WatchesHome({ slug, name, banners, categories, featured, others, products, q, pagination, favorite, art, preview, firstVisit, loggedIn }: HomeProps) {
   const lead = featured?.items[0];
   const cover = featured ? customCover(featured.auction) : null;
   const min = featured ? minimumOf(featured.items) : null;
@@ -184,6 +189,8 @@ function WatchesHome({ slug, name, banners, categories, featured, others, produc
         </Wrap>
       </section>
 
+      {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} /> : null}
+
       {others.length > 0 ? (
         <section aria-labelledby="agenda">
           <Wrap className="flex flex-col gap-6">
@@ -210,7 +217,7 @@ function WatchesHome({ slug, name, banners, categories, featured, others, produc
 
 /* ---------------- Roupa: editorial ---------------- */
 
-function FashionHome({ slug, name, banners, categories, featured, others, products, q, pagination, favorite, art, preview }: HomeProps) {
+function FashionHome({ slug, name, banners, categories, featured, others, products, q, pagination, favorite, art, preview, firstVisit, loggedIn }: HomeProps) {
   const looks = featured?.items.slice(0, 3) ?? [];
   const cover = featured ? customCover(featured.auction) : null;
   return (
@@ -279,6 +286,8 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
         </Wrap>
       </section>
 
+      {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} wide /> : null}
+
       {others.length > 0 ? (
         <section aria-labelledby="agenda">
           <Wrap wide className="flex flex-col gap-5">
@@ -310,7 +319,7 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
 
 /* ---------------- Eletrônicos: loja técnica ---------------- */
 
-function ElectronicsHome({ slug, banners, featured, others, products, q, pagination, favorite, art }: HomeProps) {
+function ElectronicsHome({ slug, name, banners, featured, others, products, q, pagination, favorite, art, firstVisit, loggedIn }: HomeProps) {
   const cover = featured ? customCover(featured.auction) : null;
   return (
     <main className="flex flex-col gap-10 pt-5 pb-16 @3xl:gap-14 @3xl:pt-8">
@@ -372,6 +381,8 @@ function ElectronicsHome({ slug, banners, featured, others, products, q, paginat
           {pagination}
         </Wrap>
       </section>
+
+      {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} wide /> : null}
 
       {others.length > 0 ? (
         <section aria-labelledby="agenda">

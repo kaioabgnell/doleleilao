@@ -64,7 +64,7 @@ Depois do primeiro cadastro, o topo do dashboard mostra a seção **"Comece seu 
 | RF-D01 | Criar **lote de leilão**: nome, slug, descrição, capa, data e hora de início, itens (produtos selecionados do catálogo) e a ordem deles | A data de início fica no futuro. O valor inicial e o incremento vêm do produto e podem ser ajustados até o item abrir. Depois de iniciado, o lote só muda pelos controles do pregão |
 | RF-D02 | Configurações do pregão: duração do item (ex.: 60 s), prorrogação a cada lance nos segundos finais (ex.: +15 s se houver lance nos últimos 15 s) e o intervalo entre itens | Valores padrão sugeridos e editáveis |
 | RF-D03 | Configurações de chat: **quem pode ver** (todos ou só logados) e **quem pode escrever** (logados ou só com cadastro completo), chat ligado/desligado | Para escrever, a pessoa precisa estar logada (briefing) |
-| RF-D04 | Habilitação **automática**: o participante com **cadastro completo** (nome, CPF, telefone, e-mail validado) fica habilitado em todos os lotes da loja | Não existe aprovação manual. O participante vê o que falta no cadastro e completa sem sair do auditório (D-23) |
+| RF-D04 | Habilitação **automática**: o participante com **cadastro completo** (nome, CPF, telefone) fica habilitado nos lotes da loja. O lote pode exigir também o e-mail confirmado ("Quem pode dar lances", D-56; padrão: não exige) | Não existe aprovação manual. O participante vê o que falta no cadastro e completa sem sair do auditório (D-23) |
 | RF-D05 | Controles do pregão ao vivo: iniciar, pausar e retomar, encerrar o item agora, pular item, cancelar o último lance (com motivo registrado) | Toda ação fica num log de auditoria |
 | RF-D06 | Status do lote: rascunho, agendado, ao vivo, encerrado, cancelado | |
 

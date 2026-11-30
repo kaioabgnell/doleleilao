@@ -3,23 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Download, FileText, ImageOff, Mail, MessageCircle, NotebookPen, Search, Trophy } from "lucide-react";
+import { Ban, CircleCheck, Download, FileText, ImageOff, Mail, MessageCircle, NotebookPen, Phone, Search, Trophy, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { buttonClass } from "@/components/ui/button-styles";
-import { Modal } from "@/components/ui/dialog";
+import { dangerButton, Modal } from "@/components/ui/dialog";
 import { inputClass } from "@/components/ui/field";
-import type { Award, AwardList, AwardStatus, WinnerTemplate } from "@/lib/api-types";
+import type { Award, AwardList, AwardRunnerUp, AwardStatus, WinnerTemplate } from "@/lib/api-types";
+import { FeeLine } from "@/components/auction/fee-line";
+import { awardStatusDot } from "@/lib/award-status";
+import { formatRate } from "@/lib/fee";
 import { formatCents } from "@/lib/money";
 import { panelRequest } from "@/lib/panel-client";
 
-/** Ponto de cor ao lado do status: pendente em vermelho, andando em cobre, pago em verde, encerrado em cinza. */
-const statusDot: Record<AwardStatus, string> = {
-  awaiting_contact: "bg-state-outbid",
-  negotiating: "bg-dl-copper",
-  paid: "bg-state-winning",
-  delivered: "bg-state-closed",
-  withdrawn: "bg-dl-line",
-};
+const statusDot = awardStatusDot;
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -104,7 +100,7 @@ export function AwardsBoard({ list, template, filters }: { list: AwardList; temp
           <Trophy aria-hidden className="size-8 text-dl-copper-icon" />
           <p className="font-semibold text-dl-ink">{total === 0 ? "Nenhuma arrematação ainda" : "Nada por aqui"}</p>
           <p className="max-w-sm text-sm text-dl-ink-muted">
-            {total === 0 ? "Quando um item for arrematado num leilão, ele aparece aqui para você falar com o vencedor." : "Troque o filtro para ver as outras."}
+            {total === 0 ? "Quando um item for arrematado num leilão, ele aparece aqui para você falar com quem arrematou." : "Troque o filtro para ver as outras."}
           </p>
         </div>
       ) : (
@@ -159,6 +155,7 @@ function AwardCard({
   const [notesOpen, setNotesOpen] = useState(false);
   const [notes, setNotes] = useState(award.notes ?? "");
   const [saving, setSaving] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
   const last = award.messages.at(-1);
 
   async function patch(body: object) {
@@ -188,21 +185,37 @@ function AwardCard({
               {award.auction.name} · item {award.item.position} · <span className="tabular">{dateTime.format(new Date(award.awarded_at))}</span>
             </p>
           </div>
-          <p className="text-xl font-bold text-dl-ink tabular">{formatCents(award.amount_cents)}</p>
+          <div className="flex flex-col items-end">
+            <p className="text-xl font-bold text-dl-ink tabular">{formatCents(award.amount_cents)}</p>
+            {award.fee ? <FeeLine fee={award.fee} tone="panel" label="" /> : null}
+          </div>
         </div>
 
         <div className="grid gap-3 text-sm sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="flex flex-col gap-0.5">
-            <p className="font-medium text-dl-ink">
+            <p className="flex flex-wrap items-center gap-x-1.5 font-medium text-dl-ink">
               {award.bidder.name} <span className="font-normal text-dl-ink-muted">({award.bidder.nickname})</span>
+              {award.bidder.banned ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-state-outbid/10 px-2 py-0.5 text-xs font-semibold text-state-outbid">
+                  <Ban aria-hidden className="size-3" />
+                  Bloqueado na loja
+                </span>
+              ) : null}
             </p>
             <p className="flex flex-wrap gap-x-3 text-dl-ink-muted">
               <a href={`tel:+55${award.bidder.phone.replace(/\D/g, "")}`} className="tabular hover:text-dl-copper">
                 {award.bidder.phone}
               </a>
-              <a href={`mailto:${award.bidder.email}`} className="break-all hover:text-dl-copper">
-                {award.bidder.email}
-              </a>
+              <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                <a href={`mailto:${award.bidder.email}`} className="break-all hover:text-dl-copper">
+                  {award.bidder.email}
+                </a>
+                {award.bidder.email_verified ? (
+                  <span className="rounded-full bg-state-winning/10 px-2 py-0.5 text-xs font-semibold text-state-winning">E-mail confirmado</span>
+                ) : (
+                  <span className="rounded-full bg-dl-page px-2 py-0.5 text-xs font-semibold text-dl-ink-muted ring-1 ring-dl-line">E-mail não confirmado</span>
+                )}
+              </span>
               <span className="tabular">CPF {award.bidder.cpf_masked}</span>
             </p>
           </div>
@@ -215,6 +228,8 @@ function AwardCard({
               disabled={saving}
               onChange={async (e) => {
                 const next = e.target.value as AwardStatus;
+                // Desistência pergunta antes (bloquear o cliente?) e mostra o segundo colocado.
+                if (next === "withdrawn") return setWithdrawing(true);
                 const previous = status;
                 setStatus(next);
                 if (!(await patch({ status: next }))) setStatus(previous);
@@ -229,6 +244,8 @@ function AwardCard({
             </select>
           </label>
         </div>
+
+        {award.status === "withdrawn" ? <RunnerUp runnerUp={award.runner_up} /> : null}
 
         {notesOpen ? (
           <form
@@ -261,7 +278,7 @@ function AwardCard({
         <div className="flex flex-wrap items-center gap-2 border-t border-dl-line pt-3">
           <button type="button" className={buttonClass("primary")} onClick={onMessage}>
             <MessageCircle aria-hidden className="size-4" />
-            Mensagem ao vencedor
+            Falar com quem arrematou
           </button>
           {!notesOpen ? (
             <button type="button" className={buttonClass("ghost")} onClick={() => setNotesOpen(true)}>
@@ -274,7 +291,136 @@ function AwardCard({
           </span>
         </div>
       </div>
+
+      {withdrawing ? (
+        <WithdrawModal
+          award={award}
+          onClose={(done) => {
+            setWithdrawing(false);
+            if (done) {
+              setStatus("withdrawn");
+              router.refresh();
+            }
+          }}
+        />
+      ) : null}
     </article>
+  );
+}
+
+/**
+ * Desistência: pergunta se bloqueia o cliente na loja pelo não pagamento e, depois da resposta,
+ * mostra o segundo colocado (com telefone) para oferecer o item. O produto volta ao catálogo.
+ */
+function WithdrawModal({ award, onClose }: { award: Award; onClose: (done: boolean) => void }) {
+  const [busy, setBusy] = useState<"ban" | "keep" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Award | null>(null);
+  const who = award.bidder.nickname;
+
+  async function withdraw(ban: boolean) {
+    setBusy(ban ? "ban" : "keep");
+    setError(null);
+    const response = await panelRequest<Award>(`awards/${award.id}`, { method: "PATCH", body: { status: "withdrawn", ban } });
+    setBusy(null);
+    if (!response.ok || !response.data) return setError(response.message ?? "Não foi possível registrar a desistência.");
+    setResult(response.data);
+  }
+
+  if (result) {
+    return (
+      <Modal
+        open
+        onClose={() => onClose(true)}
+        title="Desistência registrada"
+        icon={<CircleCheck aria-hidden className="size-5" />}
+        description={
+          <>
+            {award.item.title} voltou ao catálogo e já pode entrar em outro leilão.
+            {result.bidder.banned ? ` ${who} foi bloqueado na loja.` : ""}
+          </>
+        }
+        footer={
+          <button type="button" className={buttonClass("primary")} onClick={() => onClose(true)} data-autofocus>
+            Fechar
+          </button>
+        }
+      >
+        <RunnerUp runnerUp={result.runner_up} />
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      onClose={() => onClose(false)}
+      tone="danger"
+      icon={<Ban aria-hidden className="size-5" />}
+      title={`Bloquear ${who} na loja?`}
+      description={
+        <>
+          {award.bidder.name} desistiu de {award.item.title} ({formatCents(award.amount_cents)}). Bloquear por não pagamento tira a sessão dele, desliga os lances automáticos e impede que ele entre na conta e dê lances nesta loja.
+        </>
+      }
+      footer={
+        <>
+          <button type="button" className={buttonClass("ghost")} onClick={() => onClose(false)} disabled={busy !== null}>
+            Cancelar
+          </button>
+          <button type="button" className={buttonClass("secondary", "whitespace-nowrap")} onClick={() => void withdraw(false)} disabled={busy !== null} data-autofocus>
+            {busy === "keep" ? "Salvando…" : "Não bloquear"}
+          </button>
+          <button type="button" className={`${dangerButton} whitespace-nowrap`} onClick={() => void withdraw(true)} disabled={busy !== null}>
+            {busy === "ban" ? "Bloqueando…" : "Sim, bloquear"}
+          </button>
+        </>
+      }
+    >
+      <p className="text-sm text-dl-ink-muted">Nos dois casos, o produto volta ao catálogo e você vê quem deu o lance anterior.</p>
+      {error ? <Alert tone="error" title={error} /> : null}
+    </Modal>
+  );
+}
+
+/** Segundo colocado: a quem oferecer o item depois da desistência. */
+function RunnerUp({ runnerUp }: { runnerUp: AwardRunnerUp | null }) {
+  if (!runnerUp) {
+    return <p className="rounded-field bg-dl-page px-3 py-2 text-sm text-dl-ink-muted">Ninguém mais deu lance neste item.</p>;
+  }
+  const digits = runnerUp.phone.replace(/\D/g, "");
+  return (
+    <section aria-label="Segundo colocado" className="flex flex-col gap-3 rounded-field border border-dl-line bg-dl-page p-3 text-sm">
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dl-card text-dl-copper-icon ring-1 ring-dl-line">
+          <UserRound aria-hidden className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-dl-ink-muted">Segundo colocado: deu o lance anterior</p>
+          <p className="font-semibold text-dl-ink">
+            {runnerUp.name} <span className="font-normal text-dl-ink-muted">({runnerUp.nickname})</span>
+          </p>
+          <p className="text-dl-ink-muted">
+            Lance de <strong className="text-dl-ink tabular">{formatCents(runnerUp.amount_cents)}</strong> · <span className="tabular">{dateTime.format(new Date(runnerUp.placed_at))}</span>
+          </p>
+          {runnerUp.banned ? <p className="mt-1 font-medium text-state-outbid">Esta pessoa também está bloqueada na loja.</p> : null}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <a href={`tel:+55${digits}`} className={buttonClass("secondary", "tabular")}>
+          <Phone aria-hidden className="size-4" />
+          {runnerUp.phone}
+        </a>
+        <a href={runnerUp.whatsapp_url} target="_blank" rel="noreferrer" className={buttonClass("secondary")}>
+          <MessageCircle aria-hidden className="size-4" />
+          WhatsApp
+        </a>
+        <a href={`mailto:${runnerUp.email}`} className={buttonClass("ghost")}>
+          <Mail aria-hidden className="size-4" />
+          E-mail
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -315,7 +461,7 @@ function MessageModal({ award, onClose, onSent }: { award: Award; onClose: () =>
       onClose={onClose}
       icon={<MessageCircle className="size-5" />}
       title={`Mensagem para ${award.bidder.name}`}
-      description={`${award.item.title} · ${formatCents(award.amount_cents)}. A mensagem também aparece em “Minha conta” e no sino do arrematante.`}
+      description={`${award.item.title} · ${formatCents(award.amount_cents)}${award.fee ? ` + taxa de ${formatRate(award.fee.rate_bps)} = ${formatCents(award.fee.total_cents)}` : ""}. A mensagem também aparece em “Minha conta” e no sino do arrematante.`}
     >
       {error ? <Alert tone="error" title={error} /> : null}
       <label className="flex flex-col gap-1.5 text-sm font-medium text-dl-ink">
@@ -388,7 +534,7 @@ function TemplateModal({ template, onClose, onSaved }: { template: WinnerTemplat
       size="lg"
       onClose={onClose}
       icon={<FileText className="size-5" />}
-      title="Modelo da mensagem ao vencedor"
+      title="Modelo da mensagem para quem arrematou"
       description="Vem pronto em cada arrematação, e dá para ajustar antes de enviar. Toque num campo para inserir no texto."
     >
       {error ? <Alert tone="error" title={error} /> : null}

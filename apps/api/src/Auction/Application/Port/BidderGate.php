@@ -10,5 +10,5 @@ use DoleLeilao\Auction\Application\BidderNotAllowed;
 interface BidderGate
 {
     /** @throws BidderNotAllowed */
-    public function assertCanBid(int $bidderId): void;
+    public function assertCanBid(int $bidderId, int $itemId): void;
 }

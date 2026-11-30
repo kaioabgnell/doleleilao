@@ -11,7 +11,8 @@ Glossário que vale para código, interface, issues e conversas. Detalhes e regr
 | Modelo | `template` | Visual base da loja: `watches` (Relógios), `fashion` (Roupa), `electronics` (Eletrônicos). |
 | Primeiros passos | `OnboardingProgress` | Seção do dashboard do leiloeiro novo com 4 passos: dados da empresa → produtos → pagamento → leilão. Calculada a partir dos dados reais (D-42, D-55). |
 | Participante | `Bidder` | Pessoa cadastrada **numa loja** para dar lances. A conta vale só para aquele leiloeiro. |
-| Cadastro completo | `Bidder::isEligible()` | Nome, CPF, telefone e e-mail validado. Habilita o participante automaticamente em todos os lotes da loja. Foto/avatar é opcional. |
+| Cadastro completo | `Bidder::isEligible()` | Nome, CPF e telefone (o cadastro já pede os três). Habilita o participante automaticamente nos lotes da loja. Foto/avatar é opcional. |
+| E-mail confirmado | `require_verified_email` (configuração do lote) | O lote pode exigir o e-mail confirmado para dar lances. Padrão: não exige (D-56). |
 | Produto | `Product` | Item do catálogo do leiloeiro. Tem fotos, link do YouTube, ficha técnica livre, valor inicial e incremento (R$). |
 | Lote de leilão (ou Leilão) | `Auction` | **O grupo de itens leiloados naquele dia**, com data e hora. No painel: "lote". Na loja: "leilão". |
 | Item | `AuctionItem` | Um produto dentro de um lote. Vai a pregão sozinho, um de cada vez. |

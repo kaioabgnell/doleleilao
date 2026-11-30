@@ -1,0 +1,47 @@
+- link "Dole Leilão, página inicial":
+  - /url: /
+  - img "Dole Leilão"
+- main:
+  - heading "Crie sua loja de leilões" [level=1]
+  - paragraph: Leva uns 3 minutos. Depois, o painel mostra os próximos passos.
+  - group "Sobre você":
+    - text: Sobre você Seu nome
+    - textbox "Seu nome"
+    - text: E-mail
+    - textbox "E-mail"
+    - paragraph: Vamos mandar um link para confirmar.
+    - text: WhatsApp
+    - textbox "WhatsApp":
+      - /placeholder: (11) 98765-4321
+    - paragraph: Com DDD. Vira o contato da sua loja (dá para mudar depois).
+    - text: Senha
+    - textbox "Senha"
+    - button "Mostrar"
+    - paragraph: Pelo menos 8 caracteres, com letras e números.
+  - group "Sua empresa":
+    - text: Sua empresa Você vende como
+    - radiogroup "Você vende como":
+      - radio "Empresa (CNPJ)" [checked]
+      - text: Empresa (CNPJ)
+      - radio "Pessoa física (CPF)"
+      - text: Pessoa física (CPF)
+    - text: CNPJ
+    - textbox "CNPJ":
+      - /placeholder: 00.000.000/0000-00
+    - text: Nome da empresa de leilão
+    - textbox "Nome da empresa de leilão"
+  - group "Sua loja":
+    - text: Sua loja Endereço da loja doleleilao.com.br/
+    - textbox "Endereço da loja"
+    - paragraph: Letras minúsculas, números e hífen. De 3 a 40 caracteres.
+    - text: Nome de exibição
+    - textbox "Nome de exibição"
+    - paragraph: Aparece no lugar da logo enquanto você não enviar uma. Até 2 palavras (0/24).
+  - checkbox "Li e aceito os termos de uso e a política de privacidade."
+  - text: Li e aceito os termos de uso e a política de privacidade.
+  - button "Criar minha loja"
+  - paragraph:
+    - text: Já tem conta?
+    - link "Entrar":
+      - /url: /entrar
+- alert

@@ -1,0 +1,249 @@
+{
+  "summary": {
+    "health_score": 54,
+    "business_type": "SaaS B2B (site institucional) + vitrines de leilão B2C multi-loja",
+    "top_findings": [
+      "Oferta 'Grátis até 30/11/2026' vence hoje (título, OG, JSON-LD, hero, FAQ) e 'sem cartão' contradiz D-54",
+      "Vitrines das lojas fora de qualquer sitemap; API sem feed com updated_at",
+      "Lojas sem canonical, sem JSON-LD e com OG incompleto",
+      "Títulos genéricos ('Leilão') e descriptions repetidas em 8 de 9 páginas da loja",
+      "CLS 0,301 na home no desktop (hero redimensionado por JS)"
+    ],
+    "quick_wins": [
+      "Reescrever a oferta para o regime de 01/12 (D-47/D-54)",
+      "Título e description dinâmicos no leilão e na categoria",
+      "alternates.canonical nas páginas da loja",
+      "og:image/og:url em leilão, categoria e home da loja",
+      "noindex em /entrar, remover Host: do robots, alt nos modelos"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 52,
+      "what_works": [
+        "SSR nas lojas",
+        "Redirecionamentos de 1 salto",
+        "noindex em login/cadastro da loja",
+        "404 real para loja inexistente"
+      ],
+      "findings": [
+        {
+          "title": "Soft 404 em produto/leilão/categoria inexistentes",
+          "severity": "Medium",
+          "description": "Responde 200 com a 404 padrão do Next em inglês; o Next injeta noindex",
+          "recommendation": "not-found.tsx em pt-BR em [slug] e checagem no proxy.ts para 404 real"
+        },
+        {
+          "title": "Sitemap sem lojas",
+          "severity": "High",
+          "description": "sitemap.ts lista 3 URLs",
+          "recommendation": "Feed na API + generateSitemaps por tipo com lastmod"
+        },
+        {
+          "title": "Sem canonical nas lojas",
+          "severity": "High",
+          "description": "utm_, q e pagina geram duplicatas",
+          "recommendation": "alternates.canonical por página"
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 46,
+      "what_works": [
+        "Home clara e legível (Flesch 76,7)",
+        "FAQ útil"
+      ],
+      "findings": [
+        {
+          "title": "Oferta vencendo hoje e contradições com D-54",
+          "severity": "Critical",
+          "description": "Grátis até 30/11/2026 em 10 lugares; 'sem cartão'; 'Em breve' sobre quem paga",
+          "recommendation": "Reescrever para taxa de 2,5% a 7,5% só no arrematado"
+        },
+        {
+          "title": "Vitrines rasas",
+          "severity": "High",
+          "description": "54 a 98 palavras; produto arrematado sem resultado; leilão encerrado sem itens",
+          "recommendation": "Mostrar resultado, data, links e peças parecidas"
+        },
+        {
+          "title": "Sem identificação do fornecedor",
+          "severity": "Medium",
+          "description": "D-48 (decisão do usuário): sem CNPJ, razão social ou contato",
+          "recommendation": "Avaliar com o jurídico com o início da cobrança"
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 50,
+      "what_works": [
+        "Título e description da home"
+      ],
+      "findings": [
+        {
+          "title": "Título fixo 'Leilão'",
+          "severity": "High",
+          "description": "leilao/[leilao]/page.tsx:11",
+          "recommendation": "generateMetadata com nome e data do leilão"
+        },
+        {
+          "title": "Description repetida",
+          "severity": "High",
+          "description": "[slug]/layout.tsx:27 em 8 de 9 páginas",
+          "recommendation": "Description por página"
+        },
+        {
+          "title": "H1 'Produtos' na home da loja",
+          "severity": "Medium",
+          "description": "raw/pages-summary.json",
+          "recommendation": "H1 com o nome da loja"
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 40,
+      "what_works": [
+        "Grafo da home válido e coerente",
+        "FAQ igual ao texto visível (Info: rich result de FAQ aposentado)"
+      ],
+      "findings": [
+        {
+          "title": "Lojas sem JSON-LD",
+          "severity": "High",
+          "description": "Nenhum bloco em loja, leilão, produto ou categoria",
+          "recommendation": "BreadcrumbList + OnlineStore + ItemList primeiro; Product/Offer após confirmar política de leilão"
+        },
+        {
+          "title": "offers com preço 0 vencendo",
+          "severity": "High",
+          "description": "index.html:34",
+          "recommendation": "Descrever a taxa do regime de 01/12"
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 78,
+      "what_works": [
+        "Home: LCP 1,2 s no celular",
+        "Produto: LCP 1,9 s"
+      ],
+      "findings": [
+        {
+          "title": "CLS 0,301 na home (desktop)",
+          "severity": "High",
+          "description": "hero.js:151 e balões .hc-tip__cen",
+          "recommendation": "Reservar a altura final no CSS"
+        },
+        {
+          "title": "LCP 7,2 s no leilão (celular)",
+          "severity": "High",
+          "description": "Aviso do chat renderizado só após fetch no cliente",
+          "recommendation": "Renderizar no servidor no leilão encerrado"
+        },
+        {
+          "title": "Banner da loja sem prioridade",
+          "severity": "Medium",
+          "description": "banner-carousel.tsx:41",
+          "recommendation": "fetchPriority, width/height, srcset"
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 58,
+      "what_works": [
+        "Fluxos concluíveis por agentes",
+        "Formulários rotulados",
+        "Canvas aria-hidden"
+      ],
+      "findings": [
+        {
+          "title": "Title/description no body para robôs de IA",
+          "severity": "High",
+          "description": "Streaming metadata; Googlebot previsto, GPTBot/ClaudeBot/PerplexityBot não",
+          "recommendation": "htmlLimitedBots com robôs de IA"
+        },
+        {
+          "title": "robots.txt sem política por robô",
+          "severity": "Medium",
+          "description": "Um grupo * só",
+          "recommendation": "Grupos nomeados; decisão sobre treino"
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 78,
+      "what_works": [
+        "WebP/AVIF com srcset e dimensões",
+        "alt com nome do produto"
+      ],
+      "findings": [
+        {
+          "title": "Capturas dos modelos com alt vazio",
+          "severity": "Medium",
+          "description": "index.html:504-506",
+          "recommendation": "alt descritivo"
+        },
+        {
+          "title": "og:image relativo e 1440x900",
+          "severity": "Medium",
+          "description": "index.html",
+          "recommendation": "URL absoluta, 1200x630, og:url"
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes",
+        "timeframe": "Hoje",
+        "items": [
+          "A1 Atualizar a oferta da home para 01/12"
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Improvements",
+        "timeframe": "Semana 1",
+        "items": [
+          "A2 Metadados por página nas lojas",
+          "A3 Canonical e OG",
+          "A4 CLS da home",
+          "A5 LCP do leilão"
+        ]
+      },
+      {
+        "name": "Phase 3: Content & Authority",
+        "timeframe": "Semanas 2-3 e mês 2",
+        "items": [
+          "B1 Feed na API",
+          "B2 Sitemap das lojas",
+          "B3 JSON-LD seguro",
+          "B5 htmlLimitedBots",
+          "C1 Resultado no produto e no leilão",
+          "C2 Quem vende",
+          "C3 404 em pt-BR"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Depois do lançamento",
+        "items": [
+          "Search Console e sitemap",
+          "Core Web Vitals por grupo",
+          "Baseline de drift"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

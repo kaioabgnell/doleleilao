@@ -117,7 +117,7 @@ export function MobileChatDock({ chat, slug, here, meId }: { chat: AuditoriumCha
         slug={slug}
         here={here}
         meId={meId}
-        className="h-[min(55dvh,28rem)] lg:hidden"
+        className="h-[min(28dvh,14rem)] min-h-40 lg:hidden"
         onClose={() => {
           setSeen(total);
           setOpen(false);

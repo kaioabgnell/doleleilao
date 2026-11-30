@@ -17,7 +17,7 @@ final readonly class WinnerMessageTemplate
         'nome' => 'Nome do arrematante',
         'apelido' => 'Apelido',
         'item' => 'Item arrematado',
-        'valor' => 'Valor',
+        'valor' => 'Valor (com a taxa, se repassada)',
         'leilao' => 'Nome do leilão',
         'data' => 'Data do arremate',
         'loja' => 'Nome da loja',

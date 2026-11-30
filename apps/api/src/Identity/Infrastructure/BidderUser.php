@@ -108,38 +108,47 @@ final class BidderUser extends Authenticatable
     }
 
     /**
-     * O que falta para o cadastro completo (D-23): nome, CPF, telefone e e-mail validado.
-     * Foto ou avatar são opcionais (D-38).
+     * O que falta para dar lances (D-23, D-56): nome, CPF e telefone. O e-mail confirmado entra só
+     * no lote que exige (`require_verified_email`). Foto ou avatar são opcionais (D-38).
      *
      * @return list<'name'|'cpf'|'phone'|'email'>
      */
-    public function missingForEligibility(): array
+    public function missingForEligibility(bool $requireVerifiedEmail = false): array
     {
         return array_values(array_filter([
             trim($this->name) === '' ? 'name' : null,
             $this->cpf_hash === '' ? 'cpf' : null,
             $this->phone === '' ? 'phone' : null,
-            $this->email_verified_at === null ? 'email' : null,
+            $requireVerifiedEmail && $this->email_verified_at === null ? 'email' : null,
         ]));
     }
 
-    /** `Bidder::isEligible()` do glossário: habilitado em todos os lotes da loja. */
-    public function isEligible(): bool
+    /**
+     * `Bidder::isEligible()` do glossário: cadastro completo, habilitado nos lotes da loja. Com
+     * `$requireVerifiedEmail` (o lote exige), também precisa do e-mail confirmado.
+     */
+    public function isEligible(bool $requireVerifiedEmail = false): bool
     {
-        return $this->missingForEligibility() === [];
+        return $this->missingForEligibility($requireVerifiedEmail) === [];
     }
 
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    /** Confirmou o e-mail: passa a valer também nos lotes que exigem (manda os "habilitado" pendentes). */
     public function markEmailVerified(): void
     {
-        $this->email_verified_at ??= now();
-        $becameEligible = $this->profile_completed_at === null && $this->isEligible();
-        if ($becameEligible) {
+        if ($this->email_verified_at !== null) {
+            return;
+        }
+        $this->email_verified_at = now();
+        if ($this->profile_completed_at === null && $this->isEligible()) {
             $this->profile_completed_at = now();
         }
         $this->save();
-        if ($becameEligible) {
-            event(new BidderBecameEligible($this->id, $this->auctioneer_id));
-        }
+        event(new BidderBecameEligible($this->id, $this->auctioneer_id));
     }
 
     public function sendEmailVerification(string $storeSlug): void

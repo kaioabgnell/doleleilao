@@ -50,6 +50,8 @@ async function StoreHome({ params, searchParams }: Pick<PageProps<"/[slug]">, "p
       others={browsing ? [] : auctions.slice(featured ? 1 : 0, 6)}
       products={products?.data ?? []}
       q={q}
+      firstVisit={!browsing}
+      loggedIn={bidder !== null}
       pagination={products ? <Pagination base={`/${slug}`} page={products.page} lastPage={products.last_page} query={q ? { q } : {}} /> : null}
       favorite={(product) => (
         <FavoriteButton key={`${product.id}-${favorites.includes(product.id)}`} slug={slug} productId={product.id} initial={favorites.includes(product.id)} loggedIn={bidder !== null} />

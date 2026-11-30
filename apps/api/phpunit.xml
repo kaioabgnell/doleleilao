@@ -34,6 +34,8 @@
         <env name="REVALIDATE_SECRET" value=""/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
+        <!-- Redis dos testes num banco próprio (o 4 e o 5 são do desenvolvimento): presença na loja. -->
+        <env name="REDIS_DB" value="6"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

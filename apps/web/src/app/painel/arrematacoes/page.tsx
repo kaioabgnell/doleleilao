@@ -6,7 +6,7 @@ import { AwardsBoard } from "./awards-board";
 
 export const metadata: Metadata = { title: "Arrematações" };
 
-/** Arrematações (RF-E08, RF-G05, RF-G06): acompanhamento, mensagem ao vencedor e planilha. */
+/** Arrematações (RF-E08, RF-G05, RF-G06): acompanhamento, mensagem para quem arrematou e planilha. */
 export default function AwardsPage(props: PageProps<"/painel/arrematacoes">) {
   return (
     <div className="flex flex-col gap-6">

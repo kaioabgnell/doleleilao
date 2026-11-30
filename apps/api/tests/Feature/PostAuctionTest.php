@@ -7,6 +7,7 @@ use DoleLeilao\Identity\Infrastructure\BidderUser;
 use DoleLeilao\Identity\Infrastructure\Notifications\VerifyAuctioneerEmail;
 use DoleLeilao\Notification\Infrastructure\AuctionStartingSoonMail;
 use DoleLeilao\Notification\Infrastructure\NotificationRecord;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /*
@@ -39,7 +40,8 @@ describe('arrematações no painel (RF-E08, RF-G06)', function () {
             ->and($award['item']['title'])->toBe('Rolex Datejust 1985')
             ->and($award['bidder']['name'])->toBe('Pessoa1 Teste')
             ->and($award['bidder']['phone'])->toBe('(21) 99876-5432')
-            ->and($award['bidder']['cpf_masked'])->toContain('***');
+            ->and($award['bidder']['cpf_masked'])->toContain('***')
+            ->and($award['bidder']['email_verified'])->toBeTrue();
         as_($auth['token'])->getJson('/api/v1/auctioneer/awards?status=open')->assertJsonCount(1, 'data')->assertJsonPath('counts.awaiting_contact', 1);
     });
 
@@ -187,7 +189,8 @@ describe('e-mails com a marca (specs/07, D-01, D-06, D-20)', function () {
         $auth = registerAuctioneer();
         $html = (string) (new VerifyAuctioneerEmail)->toMail($auth['user'])->render();
 
-        expect($html)->toContain('DOLE')->toContain('Confirmar e-mail')->not->toContain('desenvolvido por');
+        expect($html)->toContain('/brand/dole-leilao-email.png')->toContain('alt="Dole Leilão"')
+            ->toContain('Confirmar e-mail')->not->toContain('desenvolvido por');
     });
 });
 
@@ -225,5 +228,138 @@ describe('histórico do produto e volta para leilão', function () {
 
         as_($auth['token'])->postJson("/api/v1/auctioneer/products/{$products[0]['id']}/return-to-catalog")
             ->assertConflict()->assertJsonPath('detail', 'O produto está num lote. Tire-o do lote ou espere o leilão terminar.');
+    });
+});
+
+/**
+ * Rolex disputado: Bruno dá R$ 1.500,00 e Ana cobre com R$ 1.600,00 e arremata. Bruno é o segundo
+ * colocado (com outro celular, para o teste distinguir).
+ */
+function disputedAward(): array
+{
+    $setup = scheduledAuction();
+    $ana = eligibleBidder(1);
+    $bruno = eligibleBidder(2);
+    BidderUser::query()->where('public_id', $bruno['id'])->firstOrFail()->forceFill(['phone' => '21988887777'])->save();
+    as_($setup['auth']['token'])->postJson("/api/v1/auctioneer/auctions/{$setup['auction']['id']}/start")->assertOk();
+    tick();
+    bid($bruno['token'], $setup['items'][0]['id'], 150000)->assertCreated();
+    bid($ana['token'], $setup['items'][0]['id'], 160000)->assertCreated();
+    as_($setup['auth']['token'])->postJson("/api/v1/auctioneer/items/{$setup['items'][0]['id']}/close")->assertOk();
+    $award = as_($setup['auth']['token'])->getJson('/api/v1/auctioneer/awards')->json('data.0');
+
+    return $setup + ['ana' => $ana, 'bruno' => $bruno, 'award' => $award];
+}
+
+function productStatusOf(array $auth, string $productId): string
+{
+    return (string) as_($auth['token'])->getJson("/api/v1/auctioneer/products/{$productId}")->assertOk()->json('status');
+}
+
+describe('desistência da arrematação', function () {
+    it('o produto volta ao catálogo e aparece o segundo colocado, com o telefone', function () {
+        ['auth' => $auth, 'award' => $award, 'products' => $products] = disputedAward();
+        expect($award['bidder']['name'])->toBe('Pessoa1 Teste')
+            ->and(productStatusOf($auth, $products[0]['id']))->toBe('sold');
+
+        $withdrawn = as_($auth['token'])->patchJson("/api/v1/auctioneer/awards/{$award['id']}", ['status' => 'withdrawn', 'ban' => false])->assertOk();
+
+        $withdrawn->assertJsonPath('status', 'withdrawn')
+            ->assertJsonPath('bidder.banned', false)
+            ->assertJsonPath('runner_up.name', 'Pessoa2 Teste')
+            ->assertJsonPath('runner_up.nickname', 'Pessoa2 T.')
+            ->assertJsonPath('runner_up.phone', '(21) 98888-7777')
+            ->assertJsonPath('runner_up.amount_cents', 150000);
+        expect(productStatusOf($auth, $products[0]['id']))->toBe('available')
+            ->and(DB::table('bans')->count())->toBe(0);
+        // O segundo colocado fica na arrematação para consultar depois.
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards?status=withdrawn')->assertJsonPath('data.0.runner_up.name', 'Pessoa2 Teste');
+    });
+
+    it('com "bloquear", o cliente perde o acesso à loja pelo não pagamento', function () {
+        ['auth' => $auth, 'award' => $award, 'ana' => $ana] = disputedAward();
+
+        as_($auth['token'])->patchJson("/api/v1/auctioneer/awards/{$award['id']}", ['status' => 'withdrawn', 'ban' => true])
+            ->assertOk()->assertJsonPath('bidder.banned', true);
+
+        expect(DB::table('bans')->value('reason'))->toBe('Desistência da arrematação (não pagamento)');
+        as_($ana['token'])->getJson('/api/v1/bidders/me')->assertUnauthorized();
+    });
+
+    it('sem outro lance no item, não há segundo colocado', function () {
+        ['auth' => $auth, 'award' => $award] = awardedAuction();
+
+        as_($auth['token'])->patchJson("/api/v1/auctioneer/awards/{$award['id']}", ['status' => 'withdrawn'])
+            ->assertOk()->assertJsonPath('runner_up', null);
+    });
+
+    it('voltar atrás devolve o produto a vendido; se ele já está em outro lote, recusa', function () {
+        ['auth' => $auth, 'award' => $award, 'products' => $products] = disputedAward();
+        $url = "/api/v1/auctioneer/awards/{$award['id']}";
+
+        as_($auth['token'])->patchJson($url, ['status' => 'withdrawn'])->assertOk();
+        as_($auth['token'])->patchJson($url, ['status' => 'paid'])->assertOk()->assertJsonPath('runner_up', null);
+        expect(productStatusOf($auth, $products[0]['id']))->toBe('sold');
+
+        as_($auth['token'])->patchJson($url, ['status' => 'withdrawn'])->assertOk();
+        $next = draftAuction($auth, [$products[0]], '2026-11-28T20:00:00-03:00');
+        as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$next['id']}/schedule")->assertOk();
+        as_($auth['token'])->patchJson($url, ['status' => 'paid'])->assertConflict()
+            ->assertJsonPath('detail', 'O produto já está em outro lote. Tire-o de lá antes de desfazer a desistência.');
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards?status=withdrawn')->assertJsonCount(1, 'data');
+    });
+
+    it('o painel pede só as últimas arrematações em aberto (limit)', function () {
+        ['auth' => $auth] = disputedAward();
+
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards?status=open&limit=1')->assertOk()->assertJsonCount(1, 'data');
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards?limit=0')->assertUnprocessable();
+    });
+});
+
+describe('taxa de quem arrematou em todas as telas (D-59)', function () {
+    it('lote que repassa a taxa: painel, minha conta, planilha, lote, pregão e histórico mostram % e total', function () {
+        $setup = scheduledAuction(['fee_payer' => 'bidder']);
+        $ana = eligibleBidder(1);
+        $auth = $setup['auth'];
+        as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$setup['auction']['id']}/start")->assertOk();
+        tick();
+        bid($ana['token'], $setup['items'][0]['id'], 150000)->assertCreated();
+        as_($auth['token'])->getJson("/api/v1/auctioneer/auctions/{$setup['auction']['id']}/live")->assertOk()
+            ->assertJsonPath('fee.payer', 'bidder')->assertJsonCount(4, 'fee.tiers');
+        as_($auth['token'])->postJson("/api/v1/auctioneer/items/{$setup['items'][0]['id']}/close")->assertOk();
+
+        // R$ 1.500,00 na faixa acima de R$ 1.000,00: 2,5% (tabela de 01/12, mostrada no período gratuito).
+        $expected = ['rate_bps' => 250, 'fee_cents' => 3750, 'total_cents' => 153750];
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards')->assertJsonPath('data.0.fee', $expected);
+        as_($ana['token'])->getJson('/api/v1/bidders/me/awards')->assertJsonPath('data.0.fee', $expected);
+        as_($auth['token'])->getJson("/api/v1/auctioneer/products/{$setup['products'][0]['id']}/history")->assertJsonPath('data.0.award.fee', $expected);
+        as_($auth['token'])->getJson("/api/v1/auctioneer/auctions/{$setup['auction']['id']}")->assertJsonPath('fee.payer', 'bidder');
+
+        $csv = as_($auth['token'])->get("/api/v1/auctioneer/awards/export?auction={$setup['auction']['id']}", ['Accept' => 'application/json'])->assertOk()->streamedContent();
+        expect($csv)->toContain('"Taxa de quem arrematou (R$)";"Total com a taxa (R$)"')->toContain('1.500,00;37,50;1.537,50');
+    });
+
+    it('a mensagem para quem arrematou leva a taxa no {valor}', function () {
+        $setup = scheduledAuction(['fee_payer' => 'bidder']);
+        $ana = eligibleBidder(1);
+        $auth = $setup['auth'];
+        as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$setup['auction']['id']}/start")->assertOk();
+        tick();
+        bid($ana['token'], $setup['items'][0]['id'], 150000)->assertCreated();
+        as_($auth['token'])->postJson("/api/v1/auctioneer/items/{$setup['items'][0]['id']}/close")->assertOk();
+        $award = as_($auth['token'])->getJson('/api/v1/auctioneer/awards')->json('data.0');
+
+        expect(as_($auth['token'])->getJson("/api/v1/auctioneer/awards/{$award['id']}/message")->json('body'))
+            ->toStartWith('Olá, Pessoa1 Teste! Parabéns: você arrematou Rolex Datejust 1985 no leilão Relógios de Coleção por R$ 1.500,00 + taxa de 2,5% (R$ 37,50), total de R$ 1.537,50.');
+    });
+
+    it('quando o leiloeiro assume a taxa, nenhuma tela mostra taxa', function () {
+        ['auth' => $auth, 'auction' => $auction, 'ana' => $ana] = awardedAuction();
+
+        as_($auth['token'])->getJson('/api/v1/auctioneer/awards')->assertJsonPath('data.0.fee', null);
+        as_($ana['token'])->getJson('/api/v1/bidders/me/awards')->assertJsonPath('data.0.fee', null);
+        as_($auth['token'])->getJson("/api/v1/auctioneer/auctions/{$auction['id']}")->assertJsonPath('fee', null)->assertJsonPath('name', 'Relógios de Coleção');
+        as_($auth['token'])->getJson("/api/v1/auctioneer/auctions/{$auction['id']}/live")->assertJsonPath('fee', null);
     });
 });

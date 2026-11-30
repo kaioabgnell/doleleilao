@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "./lib/session-cookie";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
+const VIEWER_COOKIE = "dl_v";
 
 /** Primeiro trecho de URL que é do próprio site, não de uma loja (ver StoreSlug::RESERVED na API). */
 const SITE_ROUTES = new Set([
@@ -69,6 +70,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const [, first = "", ...rest] = pathname.split("/");
+  let isStore = false;
   if (first && !SITE_ROUTES.has(first) && !METADATA_ROUTE.test(first) && /^[A-Za-z0-9-]{1,60}$/.test(first)) {
     const state = await storeState(first.toLowerCase());
     if (state?.state === "moved" && state.slug) {
@@ -81,9 +83,16 @@ export async function proxy(request: NextRequest) {
     if (state?.state === "live" && state.slug && first !== state.slug) {
       return NextResponse.redirect(new URL(`/${[state.slug, ...rest].join("/")}${search}`, request.url), 301);
     }
+    isStore = state?.state === "live";
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  // Chave anônima do visitante (visualizações de produto e "Na loja agora", D-60), criada já na
+  // página: os sinais que saem juntos na primeira visita usam a mesma chave e contam uma pessoa só.
+  if (isStore && !request.cookies.has(VIEWER_COOKIE)) {
+    response.cookies.set(VIEWER_COOKIE, crypto.randomUUID(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365, secure: process.env.NODE_ENV === "production" });
+  }
+  return response;
 }
 
 export const config = {

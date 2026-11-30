@@ -53,7 +53,7 @@ export function HighlightFeed({
     return (
       <div role="status" className={`flex items-start gap-2.5 rounded-card px-3 py-2.5 text-sm ${t.staff} ${t.text} ${className}`} style={t.style}>
         <Megaphone aria-hidden className={`mt-0.5 size-4 shrink-0 ${t.link}`} />
-        <p className="min-w-0 flex-1 leading-snug break-words">
+        <p className="min-w-0 flex-1 leading-snug wrap-anywhere">
           <span className={`font-semibold ${t.link}`}>Leiloeiro</span> {last.body}
           <time dateTime={last.created_at} className={`ml-1.5 text-[11px] whitespace-nowrap tabular ${t.muted}`}>
             {chatClock.format(new Date(last.created_at))}
@@ -85,7 +85,7 @@ export function HighlightFeed({
               {m.deleted ? (
                 <p className={`italic ${t.muted}`}>Mensagem apagada</p>
               ) : (
-                <p className={`break-words whitespace-pre-wrap ${t.text} ${i === 0 ? "font-semibold" : ""}`}>
+                <p className={`wrap-anywhere whitespace-pre-wrap ${t.text} ${i === 0 ? "font-semibold" : ""}`}>
                   {m.body}
                   <time dateTime={m.created_at} className={`ml-1.5 text-[11px] whitespace-nowrap tabular ${t.muted}`}>
                     {chatClock.format(new Date(m.created_at))}

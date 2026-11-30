@@ -1,0 +1,66 @@
+- banner:
+  - link "Relojoaria Demo":
+    - /url: /relojoaria-demo
+    - img "Relojoaria Demo"
+  - search:
+    - text: Buscar produtos
+    - searchbox "Buscar produtos Buscar produtos"
+  - link "Entrar":
+    - /url: /relojoaria-demo/entrar
+  - link "Cadastre-se":
+    - /url: /relojoaria-demo/cadastro
+  - navigation "Categorias":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Relógios Vintage":
+      - /url: /relojoaria-demo/categoria/relogios-vintage
+    - link "Super Clones":
+      - /url: /relojoaria-demo/categoria/super-clones
+    - link "Relógio Luxo":
+      - /url: /relojoaria-demo/categoria/relogio-luxo
+    - link "Apple":
+      - /url: /relojoaria-demo/categoria/apple
+    - link "Quero leiloar":
+      - /url: /relojoaria-demo/quero-leiloar
+- banner:
+  - text: Encerrado sex., 27 de nov. · 20h
+  - heading "Coleção Novembro" [level=1]
+  - group "Compartilhar leilão":
+    - text: Compartilhar
+    - button "Copiar link"
+    - link "Enviar o leilão pelo WhatsApp":
+      - /url: https://wa.me/?text=Veja%20o%20resultado%20do%20leil%C3%A3o%20%22Cole%C3%A7%C3%A3o%20Novembro%22%2C%20de%20Relojoaria%20Demo%3A%20http%3A%2F%2Flocalhost%3A3000%2Frelojoaria-demo%2Fleilao%2Fcolecao-novembro
+      - text: WhatsApp
+- region "Resultado do leilão":
+  - heading "Resultado do leilão" [level=2]
+  - paragraph: 1 de 1 item arrematado
+  - list:
+    - listitem:
+      - text: 1 Apple Watch Arrematado por
+      - strong: Kaio G.
+      - text: + taxa de 2,5% (R$ 77,50) =
+      - strong: R$ 3.177,50
+      - text: R$ 3.100,00 Arrematado
+- paragraph: O chat deste leilão ficou disponível por 12 horas depois do fim.
+- contentinfo:
+  - navigation "Loja":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Quer leiloar algo seu?":
+      - /url: /relojoaria-demo/quero-leiloar
+    - link "Minha conta":
+      - /url: /relojoaria-demo/minha-conta
+    - link "Termos de uso":
+      - /url: /relojoaria-demo/termos
+    - link "Política de privacidade":
+      - /url: /privacidade
+  - paragraph: Relojoaria Demo
+  - link "WhatsApp (11) 98765-4321":
+    - /url: https://wa.me/5511987654321
+  - link "demo@doleleilao.com.br":
+    - /url: mailto:demo@doleleilao.com.br
+  - paragraph:
+    - text: desenvolvido por
+    - link "Doleleilao.com.br":
+      - /url: https://doleleilao.com.br/?utm_source=relojoaria-demo&utm_medium=footer
+- alert

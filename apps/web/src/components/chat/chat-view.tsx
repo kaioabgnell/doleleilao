@@ -232,7 +232,7 @@ function MessageRow({
   return (
     <li data-message={m.id} className={`group rounded-field transition-colors ${highlighted ? "bg-state-winning/15" : staff ? `my-0.5 ${t.staffRow}` : actionsOpen ? t.bubble : t.hover}`}>
       <div className="flex items-start gap-1 px-1.5 py-0.5">
-        <p className={`min-w-0 flex-1 py-1 text-sm leading-snug break-words ${t.text}`}>
+        <p className={`min-w-0 flex-1 py-1 text-sm leading-snug wrap-anywhere ${t.text}`}>
           {m.reply_to ? (
             <button
               type="button"
@@ -252,8 +252,10 @@ function MessageRow({
               Leiloeiro
             </span>
           ) : null}
-          <span className={`font-semibold ${mine || staff ? t.text : t.link}`}>{mine ? "Você" : m.author.nickname}</span>
-          {realName && !staff ? <span className={`text-xs ${t.muted}`}> {realName}</span> : null}
+          {/* Só o apelido na linha; o nome completo (painel) fica na dica, para a moderação. */}
+          <span className={`font-semibold ${mine || staff ? t.text : t.link}`} title={realName && !staff && !mine ? realName : undefined}>
+            {mine ? "Você" : m.author.nickname}
+          </span>
           {muted ? <span className="mx-1 rounded-full bg-state-closed/15 px-1.5 text-[11px] font-semibold text-state-closed">silenciado</span> : null}
           {banned ? <span className="mx-1 rounded-full bg-state-outbid/15 px-1.5 text-[11px] font-semibold text-state-outbid">banido</span> : null}
           <span className={t.muted}>: </span>

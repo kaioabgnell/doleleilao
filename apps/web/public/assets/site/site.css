@@ -1,10 +1,11 @@
 /*
   Dole Leilão, site institucional: CSS da página (só o que fica dentro dos visuais, como pede a taste-skill:
-  references/system.md e sections-library.md). A janela do pregão (d-*) vem de assets/layout/demo.css,
+  references/system.md e sections-library.md). Hero, auditório e passos têm arquivos próprios (hero, auditorio, passos-fatias).
+  A janela do registro (d-*) vem de assets/layout/demo.css,
   com as cores trocadas pelos tokens da página.
 */
 
-/* ---------- Janela do pregão (hero) e registro de lances (segurança) ---------- */
+/* ---------- Janela do registro de lances (segurança) ---------- */
 .d-win { background: #fff; color: var(--p-ink); border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
          box-shadow: 0 0 0 1px rgb(47 59 62 / .08), 0 24px 60px -28px rgb(47 59 62 / .45); text-align: left; }
 .d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(47 59 62 / .08); font-size: 13px; color: var(--p-muted); }
@@ -34,49 +35,16 @@
 .d-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .d-chip--live { background: #fbe6e3; color: #a3271b; }
 .d-chip--wait { background: var(--p-surface); color: var(--p-muted); }
-.d-card { background: #fff; color: var(--p-ink); border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
-          box-shadow: 0 0 0 1px rgb(47 59 62 / .08), 0 18px 44px -20px rgb(47 59 62 / .45); }
-.d-card h5 { margin: 0 0 6px; font: 500 14px/1.3 var(--font-text); }
-.d-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.d-note__line { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--p-muted); }
-.d-note__line b { color: var(--p-ink); font-weight: 500; }
-.d-note__line i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--p-surface); color: var(--p-ink); font: 500 11px/1 var(--font-mono); font-style: normal; flex: none; }
 @media (max-width: 639px) {
   .d-win__body { grid-template-columns: 1fr; } .d-side { display: none; }
   .d-row { grid-template-columns: 40px minmax(0, 1fr) 84px; } .d-row .num { display: none; }
 }
-
-/* ---------- O auditório (app-frame: sections-library.md, app-frame, a receita inteira) ---------- */
-.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-@media (max-width: 1023px) {
-  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .app > .app__pane--list { max-height: 252px; }
-  .app > .app__pane--list::after { display: none; }
-  .app .ui-win__side { display: none; }
-  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-}
-@media (max-width: 639px) {
-  .app.ui { grid-template-rows: minmax(0, 1fr); }
-  .app > .app__pane--list { display: none; }
-  .app > .app__pane + .app__pane { border-top: 0; }
-}
-/* a foto da peça no lugar das iniciais da lista */
-.ui-win__row img.ui-avatar { object-fit: cover; padding: 0; }
 
 /* ---------- Recursos: uma altura para os painéis do grupo ---------- */
 #recursos .panel { --p-h: 300px; }
 @media (min-width: 640px) and (max-width: 1023px) { #recursos .panel { --p-h: 260px; } }
 @media (max-width: 639px) { #recursos .panel { --p-h: 180px; } }
 
-/* ---------- Passos: a foto de cada passo enche o painel ---------- */
-#passos .panel { --p-h: 336px; }
-@media (max-width: 639px) { #passos .panel { --p-h: 320px; } }
 
 /* ---------- Modelos: a captura da loja cortada pelo canto do quadro ---------- */
 #modelos .shot { width: 760px; max-width: none; border-radius: 10px; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 24px 60px -28px rgb(0 0 0 / .5); display: block; }
@@ -117,9 +85,6 @@
 /* Modelos: os três textos com a mesma altura, para a seção não mudar de tamanho ao trocar de aba */
 #modelos [role="tabpanel"] { min-height: 7.5em; }
 
-/* Hero no celular: a janela mostra só as duas primeiras linhas, para nenhuma ficar cortada pela borda do quadro */
-@media (max-width: 639px) { .hero__art .d-row:nth-child(n+3) { display: none; } }
-
 /* No computador, o quadro de Modelos e Segurança vai até perto do pé da tela (o espaço até a próxima seção fica como o das outras) */
 @media (min-width: 1024px) { :is(#modelos, #seguranca) .frame--split { --ratio: 100%; } }
 
@@ -136,9 +101,6 @@
 .neu-up { box-shadow: -10px -10px 24px var(--neu-hi), 14px 14px 32px var(--neu-lo); border-color: transparent !important; }
 .neu-in { box-shadow: inset 5px 5px 12px var(--neu-lo), inset -5px -5px 12px var(--neu-hi); border-color: transparent !important; }
 
-/* Passos: as fotos em molduras elevadas; o número num botão embutido */
-#passos .card--open > .panel { box-shadow: -10px -10px 24px var(--neu-hi), 14px 14px 32px var(--neu-lo); border: 8px solid var(--bg); }
-#passos .step-num { box-shadow: inset 3px 3px 6px var(--neu-lo), inset -3px -3px 6px var(--neu-hi); border-color: transparent; }
 
 /* Recursos: os painéis coloridos (gradient-mesh) saltam da névoa */
 #recursos .card--open > .panel { box-shadow: -10px -10px 24px var(--neu-hi), 14px 14px 32px var(--neu-lo); }
@@ -155,125 +117,13 @@
 .ground-inverse { --accent: #c5f36a; --accent-ink: #2f3b3e; --action: #c5f36a; --action-ink: #2f3b3e; }
 #modelos .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* ---------- Hero: o painel do leiloeiro (réplica da tela real de pregão) ---------- */
-.pn { padding: 16px 18px 18px; display: grid; gap: 14px; font-size: 13px; color: var(--p-ink); }
-.pn__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pn__head h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 500 18px/1.2 var(--font-text); letter-spacing: -0.01em; }
-.pn__head small { display: block; margin-top: 2px; color: var(--p-muted); font-size: 13px; }
-.pn__live, .pn__chip--live { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 99px; background: #c0362c; color: #fff; font: 500 11px/1 var(--font-text); letter-spacing: .02em; white-space: nowrap; }
-.pn__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-.pn__rt { flex: none; height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 99px; background: #e4f2e9; color: #17673f; font-size: 12px; font-weight: 500; white-space: nowrap; }
-.pn__item { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 14px; border: 1px solid #e8b7b1; border-radius: 12px; background: #fff; }
-.pn__item img { width: 112px; height: 112px; object-fit: cover; border-radius: 10px; }
-.pn__info { min-width: 0; display: grid; gap: 8px; align-content: start; }
-.pn__row1 { display: flex; justify-content: space-between; align-items: center; color: var(--p-muted); }
-.pn__title { font-size: 16px; font-weight: 500; color: var(--p-ink); }
-.pn__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.pn__stats dt { font-size: 11px; letter-spacing: .04em; color: var(--p-muted); }
-.pn__stats dd { margin: 2px 0 0; font: 500 17px/1.2 var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pn__info > small { color: var(--p-muted); }
-.pn__ctrl { display: flex; flex-wrap: wrap; gap: 6px; }
-.pn__ctrl span { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border: 1px solid #d9dcdb; border-radius: 7px; background: #fff; font-weight: 500; white-space: nowrap; }
-.pn__ctrl .pn__danger { border-color: transparent; color: #b4372d; }
-.pn__cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
-.pn__box { border: 1px solid rgb(47 59 62 / .1); border-radius: 12px; background: #fff; padding: 12px 14px; min-width: 0; }
-.pn__box h5 { margin: 0 0 8px; font: 500 14px/1.2 var(--font-text); }
-.pn__list { list-style: none; margin: 0; padding: 0; }
-.pn__list li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgb(47 59 62 / .08); }
-.pn__list li:first-child { border-top: 0; font-weight: 500; }
-.pn__list li b { font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pn__list em { font-style: normal; color: var(--p-muted); font-variant-numeric: tabular-nums; }
-.pn__msg { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
-.pn__msg i { width: 26px; height: 26px; border-radius: 50%; background: #845336; color: #fff; display: grid; place-items: center; font: 500 11px/1 var(--font-text); font-style: normal; }
-.pn__msg span { display: block; padding: 6px 10px; border-radius: 10px; background: #f1eee8; }
-.pn__msg small { display: block; color: var(--p-muted); font-size: 12px; }
-@media (max-width: 1279px) { .pn__cols { grid-template-columns: 1fr; } .pn__cols .pn__box + .pn__box { display: none; } }
-@media (max-width: 639px) {
-  .pn { padding: 12px; gap: 10px; }
-  .pn__head small, .pn__rt, .pn__ctrl, .pn__info > small, .pn__cols { display: none; }
-  .pn__item { grid-template-columns: 72px minmax(0, 1fr); padding: 10px; gap: 10px; }
-  .pn__item img { width: 72px; height: 72px; }
-  .pn__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pn__stats > div:nth-child(3) { display: none; }
-}
-
-/* ---------- Auditório: a tela do participante (réplica da tela real, com o ganhador) ---------- */
-.app.app--aud { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.aud-stage { padding: 20px 24px 24px; display: grid; gap: 10px; align-content: start; color: var(--u-ink, #2f3b3e); }
-.aud-top { display: flex; justify-content: space-between; align-items: center; color: #616a6b; font-size: 14px; }
-.aud-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 99px; background: #f1eee8; color: #4c5556; font-size: 13px; font-weight: 500; }
-.aud-stage h4 { margin: 0; font: 500 26px/1.15 var(--font-display); letter-spacing: -0.02em; }
-.aud-photo { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: #f1eee8; }
-.aud-photo img { width: 100%; height: 100%; object-fit: cover; }
-.aud-side { padding: 16px; display: grid; gap: 12px; align-content: start; }
-.aud-result { border: 2px solid #1f5f43; border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; }
-.aud-result__row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; letter-spacing: .04em; color: #616a6b; }
-.aud-result__big { display: flex; justify-content: space-between; gap: 12px; font: 600 26px/1 var(--font-text); font-variant-numeric: tabular-nums; color: #2f3b3e; }
-.aud-result__won { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; background: #1f5f43; color: #fff; font-weight: 500; }
-.aud-result small { color: #616a6b; font-size: 13px; }
-.aud-bids { border: 1px solid rgb(47 59 62 / .1); border-radius: 14px; padding: 12px 16px; font-size: 13px; }
-.aud-bids h5 { margin: 0 0 6px; font: 500 14px/1.2 var(--font-text); }
-.aud-bids p { display: flex; justify-content: space-between; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
-.aud-bids p:first-of-type { font-weight: 500; }
-.aud-side > .ui-panel { border: 1px solid rgb(47 59 62 / .1); border-radius: 14px; box-shadow: none; }
-
-/* o cartão do ganhador, sobre o canto do palco */
-.aud-win { position: absolute; right: 20px; bottom: 20px; width: min(300px, 72%); padding: 20px 18px 18px; border-radius: 16px; background: #fff; text-align: center; color: #2f3b3e;
-  box-shadow: 0 0 0 1px rgb(47 59 62 / .06), 0 24px 48px -20px rgb(47 59 62 / .55); display: grid; gap: 6px; justify-items: center; }
-.aud-win__cup { width: 48px; height: 48px; border-radius: 50%; background: #e4f2e9; color: #1f5f43; display: grid; place-items: center; }
-.aud-win b { font: 600 19px/1.2 var(--font-display); letter-spacing: -0.01em; }
-.aud-win p { margin: 0; font-size: 13px; line-height: 1.45; color: #4c5556; }
-.aud-win__btn { margin-top: 6px; width: 100%; height: 36px; display: grid; place-items: center; border-radius: 8px; background: #1f5f43; color: #fff; font-size: 13px; font-weight: 500; }
-.aud-win__link { font-size: 13px; font-weight: 500; color: #1f5f43; }
-/* confete: cai uma vez quando o auditório aparece e de novo quando o ponteiro entra no cartão */
-.aud-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.aud-confetti i { position: absolute; top: -10%; width: 7px; height: 12px; border-radius: 2px; opacity: 0; }
-.aud-confetti i:nth-child(3n) { background: #e9c46a; } .aud-confetti i:nth-child(3n+1) { background: #3f8f6a; } .aud-confetti i:nth-child(3n+2) { background: #2f3b3e; }
-@media (prefers-reduced-motion: no-preference) {
-  .aud-photo.is-playing .aud-confetti i { animation: aud-fall 2.6s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--d) * 1ms); }
-}
-@keyframes aud-fall {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-  10% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(var(--x), 360px, 0) rotate(var(--r)); }
-}
-@media (max-width: 1023px) { .app.app--aud { grid-template-columns: minmax(0, 1fr); } .app--aud > .app__pane--list { max-height: none; } .aud-photo { aspect-ratio: 16 / 9; } }
-
-/* Hero collage: o cartão do resultado no canto inferior esquerdo do quadro (do modelo hero-collage.html) */
-.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
-@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
-
-/* Auditório: o palco ocupa a altura da janela; a foto fica com o que sobra, para o cartão do ganhador caber inteiro */
-.app--aud > .aud-stage { display: flex; flex-direction: column; }
-.app--aud .aud-photo { flex: 1 1 auto; min-height: 240px; aspect-ratio: auto; }
-.app--aud .aud-photo > img { position: absolute; inset: 0; }
-.app--aud .aud-photo > img { object-position: 50% 18%; }
-
 /* v2, ajustes da verificação */
-.aud-title { margin: 0; font: 500 26px/1.15 var(--font-display); letter-spacing: -0.02em; }
-.aud-bids .aud-bids__h { margin: 0 0 6px; font: 500 14px/1.2 var(--font-text); }
-.app--aud > .aud-stage { position: relative; }
-.app--aud > .aud-stage > .aud-win { right: 40px; bottom: 40px; }
-.pn__ctrl .pn__danger { border-color: #d9dcdb; }
 /* o botão principal tem uma cor só na página inteira: no grafite ele continua cobre (o lime fica nas abas e na linha) */
 .footer.ground-inverse { --action: var(--p-action); --action-ink: var(--p-action-ink); }
-/* texto de leitura dos passos na tinta principal (7:1 sobre a areia) */
-#passos .card p { color: var(--ink); }
 @media (max-width: 639px) {
-  /* no celular, o auditório mostra a foto e o cartão do ganhador (o resultado e o chat ficam para a tela grande) */
-  .app.app--aud { grid-template-rows: minmax(0, 1fr); }
-  .app--aud > .app__pane--list { display: flex; }
-  .app--aud > .app__pane--open { display: none; }
-  .app--aud > .aud-stage > .aud-win { right: 16px; bottom: 16px; left: 16px; width: auto; }
   /* registro: só as linhas inteiras, fora do esmaecido */
   .log .d-row:nth-child(n+4) { display: none; }
 }
-/* chat do painel como texto corrido (não como balão, que lê como botão) e o título do item no tamanho da interface */
-.pn__msg span { padding: 0; border-radius: 0; background: none; }
-.aud-title { font: 500 18px/1.25 var(--font-text); letter-spacing: -0.01em; }
-.aud-bids > div { display: flex; justify-content: space-between; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
-.aud-bids > div.aud-bids__h { display: block; margin: 0 0 6px; }
-.aud-bids > div:nth-of-type(2) { font-weight: 500; }
-.aud-win > div { margin: 0; font-size: 13px; line-height: 1.45; color: #4c5556; }
 /* No celular, os fundos bg-mist e bg-band (backgrounds.css) trocam a altura mínima e o respiro da seção:
    aqui elas voltam às medidas do sistema (uma ou duas telas inteiras, conteúdo no topo) */
 @media (max-width: 639px) {
@@ -288,3 +138,51 @@
   #recursos.bg-mist, #seguranca.bg-band { min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; align-content: normal; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { #duvidas { --h: 2; } }
+
+/* ---------- Estoque (27/11/2026, pedido do cliente: espaço grande demais abaixo da frase) ----------
+   A frase vira uma faixa do tamanho dela, com o mesmo respiro em cima e embaixo, em vez de uma tela inteira
+   com o texto no topo. O word-highlight acompanha a posição da frase na tela, não a altura da seção. */
+main > section#estoque { height: auto; min-height: 0; padding-block: clamp(80px, 9vw, 136px); }
+
+/* =====================================================================================
+   Desempenho (29/11/2026, pedido do cliente: o site travava o navegador e pesava no PageSpeed)
+   ===================================================================================== */
+
+/* Recursos: o fundo de cada painel em CSS. Antes era o efeito gradient-mesh em WebGL (4 contextos de GPU
+   abertos ao mesmo tempo); agora são gradientes fixos nas mesmas cores, sem script e sem GPU. */
+#recursos .panel[data-mesh] { background-color: #fbfaf8; }
+#recursos .panel[data-mesh="cobre"] { background-image:
+  radial-gradient(42% 60% at 30% 8%, rgb(122 74 43 / .78), transparent 72%),
+  radial-gradient(38% 62% at 88% 34%, rgb(138 90 56 / .7), transparent 72%),
+  radial-gradient(50% 55% at 62% 92%, rgb(201 160 128 / .55), transparent 75%),
+  radial-gradient(40% 50% at 8% 70%, rgb(255 255 255 / .9), transparent 70%); }
+#recursos .panel[data-mesh="verde"] { background-image:
+  radial-gradient(48% 62% at 34% 10%, rgb(31 95 67 / .78), transparent 72%),
+  radial-gradient(40% 55% at 82% 22%, rgb(63 143 106 / .55), transparent 72%),
+  radial-gradient(55% 60% at 70% 95%, rgb(129 191 160 / .55), transparent 75%),
+  radial-gradient(38% 50% at 8% 80%, rgb(255 255 255 / .9), transparent 70%); }
+#recursos .panel[data-mesh="lime"] { background-image:
+  radial-gradient(46% 60% at 26% 14%, rgb(170 214 82 / .85), transparent 72%),
+  radial-gradient(40% 58% at 86% 30%, rgb(197 243 106 / .8), transparent 72%),
+  radial-gradient(55% 60% at 60% 96%, rgb(226 245 186 / .8), transparent 75%),
+  radial-gradient(38% 50% at 6% 78%, rgb(255 255 255 / .85), transparent 70%); }
+#recursos .panel[data-mesh="grafite"] { background-image:
+  radial-gradient(46% 62% at 30% 12%, rgb(47 59 62 / .7), transparent 72%),
+  radial-gradient(40% 56% at 84% 28%, rgb(91 107 110 / .6), transparent 72%),
+  radial-gradient(55% 60% at 64% 96%, rgb(179 184 182 / .6), transparent 75%),
+  radial-gradient(38% 50% at 8% 78%, rgb(255 255 255 / .9), transparent 70%); }
+
+/* Cada seção abaixo do hero só é montada (estilo, layout e pintura) quando chega perto da tela.
+   A altura reservada (auto + 900px) evita que a barra de rolagem pule; o navegador guarda a altura real
+   depois da primeira vez. O texto continua no HTML, para o Google e para a busca na página. */
+main > section:not(.hero), footer.closing { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Contraste (Lighthouse): as palavras que ainda vão acender na frase do Estoque ficam acima de 3:1 (texto grande);
+   (o "Ofertar" do auditório está em auditorio.css). */
+#estoque.mo-wh .mo-w:not(.is-on) { color: color-mix(in oklab, var(--ink) 62%, var(--bg)); }
+
+/* Logo oficial (30/11/2026): a horizontal no menu e a negativa (sem fundo) no rodapé grafite, numa altura em que o
+   "LEILÃO" se lê. O kit põe 24px em .nav__logo img, pensado para símbolo + texto. */
+.nav__bar .nav__logo img { height: 40px; width: auto; }
+.closing__links .nav__logo img { height: 44px; width: auto; }
+@media (max-width: 639px) { .nav__bar .nav__logo img { height: 36px; } }

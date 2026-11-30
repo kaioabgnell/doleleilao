@@ -16,7 +16,7 @@ export default function EntradaLayout({ children }: LayoutProps<"/">) {
       <div className="flex flex-col px-5 pt-5 pb-6 sm:px-10 sm:pt-8 lg:min-h-dvh lg:px-12 xl:px-14">
         <header className="flex items-center justify-between gap-4">
           <Link href="/" aria-label="Dole Leilão, página inicial" className="-m-1 rounded-field p-1 focus-visible:outline-2 focus-visible:outline-dl-copper">
-            <Image src="/brand/logo-horizontal.svg" alt="Dole Leilão" width={147} height={56} priority />
+            <Image src="/brand/dole-leilao-horizontal.svg" alt="Dole Leilão" width={172} height={56} priority />
           </Link>
           <Link
             href="/"

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion data-mode="light" style="--g-kl: 0.480; --g-k: 0.480; --g-kp: 0.080; --g-kd: 0.662;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,45 +12,16 @@
 <meta property="og:description" content="Sua loja de leilões com auditório ao vivo, lance automático e chat. Todas as funcionalidades grátis até 30/11/2026.">
 <meta property="og:image" content="/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/brand/simbolo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/dole-leilao-simbolo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/dole-leilao-apple-icon.png">
 <meta name="theme-color" content="#faf9f6">
 <!-- <link rel="canonical" href="https://doleleilao.com.br/"> quando o domínio estiver no ar -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <meta name="robots" content="index, follow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {
-  --p-bg: #faf9f6; --p-surface: #f1eee8; --p-ink: #2f3b3e; --p-muted: #616a6b;
-  --p-accent: #8a5a38; --p-accent-ink: #faf9f6; --p-action: #8a5a38; --p-action-ink: #faf9f6;
-  --p-inv-bg: #2f3b3e; --p-inv-surface: #3b4749; --p-inv-ink: #faf9f6; --p-inv-muted: #b3b8b6;
-  --p-inv-accent: #faf9f6; --p-inv-accent-ink: #2f3b3e; --p-inv-action: #faf9f6; --p-inv-action-ink: #2f3b3e;
-  --font-display: "Host Grotesk", system-ui, sans-serif;
-  --font-text: "Host Grotesk", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.04em;
-}
-</style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/window/fragment.css">
-<link rel="stylesheet" href="assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="assets/ui/slider/fragment.css">
-<link rel="stylesheet" href="assets/site/site.css">
+<link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.min.css?v=d6951eb49a">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
@@ -58,7 +29,7 @@
 <link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://doleleilao.com.br/#organizacao","name":"Dole Leilão","url":"https://doleleilao.com.br","logo":"https://doleleilao.com.br/brand/logo-vertical.svg"},
+{"@type":"Organization","@id":"https://doleleilao.com.br/#organizacao","name":"Dole Leilão","url":"https://doleleilao.com.br","logo":"https://doleleilao.com.br/brand/dole-leilao-512.png"},
 {"@type":"WebSite","@id":"https://doleleilao.com.br/#site","url":"https://doleleilao.com.br","name":"Dole Leilão","inLanguage":"pt-BR","publisher":{"@id":"https://doleleilao.com.br/#organizacao"}},
 {"@type":"SoftwareApplication","name":"Dole Leilão","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://doleleilao.com.br","description":"Plataforma de leilão online ao vivo para lojistas: loja própria, auditório com lances em tempo real, lance automático e chat.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL","description":"Gratuito, com todas as funcionalidades, até 30/11/2026."},"publisher":{"@id":"https://doleleilao.com.br/#organizacao"}},
 {"@type":"FAQPage","mainEntity":[
@@ -76,7 +47,7 @@
 <body>
 <!-- type: software (site-kind software): plataforma de leilão online para lojistas e leiloeiros
      deal: hero collage (film, o primeiro sorteio, pedia um vídeo do cliente: sorteado de novo só com ui), nav nav-centre,
-           close close-type, footer footer-columns, rhythm dark-band, buttons solid, mark: a logo do cliente (simbolo.svg),
+           close close-type, footer footer-columns, rhythm dark-band, buttons solid, mark: a logo oficial (brand/dole-leilao-*.svg, 30/11/2026),
            palette: as cores do cliente via start.mjs brand (papel #faf9f6 e grafite #2f3b3e, um destaque: o cobre #8a5a38 da logo),
            type host (Host Grotesk + JetBrains Mono), radius soft, ground sand
      moments: word-highlight (#estoque, a frase do estoque parado), line-carries-colour (#modelos, a faixa escura)
@@ -85,6 +56,11 @@
            (um tom por painel: cobre, verde, lime, grafite), CSS grounds bg-mist (#recursos) e bg-band (#seguranca);
            capítulos: creme, cobre (#auditorio, a tela do participante), areia com neumorfismo (#passos, #precos),
            grafite com o lime da paleta DOLE (#modelos e o rodapé).
+     v3 (27-28/11/2026, pedido do cliente em site-ajustes.md, D-61): hero "multidão dando lances" (Open Peeps CC0 em canvas,
+           inspirado no ColdEmailCrowdHero do 21st.dev; assets/site/hero.*) no lugar do painel e do painterly-landscape;
+           #auditorio refeito como a tela real de quem dá lance, com o confete real do ganhador (assets/site/auditorio.*);
+           #passos no modelo das fatias de sanduíche (refs/site/passos-sanduiche.png; assets/site/passos-fatias.*);
+           #estoque numa faixa do tamanho da frase (fora da regra de uma tela por seção, a pedido).
      voice: lojista direto. Pares: concreto, não frio; seguro, não alto. "Você" para o lojista, a plataforma como sujeito nas
             linhas de recurso. Frases de 8 a 16 palavras. Sem humor no hero, nos preços e nas dúvidas. Palavras da casa:
             loja, leilão, pregão, lance, arrematação, item. Nunca: palavras de virtude sobre nós, faixa de números.
@@ -93,7 +69,7 @@
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Pular para o conteúdo</a>
-    <a class="nav__logo" href="#top"><img src="/brand/simbolo.svg" alt="" width="28" height="28">Dole Leilão</a>
+    <a class="nav__logo" href="#top"><img src="/brand/dole-leilao-horizontal.svg" alt="Dole Leilão" width="123" height="40"></a>
     <nav class="nav__links" aria-label="Principal">
       <div class="nav__item"><a class="nav__link" href="#auditorio">Auditório</a></div>
       <div class="nav__item"><a class="nav__link" href="#recursos">Recursos</a></div>
@@ -112,56 +88,33 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="hero__text span-5">
-        <h1 id="hero-h">Plataforma de leilão online para lojistas</h1>
-        <p class="hero__lead">Monte sua loja de leilões, marque dia e hora e leve seus seguidores do Instagram para um auditório ao vivo, com lances pelo celular. Grátis até 30/11/2026.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="/cadastro">Criar loja grátis</a><a class="btn btn--secondary" href="#auditorio">Ver o auditório</a></div>
-        <p class="hero__proof">Sem cartão de crédito e sem mensalidade.</p>
+  <section class="hero hero--crowd" data-enter="off" aria-labelledby="hero-h">
+    <canvas class="hc-canvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-text hc-copy">
+        <p class="hc-kicker"><i class="hc-kicker__dot"></i>Leilão ao vivo pelo celular</p>
+        <h1 id="hero-h">Plataforma de <span class="hc-ph hc-ph--bid">leilão online</span> para <span class="hc-ph hc-ph--won">lojistas</span></h1>
+        <p class="hero__lead hc-lead">Faça seu estoque girar com a sua audiência, 100% online. Você monta a loja, marca o dia e seus seguidores dão lances pelo celular.</p>
+        <div class="btn-row hc-actions"><a class="btn btn--primary" href="/cadastro">Criar loja grátis</a><a class="btn btn--secondary" href="#auditorio">Ver o auditório</a></div>
+        <p class="hc-proof">Grátis até 30/11/2026. Sem cartão de crédito e sem mensalidade.</p>
       </div>
-      <div class="hero__art span-6 start-7" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="O painel do leiloeiro durante o Leilão de Sexta: o relógio bicolor em pregão com lance de R$ 1.850,00, os controles de pausar, encerrar e anular lance, a lista de itens e o chat">
-        <div class="ly-piece ly-piece--main d-win ui" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Painel do leiloeiro · <b>Pregão</b></span></div>
-          <div class="pn">
-            <div class="pn__head">
-              <div><h4>Leilão de Sexta <span class="pn__live">Ao vivo</span></h4><small>8 itens · 37 marcaram “Quero participar”</small></div>
-              <span class="pn__rt">Tempo real conectado</span>
+      <div class="hc-scene" role="img" aria-label="Multidão dando lances ao vivo pelo celular num relógio, num smartphone, num fone, numa câmera, num par de tênis e num controle de videogame; cada item é arrematado no Dole 3">
+        <div class="hc-podium" aria-hidden="true">
+          <div class="hc-lot"><div class="hc-lot__card">
+            <div class="hc-lot__face is-on">
+              <span class="hc-lot__pic"><img src="assets/img/photo-f131189124-240.webp" alt="" width="240" height="160" decoding="async"></span>
+              <span class="hc-lot__info">
+                <span class="hc-lot__row"><span class="hc-chip hc-chip--live">Ao vivo</span><span class="hc-lot__timer">00:07</span></span>
+                <span class="hc-lot__name">Relógio de pulso bicolor</span>
+                <span class="hc-lot__row hc-lot__row--bid"><span class="hc-lot__label">Lance atual</span><span class="hc-lot__value">R$&nbsp;500,00</span></span>
+              </span>
             </div>
-            <div class="pn__item">
-              <img src="assets/img/photo-f131189124-240.webp" width="112" height="112" alt="">
-              <div class="pn__info">
-                <div class="pn__row1"><span>Item 1 de 8</span><span class="pn__chip--live">Em pregão</span></div>
-                <b class="pn__title">Relógio de pulso bicolor</b>
-                <dl class="pn__stats"><div><dt>LANCE ATUAL</dt><dd>R$ 1.850,00</dd></div><div><dt>TEMPO</dt><dd>00:16</dd></div><div><dt>GANHANDO</dt><dd>carla.m</dd></div></dl>
-                <small>Próximo lance mínimo R$ 1.900,00 · 14 lances</small>
-                <div class="pn__ctrl"><span>Pausar</span><span>Encerrar agora</span><span>Pular</span><span class="pn__danger">Anular último lance</span></div>
-              </div>
-            </div>
-            <div class="pn__cols">
-              <div class="pn__box"><h5>Itens</h5>
-                <ol class="pn__list">
-                  <li><span>1</span><b>Relógio de pulso bicolor</b><em>R$ 1.850</em></li>
-                  <li><span>2</span><b>Fone de ouvido branco</b><em>Na fila</em></li>
-                  <li><span>3</span><b>Relógios de aço, lote com 4</b><em>Na fila</em></li>
-                  <li><span>4</span><b>Calças jeans, lote com 8</b><em>Na fila</em></li>
-                </ol>
-              </div>
-              <div class="pn__box"><h5>Chat do leilão</h5>
-                <div class="pn__msg"><i>AS</i><div><small>ana.souza · 20h05</small><span>Eu quero esse</span></div></div>
-                <div class="pn__msg"><i>LE</i><div><small>Leiloeiro · 20h05</small><span>Peça revisada, com caixa.</span></div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
-          <div class="d-card__row"><h5>Item 1 · Relógio bicolor</h5><span class="d-chip" data-step data-step-at="4">Vendido</span></div>
-          <div class="d-note__line" data-step><i>1</i><span><b>Dole 1</b>, R$ 1.850,00</span></div>
-          <div class="d-note__line" data-step><i>2</i><span><b>Dole 2</b>, ninguém cobriu</span></div>
-          <div class="d-note__line" data-step><i>3</i><span><b>Dole 3</b>, carla.m arrematou</span></div>
+          </div></div>
+          <div class="hc-crier"><span class="hc-crier__lab">Leiloeiro</span><span class="hc-crier__txt">Lance de R$&nbsp;500,00 aceito</span><i class="hc-crier__caret"></i></div>
         </div>
       </div>
-    </div></div>
+      <button class="loop-pause hc-pause" type="button" hidden aria-pressed="false" aria-label="Pausar animação" title="Pausar animação"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button>
+    </div>
   </section>
 
   <section class="section ground-brand" id="auditorio" aria-labelledby="auditorio-h">
@@ -169,65 +122,165 @@
       <div class="grid grid--top">
         <h2 class="span-5" id="auditorio-h">O auditório na tela de quem dá lance</h2>
         <div class="span-6 start-7 stack-4">
-          <p>A foto do item, o lance atual, o cronômetro do servidor e o chat ficam na mesma tela. Quem vence vê a tela de ganhador na hora.</p>
+          <p>Foto, lance atual, cronômetro do servidor, lance automático e chat numa tela só, no computador e no celular.</p>
           <a class="link" href="#recursos">Ver os recursos do painel</a>
         </div>
       </div>
-      <div class="ui app app--aud fill" role="img" aria-label="O auditório visto por quem arrematou: a foto do lote de relógios, o resultado de R$ 2.650,00, os últimos lances, o chat e o aviso Você é o ganhador" data-ui-pause-host>
-        <div class="app__pane app__pane--list aud-stage" data-confetti>
-          <div class="aud-top"><span>Item 1 de 3</span><span class="aud-chip">Arrematado</span></div>
-          <div class="aud-title">Relógios de aço, lote com 4</div>
-          <div class="aud-photo">
-            <img src="assets/img/photo-f117473136-960.webp" srcset="assets/img/photo-f117473136-500.webp 500w, assets/img/photo-f117473136-960.webp 960w, assets/img/photo-f117473136-1280.webp 1280w" sizes="(min-width: 1024px) 700px, 100vw" width="960" height="722" alt="" loading="lazy" decoding="async">
-            
-          </div>
-          <div class="aud-confetti" aria-hidden="true"><i style="left:2%;--d:0;--x:-60px;--r:0deg"></i><i style="left:39%;--d:83;--x:-7px;--r:97deg"></i><i style="left:76%;--d:166;--x:46px;--r:194deg"></i><i style="left:17%;--d:249;--x:-21px;--r:291deg"></i><i style="left:54%;--d:332;--x:32px;--r:388deg"></i><i style="left:91%;--d:415;--x:-35px;--r:485deg"></i><i style="left:32%;--d:498;--x:18px;--r:42deg"></i><i style="left:69%;--d:581;--x:-49px;--r:139deg"></i><i style="left:10%;--d:64;--x:4px;--r:236deg"></i><i style="left:47%;--d:147;--x:57px;--r:333deg"></i><i style="left:84%;--d:230;--x:-10px;--r:430deg"></i><i style="left:25%;--d:313;--x:43px;--r:527deg"></i><i style="left:62%;--d:396;--x:-24px;--r:84deg"></i><i style="left:3%;--d:479;--x:29px;--r:181deg"></i><i style="left:40%;--d:562;--x:-38px;--r:278deg"></i><i style="left:77%;--d:45;--x:15px;--r:375deg"></i><i style="left:18%;--d:128;--x:-52px;--r:472deg"></i><i style="left:55%;--d:211;--x:1px;--r:29deg"></i><i style="left:92%;--d:294;--x:54px;--r:126deg"></i><i style="left:33%;--d:377;--x:-13px;--r:223deg"></i><i style="left:70%;--d:460;--x:40px;--r:320deg"></i><i style="left:11%;--d:543;--x:-27px;--r:417deg"></i><i style="left:48%;--d:26;--x:26px;--r:514deg"></i><i style="left:85%;--d:109;--x:-41px;--r:71deg"></i><i style="left:26%;--d:192;--x:12px;--r:168deg"></i><i style="left:63%;--d:275;--x:-55px;--r:265deg"></i><i style="left:4%;--d:358;--x:-2px;--r:362deg"></i><i style="left:41%;--d:441;--x:51px;--r:459deg"></i></div>
-          <div class="aud-win" aria-hidden="true">
-              <span class="aud-win__cup"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
-              <b>Você é o ganhador!</b>
-              <div>Você arrematou o lote de relógios por <strong>R$ 2.650,00</strong>. O leiloeiro vai entrar em contato.</div>
-              <span class="aud-win__btn">Continuar no leilão</span>
-              <span class="aud-win__link">Ver minhas arrematações</span>
-            </div>
+      <!--
+        Réplica da tela real do participante (apps/web/src/app/[slug]/leilao/[leilao]/auditorium.tsx, closing-call.tsx,
+        lib/celebration.ts), animada por assets/site/auditorio.js. Ilustrativa: só o botão de pausa é um controle.
+        data-ui-loop: é o loop desta seção (o kit e o verificador o leem assim); .d-pane marca as duas telas desenhadas.
+      -->
+      <div class="au" data-au-root data-ui-loop data-ui-pause-host>
+        <svg class="au-sprite" aria-hidden="true" focusable="false">
+          <symbol id="au-gavel" viewBox="0 0 24 24"><path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></symbol>
+          <symbol id="au-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+          <symbol id="au-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+          <symbol id="au-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+          <symbol id="au-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+          <symbol id="au-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></symbol>
+          <symbol id="au-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+          <symbol id="au-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+          <symbol id="au-send" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+        </svg>
 
-        </div>
-        <div class="app__pane app__pane--open aud-side" data-ui-loop>
-          <div class="aud-result">
-            <div class="aud-result__row"><span>RESULTADO</span><span>TEMPO</span></div>
-            <div class="aud-result__big"><span>R$ 2.650,00</span><span>00:00</span></div>
-            <span class="aud-result__won">Você arrematou!</span>
-            <small>Arrematado por você · 9 lances</small>
-          </div>
-          <div class="aud-bids"><div class="aud-bids__h">Últimos lances</div><div><span>Você</span><span>R$ 2.650,00</span></div><div><span>marina.s</span><span>R$ 2.600,00</span></div><div><span>joao_relogios</span><span>R$ 2.500,00</span></div></div>
-          <div class="ui ui-panel ui-chat" data-ui="chat">
-            <div class="ui-head">
-              <span class="ui-agent" aria-hidden="true"></span>
-              <div class="ui-title">Chat do leilão</div>
-              <span class="ui-chat__online">Ao vivo</span>
-              <span class="ui-spacer"></span>
+        <div class="au__stage" role="img" aria-label="Réplica animada do auditório de quem dá lance, no computador e no celular. O relógio de pulso bicolor está em pregão com o cronômetro do servidor; lances de outras pessoas entram em Últimos lances; você dá um lance pelo celular, é superado e liga o lance automático de até R$ 3.000,00, que cobre com o mínimo e prorroga o item em 15 segundos; o chat recebe mensagens; vem a chamada Dole 1, Dole 2, Dole 3 e a janela Você é o ganhador!, com confete.">
+
+          <!-- Computador: o auditório completo numa janela do navegador -->
+          <div class="au-win d-pane" aria-hidden="true">
+            <div class="au-win__bar">
+              <span class="au-win__dots"><i></i><i></i><i></i></span>
+              <span class="au-win__url"><svg><use href="#au-lock"/></svg>doleleilao.com.br/casa-do-relogio/leilao/sexta-20h</span>
             </div>
-            <div class="ui-chat__body">
-              <div class="ui-chat__day">Sexta, 20h09</div>
-              <div class="ui-msg ui-msg--me" data-chat-q>
-                <span class="ui-msg__text">Eu quero esse lote.</span>
+            <div class="au-win__view" data-au-view>
+              <div class="au-page au-store" data-au-device="desk">
+                <header class="au-sh">
+                  <span class="au-sh__nav"><span>Leilões</span><span>A coleção</span></span>
+                  <span class="au-sh__logo">Casa do Relógio</span>
+                  <span class="au-sh__acc"><span class="au-av">RC</span>Minha conta</span>
+                </header>
+                <div class="au-grid">
+                  <section class="au-card au-item">
+                    <div class="au-item__head">
+                      <div><p class="au-sm au-muted">Item 1 de 8</p><p class="au-item__title">Relógio de pulso bicolor</p></div>
+                      <span class="au-badge" data-au="badge">Em pregão</span>
+                    </div>
+                    <div class="au-gal">
+                      <ul class="au-gal__thumbs">
+                        <li class="is-on"><img src="assets/img/photo-f131189124-240.webp" alt="" width="240" height="160" loading="lazy" decoding="async"></li>
+                        <li><img class="au-crop1" src="assets/img/photo-f131189124-240.webp" alt="" width="240" height="160" loading="lazy" decoding="async"></li>
+                        <li><img class="au-crop2" src="assets/img/photo-f131189124-240.webp" alt="" width="240" height="160" loading="lazy" decoding="async"></li>
+                      </ul>
+                      <div class="au-gal__main">
+                        <img src="assets/img/photo-f131189124-500.webp" srcset="assets/img/photo-f131189124-500.webp 500w, assets/img/photo-f131189124-960.webp 960w" sizes="320px" alt="" width="500" height="333" loading="lazy" decoding="async">
+                        <span class="au-gal__exp"><svg><use href="#au-expand"/></svg></span>
+                        <span class="au-gal__dots"><i class="is-on"></i><i></i><i></i></span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="au-card au-live" data-au="card">
+                    <div class="au-live__top">
+                      <div class="au-live__time">
+                        <p class="au-label" data-au="timeLabel">Tempo</p>
+                        <p class="au-clock"><span data-au="clock">00:20</span><span class="au-ext" data-au="ext"></span></p>
+                        <span class="au-hint">Lance nos últimos 15 s prorroga o item</span>
+                      </div>
+                      <div class="au-live__price">
+                        <p class="au-label" data-au="priceLabel">Lance atual</p>
+                        <p class="au-price"><span data-au="price">R$ 2.300,00</span></p>
+                        <p class="au-by" data-au="by">por <strong>joao.r</strong> · 11 lances</p>
+                      </div>
+                    </div>
+                    <p class="au-pill" data-au="pill" hidden></p>
+                    <div class="au-bid" data-au="bidPanel">
+                      <span class="au-btn au-btn--lg" data-au="bidBtn"><span data-au="bidText">Dar lance <span class="au-num">R$ 2.350,00</span></span><i class="au-tap" data-au="tapBid"></i></span>
+                      <div class="au-sugg" data-au="sugg"></div>
+                      <div class="au-bid__row">
+                        <span class="au-free" data-au="free"><span class="au-free__ph">Lance livre</span><span class="au-free__go">Ofertar</span></span>
+                        <span class="au-btn au-btn--out au-auto" data-au="autoBtn"><svg><use href="#au-zap"/></svg><span data-au="autoText">Automático</span><i class="au-tap" data-au="tapAuto"></i></span>
+                      </div>
+                    </div>
+                    <div class="au-hist">
+                      <div class="au-hist__head"><p class="au-label">Últimos lances</p><span class="au-xs au-muted au-num" data-au="total">11 no total</span></div>
+                      <ol class="au-hist__list" data-au="bids"></ol>
+                    </div>
+                  </section>
+
+                  <section class="au-details">
+                    <dl class="au-facts">
+                      <div><dt>Lance inicial</dt><dd>R$ 1.500,00</dd></div>
+                      <div><dt>Incremento</dt><dd>R$ 50,00</dd></div>
+                    </dl>
+                    <p class="au-desc">Caixa de aço com aro dourado, pulseira bicolor e data às 3 horas. Revisado, funcionando, com a caixa original.</p>
+                  </section>
+
+                  <aside class="au-aside">
+                    <section class="au-card au-hl">
+                      <header class="au-panel__head"><svg class="au-link"><use href="#au-mega"/></svg><p>Destaque do leiloeiro</p></header>
+                      <ol class="au-hl__list" data-au="hl"></ol>
+                    </section>
+                    <section class="au-card au-chat">
+                      <header class="au-panel__head"><svg><use href="#au-chat"/></svg><p>Chat do leilão</p></header>
+                      <div class="au-chat__list"><ol data-au="chat"></ol></div>
+                      <div class="au-chat__comp"><span class="au-chat__input">Escreva uma mensagem</span><span class="au-chat__send"><svg><use href="#au-send"/></svg></span></div>
+                    </section>
+                  </aside>
+                </div>
+
+                <div class="au-top" data-au="top"></div>
+                <div class="au-dlg au-dlg--auto" data-au="autoDlg" hidden></div>
+                <div class="au-dlg au-dlg--won" data-au="won" hidden></div>
+                <canvas class="au-fx" data-au-fx></canvas>
               </div>
-              <div class="ui-msg ui-msg--bot" data-chat-a>
-                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
-                <span class="ui-msg__col">
-                  <span class="ui-chat__answer">Lote revisado, com as caixas originais. Boa compra: o leiloeiro vai entrar em contato.</span>
-                  <span class="ui-chat__srcs">
-                    <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Item 1 · arrematado</span>
-                    <span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Ficha técnica</span>
-                  </span>
-                </span>
-              </div>
             </div>
-            <div class="ui-chat__input">
-              <span class="ui-chat__ph">Escreva uma mensagem</span>
-              <span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+
+          <!-- Celular: o mesmo item, com o lance dado pelo celular -->
+          <div class="au-phone d-pane" aria-hidden="true">
+            <div class="au-phone__screen" data-au-view>
+              <div class="au-page au-store au-m" data-au-device="phone">
+                <div class="au-m__status"><span class="au-num">20:41</span><span class="au-m__island"></span><span class="au-m__bat"><i></i></span></div>
+                <header class="au-m__sh"><svg><use href="#au-gavel"/></svg><span class="au-sh__logo">Casa do Relógio</span><svg><use href="#au-user"/></svg></header>
+                <div class="au-m__body">
+                  <section class="au-card au-m__item">
+                    <div class="au-item__head">
+                      <div><p class="au-xs au-muted">Item 1 de 8</p><p class="au-item__title">Relógio de pulso bicolor</p></div>
+                      <span class="au-badge" data-au="badge">Em pregão</span>
+                    </div>
+                    <div class="au-m__photo"><img src="assets/img/photo-f131189124-500.webp" alt="" width="500" height="333" loading="lazy" decoding="async"><span class="au-gal__dots"><i class="is-on"></i><i></i><i></i></span></div>
+                  </section>
+                  <section class="au-card au-live au-m__live" data-au="card">
+                    <div class="au-m__nums">
+                      <div><p class="au-label" data-au="priceLabel">Lance atual</p><p class="au-price"><span data-au="price">R$ 2.300,00</span></p><p class="au-by" data-au="by">por <strong>joao.r</strong> · 11 lances</p></div>
+                      <div class="au-m__time"><p class="au-label" data-au="timeLabel">Tempo</p><p class="au-clock"><span data-au="clock">00:20</span><span class="au-ext" data-au="ext"></span></p></div>
+                    </div>
+                    <p class="au-pill" data-au="pill" hidden></p>
+                    <div class="au-hist">
+                      <div class="au-hist__head"><p class="au-label">Últimos lances</p><span class="au-xs au-muted au-num" data-au="total">11 no total</span></div>
+                      <ol class="au-hist__list" data-au="bids"></ol>
+                    </div>
+                  </section>
+                </div>
+                <div class="au-m__bar" data-au="bidPanel">
+                  <span class="au-dock"><svg class="au-link"><use href="#au-chat"/></svg><span class="au-dock__text" data-au="dock"></span></span>
+                  <span class="au-btn au-btn--lg" data-au="bidBtn"><span data-au="bidText">Dar lance <span class="au-num">R$ 2.350,00</span></span><i class="au-tap" data-au="tapBid"></i></span>
+                  <div class="au-bid__row">
+                    <span class="au-free" data-au="free"><span class="au-free__ph">Lance livre</span><span class="au-free__go">Ofertar</span></span>
+                    <span class="au-btn au-btn--out au-auto" data-au="autoBtn"><svg><use href="#au-zap"/></svg><span data-au="autoText">Automático</span><i class="au-tap" data-au="tapAuto"></i></span>
+                  </div>
+                </div>
+
+                <div class="au-top" data-au="top"></div>
+                <div class="au-dlg au-dlg--auto" data-au="autoDlg" hidden></div>
+                <div class="au-dlg au-dlg--won" data-au="won" hidden></div>
+                <canvas class="au-fx" data-au-fx></canvas>
+              </div>
             </div>
           </div>
         </div>
+
+        <button type="button" class="loop-pause au-pause" aria-label="Pausar animação" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button>
       </div>
     </div>
   </section>
@@ -242,26 +295,73 @@
   <section class="section ground-surface" id="passos" aria-labelledby="passos-h">
     <div class="wrap">
       <div class="section-head"><h2 id="passos-h">Seu primeiro leilão em 3 passos</h2></div>
-      <div class="grid">
-        <article class="card card--row card--open span-4">
-          <span class="step-num">1</span>
-          <h3>Crie a loja</h3>
-          <p>Escolha o endereço, o modelo, as cores e a logo. O cadastro aceita CPF ou CNPJ.</p>
-          <div class="panel"><img class="frame__img" src="assets/img/photo-f76601145-960.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-960.webp 960w" sizes="(min-width: 1280px) 420px, 100vw" width="960" height="722" alt="Araras de roupas e bolsas numa loja de segunda mão" loading="lazy" decoding="async" data-source="library" data-subject="estoque de uma loja"></div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">2</span>
-          <h3>Cadastre as peças</h3>
-          <p>Fotos, vídeo do YouTube, ficha técnica e o incremento de cada lance.</p>
-          <div class="panel"><img class="frame__img" src="assets/img/photo-f131189124-960.webp" srcset="assets/img/photo-f131189124-500.webp 500w, assets/img/photo-f131189124-960.webp 960w" sizes="(min-width: 1280px) 420px, 100vw" width="960" height="640" alt="Relógio de pulso bicolor fotografado sobre um balcão de vidro" loading="lazy" decoding="async" data-source="library" data-subject="peça para leilão"></div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">3</span>
-          <h3>Chame a comunidade</h3>
-          <p>Ponha o link na bio. Quem marca “Quero participar” é avisado na véspera e no dia.</p>
-          <div class="panel"><img class="frame__img" src="assets/img/photo-f110067823-c875.webp" srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1280px) 420px, 100vw" width="875" height="583" alt="Participante levanta a placa 663 durante um pregão" loading="lazy" decoding="async" data-source="library" data-subject="pregão"></div>
-        </article>
+      <!-- computador: os passos são botões e trocam a foto fatiada ao lado (assets/site/passos-fatias.css e .js) -->
+      <div class="grid pf" data-pf>
+        <ol class="pf__steps span-5">
+          <li class="pf__step is-on" data-label="Araras de roupas e bolsas numa loja de segunda mão">
+            <button class="pf__btn" type="button" aria-current="step" aria-controls="pf-stage" aria-describedby="pf-d1"><span class="pf__num">01</span><span class="pf__title">Crie a <br>loja</span></button>
+            <p class="pf__desc" id="pf-d1">Escolha o endereço, o modelo, as cores e a logo. O cadastro aceita CPF ou CNPJ.</p>
+          </li>
+          <li class="pf__step" data-label="Par de tênis cinza de tricô com solado branco">
+            <button class="pf__btn" type="button" aria-controls="pf-stage" aria-describedby="pf-d2"><span class="pf__num">02</span><span class="pf__title">Cadastre <br>as peças</span></button>
+            <p class="pf__desc" id="pf-d2">Fotos, vídeo do YouTube, ficha técnica e o incremento de cada lance.</p>
+          </li>
+          <li class="pf__step" data-label="Participante levanta a placa 663 durante um pregão">
+            <button class="pf__btn" type="button" aria-controls="pf-stage" aria-describedby="pf-d3"><span class="pf__num">03</span><span class="pf__title">Chame a <br>comunidade</span></button>
+            <p class="pf__desc" id="pf-d3">Ponha o link na bio. Quem marca “Quero participar” é avisado na véspera e no dia.</p>
+          </li>
+        </ol>
+        <div class="pf__visual span-6 start-7">
+          <div class="pf__frame">
+            <div class="pf__stage" id="pf-stage" role="img" aria-label="Araras de roupas e bolsas numa loja de segunda mão">
+              <div class="pf__stack" aria-hidden="true">
+                <div class="pf__band"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p2"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p3"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+                <div class="pf__band"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p2"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p3"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+                <div class="pf__band"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p2"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p3"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+                <div class="pf__band"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p2"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p3"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+                <div class="pf__band"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p2"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div><div class="pf__layer pf-p3"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+              </div>
+            </div>
+            <button class="loop-pause" type="button" aria-label="Pausar animação" aria-pressed="false" title="Pausar animação"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button>
+          </div>
+        </div>
       </div>
+      <!-- celular e telas estreitas: cada passo com a sua foto fatiada logo abaixo, tudo à vista -->
+      <ol class="pf-cards">
+        <li class="pf-card">
+          <p class="pf-card__head"><span class="pf__num">01</span><span class="pf__title">Crie a loja</span></p>
+          <p class="pf__desc">Escolha o endereço, o modelo, as cores e a logo. O cadastro aceita CPF ou CNPJ.</p>
+          <div class="pf__stack pf__stack--mini" role="img" aria-label="Araras de roupas e bolsas numa loja de segunda mão">
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p1 is-on"><img src="assets/img/photo-f76601145-800.webp" srcset="assets/img/photo-f76601145-500.webp 500w, assets/img/photo-f76601145-800.webp 800w" sizes="(min-width: 1024px) 920px, 100vw" width="800" height="600" alt="" loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+        <li class="pf-card">
+          <p class="pf-card__head"><span class="pf__num">02</span><span class="pf__title">Cadastre as peças</span></p>
+          <p class="pf__desc">Fotos, vídeo do YouTube, ficha técnica e o incremento de cada lance.</p>
+          <div class="pf__stack pf__stack--mini" role="img" aria-label="Par de tênis cinza de tricô com solado branco">
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p2 is-on"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p2 is-on"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p2 is-on"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p2 is-on"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p2 is-on"><img data-src="assets/img/photo-f137337566-960.webp" data-srcset="assets/img/photo-f137337566-500.webp 500w, assets/img/photo-f137337566-960.webp 960w, assets/img/photo-f137337566-1280.webp 1280w" sizes="(min-width: 1024px) 920px, 100vw" width="960" height="695" alt="" loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+        <li class="pf-card">
+          <p class="pf-card__head"><span class="pf__num">03</span><span class="pf__title">Chame a comunidade</span></p>
+          <p class="pf__desc">Ponha o link na bio. Quem marca “Quero participar” é avisado na véspera e no dia.</p>
+          <div class="pf__stack pf__stack--mini" role="img" aria-label="Participante levanta a placa 663 durante um pregão">
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p3 is-on"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p3 is-on"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p3 is-on"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p3 is-on"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="pf__band" aria-hidden="true"><div class="pf__layer pf-p3 is-on"><img data-src="assets/img/photo-f110067823-c875.webp" data-srcset="assets/img/photo-f110067823-c500.webp 500w, assets/img/photo-f110067823-c875.webp 875w" sizes="(min-width: 1024px) 920px, 100vw" width="875" height="583" alt="" loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -275,7 +375,7 @@
           <article class="card card--row card--open span-6">
             <h3>Cobre lances até o limite</h3>
             <p>O participante define o máximo e o sistema responde só com o necessário para continuar na frente.</p>
-            <div class="panel" data-fx="gradient-mesh" data-fx-seed="11" data-fx-params='{"drift":0}' data-fx-palette='{"accent":"#8a5a38"}'>
+            <div class="panel" data-mesh="cobre">
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:288px;--ax:max(24px, 50% - 144px);--ay:40px;--ay-sm:24px" data-ui-loop>
                 <div class="ui ui-panel ui-slider" data-ui="slider">
                   <div class="ui-slider__head">
@@ -302,7 +402,7 @@
           <article class="card card--row card--open span-6">
             <h3>Avisa quem marcou presença</h3>
             <p>Quem marca “Quero participar” recebe aviso na véspera, no dia e minutos antes de começar.</p>
-            <div class="panel" data-fx="gradient-mesh" data-fx-seed="23" data-fx-params='{"drift":0}' data-fx-palette='{"accent":"#3f8f6a"}'>
+            <div class="panel" data-mesh="verde">
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
                 <div class="ui ui-notify" data-ui="notify">
                   <ul class="ui-notify__list" data-notify-list>
@@ -320,7 +420,7 @@
         <article class="card card--row card--open span-6">
           <h3>Modera o chat na hora</h3>
           <p>Você escolhe quem vê e quem escreve, apaga mensagens e bane da loja com efeito imediato.</p>
-          <div class="panel" data-fx="gradient-mesh" data-fx-seed="37" data-fx-params='{"drift":0}' data-fx-palette='{"accent":"#c5f36a"}'>
+          <div class="panel" data-mesh="lime">
             <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
               <div class="ui ui-panel ui-toggles" data-ui="toggles">
                 <div class="ui-head">
@@ -358,7 +458,7 @@
         <article class="card card--row card--open span-6">
           <h3>Organiza as arrematações</h3>
           <p>A mensagem ao vencedor sai pronta por e-mail ou no WhatsApp, e a planilha exporta tudo.</p>
-          <div class="panel" data-fx="gradient-mesh" data-fx-seed="41" data-fx-params='{"drift":0}' data-fx-palette='{"accent":"#5b6b6e"}'>
+          <div class="panel" data-mesh="grafite">
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:24px">
               <div class="ui ui-panel ui-checks" data-ui="checklist">
                 <div class="ui-checks__head">
@@ -401,9 +501,9 @@
         </div>
         <div class="frame frame--split frame--lit span-6 start-7">
           <div class="stage stage--fade-br">
-            <div class="at-corner to-edge" id="screen-1" role="img" aria-label="Página inicial de uma loja no modelo Relógios" style="--ax:56px;--ay:56px"><img class="shot" src="assets/img/modelo-watches.webp" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
-            <div class="at-corner to-edge" id="screen-2" role="img" aria-label="Página inicial de uma loja no modelo Roupa" style="--ax:56px;--ay:56px" hidden><img class="shot" src="assets/img/modelo-fashion.webp" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
-            <div class="at-corner to-edge" id="screen-3" role="img" aria-label="Página inicial de uma loja no modelo Eletrônicos" style="--ax:56px;--ay:56px" hidden><img class="shot" src="assets/img/modelo-electronics.webp" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
+            <div class="at-corner to-edge" id="screen-1" role="img" aria-label="Página inicial de uma loja no modelo Relógios" style="--ax:56px;--ay:56px"><img class="shot" src="assets/img/modelo-watches.webp" srcset="assets/img/modelo-watches-640.webp 640w, assets/img/modelo-watches.webp 1280w" sizes="(min-width: 1024px) 760px, 640px" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
+            <div class="at-corner to-edge" id="screen-2" role="img" aria-label="Página inicial de uma loja no modelo Roupa" style="--ax:56px;--ay:56px" hidden><img class="shot" src="assets/img/modelo-fashion.webp" srcset="assets/img/modelo-fashion-640.webp 640w, assets/img/modelo-fashion.webp 1280w" sizes="(min-width: 1024px) 760px, 640px" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
+            <div class="at-corner to-edge" id="screen-3" role="img" aria-label="Página inicial de uma loja no modelo Eletrônicos" style="--ax:56px;--ay:56px" hidden><img class="shot" src="assets/img/modelo-electronics.webp" srcset="assets/img/modelo-electronics-640.webp 640w, assets/img/modelo-electronics.webp 1280w" sizes="(min-width: 1024px) 760px, 640px" width="1280" height="960" alt="" loading="lazy" decoding="async"></div>
           </div>
         </div>
       </div>
@@ -523,7 +623,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><img src="/brand/simbolo.svg" alt="" width="28" height="28" loading="lazy">Dole Leilão</a>
+          <a class="nav__logo" href="#top"><img src="/brand/dole-leilao-horizontal-negativo-sem-fundo.svg" alt="Dole Leilão" width="135" height="44" loading="lazy"></a>
           <p class="footer__lede">Leilões ao vivo para lojistas.</p>
         </div>
         <div class="span-2 footer__col"><h3>Auditório</h3><ul><li><a href="#auditorio">Lista e chat</a></li><li><a href="#passos">Primeiro leilão</a></li></ul></div>
@@ -534,7 +634,7 @@
       <div class="footer__legal">
         <span>&copy; 2026 Dole Leilão &nbsp; <a href="/privacidade">Privacidade</a></span>
         <div class="socials"></div>
-        <a class="credits" href="credits.html">Fotografias via Wikimedia Commons</a>
+        <a class="credits" href="credits.html">Fotografias via Wikimedia Commons · Ilustrações Open Peeps</a>
       </div>
     </div>
   </div>
@@ -542,7 +642,9 @@
 
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/site/site.js"></script>
+<script type="module" src="assets/site/hero.js"></script>
+<script type="module" src="assets/site/auditorio.js"></script>
+<script type="module" src="assets/site/passos-fatias.js"></script>
 </body>
 </html>

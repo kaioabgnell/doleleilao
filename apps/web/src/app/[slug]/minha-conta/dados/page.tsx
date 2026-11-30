@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, MailWarning } from "lucide-react";
 import { AvatarPicker, ProfileForm } from "../account-forms";
 import { AccountSection, SectionSkeleton, requireBidder } from "../shared";
 
@@ -19,11 +19,33 @@ async function Profile({ params }: PageProps<"/[slug]/minha-conta/dados">) {
   const bidder = await requireBidder(slug, "dados");
 
   return (
-    <AccountSection title="Seus dados" description={`CPF: ${bidder.cpf_masked} · E-mail: ${bidder.email}`}>
+    <AccountSection
+      title="Seus dados"
+      description={
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>CPF: {bidder.cpf_masked}</span>
+          <span aria-hidden>·</span>
+          <span className="break-all">E-mail: {bidder.email}</span>
+          {bidder.email_verified ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-state-winning/10 px-2 py-0.5 text-xs font-semibold text-state-winning">
+              <CheckCircle2 aria-hidden className="size-3.5" />
+              Confirmado
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full border border-store-border px-2 py-0.5 text-xs font-semibold text-store-text">
+              <MailWarning aria-hidden className="size-3.5 text-store-link" />
+              Não confirmado
+            </span>
+          )}
+        </span>
+      }
+    >
       {bidder.eligible ? (
         <p className="flex items-center gap-2 rounded-card border border-store-border bg-store-surface px-4 py-3 text-sm font-medium text-state-winning">
           <CheckCircle2 aria-hidden className="size-5 shrink-0" />
-          Cadastro completo: você pode dar lances em todos os leilões desta loja.
+          {bidder.email_verified
+            ? "Cadastro completo: você pode dar lances em todos os leilões desta loja."
+            : "Cadastro completo: você já pode dar lances. Confirme o e-mail para os leilões que exigem a confirmação."}
         </p>
       ) : null}
       <div className="grid gap-6 xl:grid-cols-2">

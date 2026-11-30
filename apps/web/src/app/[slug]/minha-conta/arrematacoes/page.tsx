@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { FeeLine } from "@/components/auction/fee-line";
 import type { BidderAward } from "@/lib/api-types";
 import { bidderApi } from "@/lib/bidder-session";
 import { formatCents } from "@/lib/money";
@@ -51,6 +52,7 @@ async function Awards({ params }: PageProps<"/[slug]/minha-conta/arrematacoes">)
                     <strong className="tabular">{formatCents(award.amount_cents)}</strong>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${awardTone[award.status]}`}>{award.status_label}</span>
                   </p>
+                  {award.fee ? <FeeLine fee={award.fee} tone="store" className="block" /> : null}
                 </div>
               </div>
               {award.messages.length > 0 ? (

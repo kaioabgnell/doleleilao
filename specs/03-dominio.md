@@ -21,7 +21,7 @@ Os termos abaixo valem no código, na interface, nas issues e nas conversas.
 | **Ficha técnica** | Lista livre de pares nome/valor do produto (ex.: "Calibre: automático", "Tamanho: M"). Não há campos fixos por ramo | `ProductAttribute` |
 | **Arrematação** | Resultado de um item encerrado com vencedor | `Award` |
 | **Arrematante** | O participante vencedor de um item | |
-| **Cadastro completo** | Participante com nome, **CPF**, telefone e e-mail validado. Foto ou avatar são opcionais (D-38). Quem tem cadastro completo está **habilitado** automaticamente em todos os lotes da loja | `Bidder::isEligible()` |
+| **Cadastro completo** | Participante com nome, **CPF** e telefone. Foto ou avatar são opcionais (D-38). Quem tem cadastro completo está **habilitado** automaticamente nos lotes da loja; no lote que exige o e-mail confirmado (`require_verified_email`, D-56), também precisa dele | `Bidder::isEligible()` |
 | **Auditório** | A tela pública do lote ao vivo, com pregão e chat | (interface, não entidade) |
 | **Banimento** | Bloqueio de um participante numa loja | `Ban` |
 
@@ -92,7 +92,7 @@ Os contextos se comunicam por **eventos de domínio** (fila Redis), nunca acessa
 
 ## Regras de lance
 
-1. **Quem pode dar lance:** participante logado, com **cadastro completo** (nome, CPF, telefone, e-mail validado), sem banimento e sem silenciamento. Não existe aprovação manual (D-23). O leiloeiro e a equipe dele **não** dão lance na própria loja.
+1. **Quem pode dar lance:** participante logado, com **cadastro completo** (nome, CPF, telefone), sem banimento e sem silenciamento. Se o lote exigir (`require_verified_email`, D-56; padrão: não exige), também com o e-mail confirmado. Não existe aprovação manual (D-23). O leiloeiro e a equipe dele **não** dão lance na própria loja.
 2. **Incremento:** é um valor em reais livre, informado no cadastro do produto (mínimo R$ 1,00). Ele é copiado para o item.
 3. **Valor mínimo:** em item sem lances, `valor ≥ startingPrice`. Em item com lances, `valor ≥ currentPrice + increment`. O valor **não** precisa ser múltiplo do incremento (D-39). A interface sugere botões com atual + 1×, 2× e 5× o incremento.
 4. **Ordem:** os lances de um item são gravados em sequência. Em empate de valor, ganha o primeiro gravado. O segundo recebe a resposta "superado, o lance mínimo agora é X".

@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { StoreNotice } from "@/components/store/store-ui";
 
 const emailNotices: Record<string, [tone: "success" | "error", text: string]> = {
-  verificado: ["success", "E-mail confirmado! Seu cadastro está completo."],
+  verificado: ["success", "E-mail confirmado! Agora você dá lances também nos leilões que exigem a confirmação."],
   "link-expirado": ["error", "Este link expirou. Peça um novo em “Seus dados”."],
   "link-invalido": ["error", "Este link não é válido. Peça um novo em “Seus dados”."],
 };

@@ -2,8 +2,6 @@
   Dole Leilão, site institucional: o que é só desta página (o kit cuida do resto).
   1. Simulador da taxa (a partir de 01/12/2026): lê as faixas da tabela de preços (data-up-to, data-bp, em centavos e
      pontos-base) e mostra a faixa e a taxa do valor digitado. Alíquota única pela faixa do valor (D-47).
-  3. Confete da tela do ganhador (auditório): cai uma vez quando o auditório aparece e de novo quando o ponteiro
-     entra na foto, como na tela real do participante. Com "reduzir movimento", o CSS não anima nada.
   2. Sessão: quem já entrou no painel vê "Ir para o painel" no lugar de "Entrar" (GET /api/sessao, só a presença do cookie).
 */
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -43,17 +41,5 @@ async function setupSession() {
   } catch { /* sem a API, fica "Entrar" */ }
 }
 
-function setupConfetti() {
-  const stage = document.querySelector('[data-confetti]');
-  if (!stage) return;
-  const play = () => { stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); };
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { play(); io.disconnect(); }
-  }, { threshold: 0.5 });
-  io.observe(stage);
-  stage.addEventListener('pointerenter', play);
-}
-
 setupFee();
 setupSession();
-setupConfetti();

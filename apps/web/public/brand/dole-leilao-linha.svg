@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.40 -30.80 1045.44 161.60" role="img" aria-label="Dole Leilão"><g transform="translate(0,-33.2) scale(1.04) translate(-180,-112)"><defs>
+<linearGradient id="gsb" x1="300" y1="125" x2="195" y2="262" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#B07A4F"/><stop offset=".5" stop-color="#9C6642"/><stop offset="1" stop-color="#7A4A2B"/>
+</linearGradient>
+<clipPath id="csb"><path d="M190,122 H256 A70,70 0 0 1 256,262 H190 Z"/></clipPath>
+<mask id="msb" maskUnits="userSpaceOnUse" x="150" y="100" width="220" height="200">
+<rect x="150" y="100" width="220" height="200" fill="#fff"/>
+<polygon points="265.0,149.0 262.2,194.3 251.6,183.6 180.6,254.6 159.4,233.4 230.4,162.4 219.7,151.8" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="miter"/>
+<polygon points="294.0,174.0 291.2,219.3 280.6,208.6 204.6,284.6 183.4,263.4 259.4,187.4 248.7,176.8" fill="#000" stroke="#000" stroke-width="2"/>
+</mask>
+</defs>
+<g fill="url(#gsb)">
+<path d="M190,122 H256 A70,70 0 0 1 256,262 H190 Z M207,139 H256 A53,53 0 0 1 256,245 H207 Z" fill-rule="evenodd" mask="url(#msb)"/>
+<g clip-path="url(#csb)"><polygon points="265.0,149.0 257.9,190.0 247.3,179.4 176.4,250.4 163.6,237.6 234.6,166.7 224.0,156.1"/><polygon points="294.0,174.0 286.9,215.0 276.3,204.4 200.4,280.4 187.6,267.6 263.6,191.7 253.0,181.1"/></g>
+</g>
+</g><g transform="translate(195.84,0)"><path d="M0,0 H42 A50,50 0 0 1 42,100 H0 Z M18,16 H42 A31,34 0 0 1 42,84 H18 Z M103,50 A51,51.5 0 1 1 205,50 A51,51.5 0 1 1 103,50 Z M122,50 A32,35.5 0 1 1 186,50 A32,35.5 0 1 1 122,50 Z M218,0 L236,0 L236,84 L282,84 L266,100 L218,100 Z M291,0 L353,0 L337,16 L309,16 L309,42 L345,42 L329,58 L309,58 L309,84 L355,84 L339,100 L291,100 Z" fill="#2B1D14" fill-rule="evenodd"/><g transform="translate(395,0)"><path d="M0,0 L11,0 L11,90 L56,90 L46,100 L0,100 Z M66,0 L120,0 L110,10 L77,10 L77,45 L114,45 L104,55 L77,55 L77,90 L122,90 L112,100 L66,100 Z M142,0 L153,0 L153,100 L142,100 Z M181,0 L192,0 L192,90 L237,90 L227,100 L181,100 Z M251,100 L291,-3 L331,100 L319.2,100 L307.94,71 L274.06,71 L262.8,100 Z M291,27.39 L303.67,60 L278.33,60 Z M351,50 A49,50.5 0 1 1 449,50 A49,50.5 0 1 1 351,50 Z M364,50 A36,39.5 0 1 1 436,50 A36,39.5 0 1 1 364,50 Z" fill="#9C6642" fill-rule="evenodd"/><path d="M269,-18 C277,-32 284,-32 291,-25 S305,-18 313,-32" fill="none" stroke="#9C6642" stroke-width="8.80"/></g></g></svg>

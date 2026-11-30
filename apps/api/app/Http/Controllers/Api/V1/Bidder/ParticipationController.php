@@ -74,8 +74,10 @@ final class ParticipationController
             'bidder_id' => $bidder->public_id,
             'nickname' => $bidder->nickname,
             'participating' => ParticipationRecord::query()->where('auction_id', $auction->id)->where('bidder_id', $bidder->id)->exists(),
-            'eligible' => $bidder->isEligible(),
-            'missing' => $bidder->missingForEligibility(),
+            'eligible' => $bidder->isEligible($auction->requiresVerifiedEmail()),
+            'missing' => $bidder->missingForEligibility($auction->requiresVerifiedEmail()),
+            'email_verified' => $bidder->hasVerifiedEmail(),
+            'requires_verified_email' => $auction->requiresVerifiedEmail(),
             'banned' => EloquentBidderGate::isBanned($bidder->auctioneer_id, $bidder->id),
             'auto_bids' => (object) $autoBids->all(),
         ];

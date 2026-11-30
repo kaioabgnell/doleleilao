@@ -11,19 +11,29 @@ export interface QuickMessageContext {
   lastItem?: boolean;
 }
 
-export function quickMessages({ nextMinimum, nextItemTitle, lastItem }: QuickMessageContext): string[] {
+export interface QuickMessageGroups {
+  /** Mudam com o momento do pregão: lance mínimo, último item, próximo item. */
+  live: string[];
+  /** As falas de sempre do leilão. */
+  common: string[];
+}
+
+export function quickMessages({ nextMinimum, nextItemTitle, lastItem }: QuickMessageContext): QuickMessageGroups {
   const live: string[] = [];
   if (nextMinimum) live.push(`Mínimo agora: ${nextMinimum}. Quem dá mais?`);
   if (lastItem) live.push("Atenção! Este é o último item do lote.");
-  if (nextItemTitle) live.push(`Próximo item: ${nextItemTitle.length > 28 ? `${nextItemTitle.slice(0, 27).trimEnd()}…` : nextItemTitle}`);
-  return [
-    ...live,
-    "Olha o lance, pessoal!",
-    "Vai encerrar! Última chance.",
-    "Dou-lhe uma…",
-    "Dou-lhe duas…",
-    "Pausa rápida, já voltamos.",
-    "Boa sorte a todos!",
-    "Obrigado pela participação!",
-  ];
+  // O título vai inteiro (até 120 caracteres; a mensagem aceita 500).
+  if (nextItemTitle) live.push(`Próximo item: ${nextItemTitle}`);
+  return {
+    live,
+    common: [
+      "Olha o lance, pessoal!",
+      "Vai encerrar! Última chance.",
+      "Dou-lhe uma…",
+      "Dou-lhe duas…",
+      "Pausa rápida, já voltamos.",
+      "Boa sorte a todos!",
+      "Obrigado pela participação!",
+    ],
+  };
 }

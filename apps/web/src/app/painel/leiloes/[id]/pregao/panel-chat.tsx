@@ -5,7 +5,7 @@ import { Ban, MicOff, Zap } from "lucide-react";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ChatView } from "@/components/chat/chat-view";
 import { HighlightFeed, isStaff } from "@/components/chat/highlight-feed";
-import { quickMessages, type QuickMessageContext } from "@/components/chat/quick-messages";
+import { quickMessages, type QuickMessageContext, type QuickMessageGroups } from "@/components/chat/quick-messages";
 import { useChat, type ChatMessage, type ChatPage, type SendResult } from "@/components/chat/use-chat";
 import { buttonClass } from "@/components/ui/button-styles";
 import { dangerButton, Modal, useConfirm } from "@/components/ui/dialog";
@@ -68,7 +68,7 @@ export function PanelChat({ client, auctionId, onError, context }: { client: Rea
       <HighlightFeed tone="panel" messages={chat.messages} hint="só você escreve" onDelete={open ? (m) => void remove(m, true) : undefined}>
         {open ? (
           <div className="border-t border-dl-line">
-            <QuickMessages items={quickMessages(context)} onSend={(text) => chat.send(text, null)} />
+            <QuickMessages messages={quickMessages(context)} onSend={(text) => chat.send(text, null)} />
             <ChatComposer id="highlight-input" tone="panel" onSend={chat.send} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} placeholder="Escrever no destaque…" label="Mensagem do destaque" />
           </div>
         ) : (
@@ -112,8 +112,14 @@ export function PanelChat({ client, auctionId, onError, context }: { client: Rea
   );
 }
 
-/** Mensagens prontas: um toque envia para o destaque, sem digitar nada durante o pregão. */
-function QuickMessages({ items, onSend }: { items: string[]; onSend: (text: string) => Promise<SendResult> }) {
+const quickFocus = "focus-visible:outline-2 focus-visible:outline-dl-copper disabled:opacity-60";
+
+/**
+ * Mensagens prontas: um toque envia para o destaque, sem digitar nada durante o pregão. Todas à
+ * vista: as do momento (mínimo, último item, próximo item) em linhas inteiras, e as falas de sempre
+ * numa grade de duas colunas.
+ */
+function QuickMessages({ messages, onSend }: { messages: QuickMessageGroups; onSend: (text: string) => Promise<SendResult> }) {
   const [sending, setSending] = useState<string | null>(null);
 
   async function pick(text: string) {
@@ -124,20 +130,37 @@ function QuickMessages({ items, onSend }: { items: string[]; onSend: (text: stri
   }
 
   return (
-    <div className="flex flex-col gap-1.5 px-2 pt-2">
-      <p className="flex items-center gap-1 px-1 text-xs font-medium text-dl-ink-muted">
+    <div className="flex flex-col gap-2 px-3 pt-3">
+      <p className="flex items-center gap-1 text-xs font-medium text-dl-ink-muted">
         <Zap aria-hidden className="size-3.5" />
         Mensagens prontas · um toque envia
       </p>
-      <ul className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pb-1 [scrollbar-width:thin]" aria-label="Mensagens prontas">
-        {items.map((text) => (
-          <li key={text} className="shrink-0">
+      {messages.live.length > 0 ? (
+        <ul className="flex flex-col gap-1.5" aria-label="Mensagens deste momento do pregão">
+          {messages.live.map((text) => (
+            <li key={text}>
+              <button
+                type="button"
+                onClick={() => void pick(text)}
+                disabled={sending !== null}
+                aria-busy={sending === text}
+                className={`flex min-h-10 w-full items-center rounded-field border border-dl-copper/30 bg-dl-copper/5 px-3 py-2 text-left text-sm font-medium text-dl-ink transition-colors hover:border-dl-copper hover:bg-dl-copper/10 active:bg-dl-copper/15 ${quickFocus}`}
+              >
+                {sending === text ? "Enviando…" : text}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <ul className="grid grid-cols-2 gap-1.5" aria-label="Falas do leilão">
+        {messages.common.map((text) => (
+          <li key={text} className="flex">
             <button
               type="button"
               onClick={() => void pick(text)}
               disabled={sending !== null}
               aria-busy={sending === text}
-              className="inline-flex min-h-10 items-center rounded-full border border-dl-line bg-dl-card px-3 text-sm font-medium whitespace-nowrap text-dl-ink transition-colors hover:border-dl-copper hover:text-dl-copper focus-visible:outline-2 focus-visible:outline-dl-copper active:bg-dl-page disabled:opacity-60"
+              className={`flex min-h-10 w-full items-center rounded-field border border-dl-line bg-dl-card px-2.5 py-1.5 text-left text-sm leading-snug font-medium text-dl-ink transition-colors hover:border-dl-copper hover:text-dl-copper active:bg-dl-page ${quickFocus}`}
             >
               {sending === text ? "Enviando…" : text}
             </button>

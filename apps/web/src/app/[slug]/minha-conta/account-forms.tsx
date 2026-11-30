@@ -8,17 +8,7 @@ import { AVATAR_KEYS, AvatarGlyph, BidderAvatar } from "@/components/store/bidde
 import { aria, StoreField, StoreNotice, StoreSubmit, storeButtonOutline, storeInput } from "@/components/store/store-ui";
 import type { Bidder } from "@/lib/api-types";
 import { maskPhone } from "@/lib/format";
-import { resendBidderVerification, updateAlertMinutes, updateBidderProfile, type StoreFormState } from "../acoes";
-
-export function EmailPending({ email }: { email: string }) {
-  const [state, action] = useActionState<StoreFormState>(resendBidderVerification, {});
-  return (
-    <form action={action} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <p className="flex-1 text-sm text-store-text-muted" aria-live="polite">{state.success ?? state.message ?? `Mandamos um link para ${email}.`}</p>
-      <StoreSubmit pending="Enviando…">Reenviar link</StoreSubmit>
-    </form>
-  );
-}
+import { updateAlertMinutes, updateBidderProfile, type StoreFormState } from "../acoes";
 
 export function ProfileForm({ slug, bidder }: { slug: string; bidder: Bidder }) {
   const [state, action] = useActionState<StoreFormState, FormData>(updateBidderProfile, {});

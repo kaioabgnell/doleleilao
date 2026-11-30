@@ -133,8 +133,15 @@ describe('quem vê e quem escreve (RF-D03, RF-F10)', function () {
         history($ana['token'])->assertJsonPath('data.0.body', 'Oi')->assertJsonPath('access.channel.private', true);
     });
 
-    it('escrita só com cadastro completo', function () {
+    it('escrita só com cadastro completo: o e-mail confirmado conta só no lote que exige (D-56)', function () {
         chatAuction(['chat_write' => 'eligible']);
+        $bia = eligibleBidder(3, verified: false);
+
+        say($bia['token'], 'Oi')->assertCreated();
+    });
+
+    it('escrita só com cadastro completo, num lote que exige e-mail confirmado', function () {
+        chatAuction(['chat_write' => 'eligible', 'require_verified_email' => true]);
         $bia = eligibleBidder(3, verified: false);
 
         say($bia['token'], 'Oi')->assertForbidden()->assertJsonPath('reason', 'incomplete');

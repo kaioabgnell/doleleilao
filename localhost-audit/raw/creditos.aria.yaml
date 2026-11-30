@@ -1,0 +1,132 @@
+- banner:
+  - link "Pular para o conteúdo":
+    - /url: /#top
+  - link "Dole Leilão":
+    - /url: /#top
+    - img "Dole Leilão"
+  - navigation "Principal":
+    - link "Auditório":
+      - /url: /#auditorio
+    - link "Recursos":
+      - /url: /#recursos
+    - link "Modelos":
+      - /url: /#modelos
+    - link "Preços":
+      - /url: /#precos
+    - link "Dúvidas":
+      - /url: /#duvidas
+  - link "Entrar":
+    - /url: /entrar
+  - link "Criar loja grátis":
+    - /url: /cadastro
+- main:
+  - paragraph:
+    - link "Voltar ao Dole Leilão →":
+      - /url: /
+  - region "Créditos das fotografias e ilustrações":
+    - heading "Créditos das fotografias e ilustrações" [level=1]
+    - paragraph: Fotografias do Wikimedia Commons, com autor, licença e página de origem de cada uma.
+    - list:
+      - listitem:
+        - link "Alexxx1979":
+          - /url: https://commons.wikimedia.org/wiki/File:Wristwatch_Record_P8051916.jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+      - listitem:
+        - link "Ravenelartgroup":
+          - /url: https://commons.wikimedia.org/wiki/File:Auction_2020_Autumn.jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+        - text: ", recortada"
+      - listitem:
+        - link "MAKY.OREL":
+          - /url: https://commons.wikimedia.org/wiki/File:Clothing_racks_in_second_hand_shop,_Prague.jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+      - listitem:
+        - link "Akb48akb":
+          - /url: https://commons.wikimedia.org/wiki/File:Headphones_3.jpg
+        - text: ","
+        - link "CC BY-SA 3.0":
+          - /url: https://creativecommons.org/licenses/by-sa/3.0
+      - listitem:
+        - link "Phiarc":
+          - /url: https://commons.wikimedia.org/wiki/File:IPhone_SE_4.7%22_product_red_front.jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+      - listitem:
+        - link "Peachyeung316":
+          - /url: https://commons.wikimedia.org/wiki/File:Leica_Q2_Monochrom_(white_background).jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+      - listitem:
+        - link "Jacek Halicki":
+          - /url: https://commons.wikimedia.org/wiki/File:2023_Adidas_Yeezy_350_V2_EF2905_(1).jpg
+        - text: ","
+        - link "CC BY-SA 4.0":
+          - /url: https://creativecommons.org/licenses/by-sa/4.0
+      - listitem:
+        - link "Evan-Amos":
+          - /url: https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Pro-Controller-FL.jpg
+        - text: ","
+        - link "domínio público":
+          - /url: https://creativecommons.org/publicdomain/mark/1.0/
+    - paragraph:
+      - text: "Ilustrações das pessoas do hero:"
+      - link "Open Peeps":
+        - /url: https://www.openpeeps.com/
+      - text: ", de Pablo Stanley,"
+      - link "CC0":
+        - /url: https://creativecommons.org/publicdomain/zero/1.0/
+      - text: .
+- contentinfo "Crie sua loja de leilões hoje":
+  - heading "Crie sua loja de leilões hoje" [level=2]
+  - paragraph: Grátis até 30/11/2026. Sem cartão de crédito.
+  - link "Criar loja grátis":
+    - /url: /cadastro
+  - link "Dole Leilão":
+    - /url: /#top
+    - img "Dole Leilão"
+  - paragraph: Leilões ao vivo para lojistas.
+  - heading "Auditório" [level=3]
+  - list:
+    - listitem:
+      - link "Lista e chat":
+        - /url: /#auditorio
+    - listitem:
+      - link "Primeiro leilão":
+        - /url: /#passos
+  - heading "Recursos" [level=3]
+  - list:
+    - listitem:
+      - link "Painel do leiloeiro":
+        - /url: /#recursos
+    - listitem:
+      - link "Modelos de loja":
+        - /url: /#modelos
+  - heading "Preços" [level=3]
+  - list:
+    - listitem:
+      - link "Taxas por item":
+        - /url: /#precos
+    - listitem:
+      - link "Dúvidas frequentes":
+        - /url: /#duvidas
+  - heading "Conta" [level=3]
+  - list:
+    - listitem:
+      - link "Entrar":
+        - /url: /entrar
+    - listitem:
+      - link "Segurança":
+        - /url: /#seguranca
+  - text: © 2026 Dole Leilão
+  - link "Privacidade":
+    - /url: /privacidade
+  - link "Fotografias via Wikimedia Commons · Ilustrações Open Peeps":
+    - /url: credits.html

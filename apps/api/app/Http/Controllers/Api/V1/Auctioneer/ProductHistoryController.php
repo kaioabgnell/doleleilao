@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Auctioneer;
 
+use App\Http\BidderFee;
 use App\Http\Problem;
 use App\Http\Resources\AuctionItemResource;
 use App\Http\Resources\ProductResource;
@@ -29,14 +30,14 @@ final class ProductHistoryController
 {
     public function __construct(private readonly Clock $clock) {}
 
-    public function show(string $product): JsonResponse
+    public function show(string $product, BidderFee $fees): JsonResponse
     {
         $record = $this->find($product);
         $items = AuctionItemRecord::query()->with('auction')->where('product_id', $record->id)->orderByDesc('id')->get();
         $awards = AwardRecord::query()->with('bidder')->whereIn('auction_item_id', $items->pluck('id'))->get()->keyBy('auction_item_id');
         $bids = BidRecord::query()->with('bidder')->whereIn('auction_item_id', $items->pluck('id'))->orderByDesc('id')->get()->groupBy('auction_item_id');
 
-        return response()->json(['data' => $items->map(function (AuctionItemRecord $item) use ($awards, $bids) {
+        return response()->json(['data' => $items->map(function (AuctionItemRecord $item) use ($awards, $bids, $fees) {
             $award = $awards->get($item->id);
 
             return [
@@ -60,6 +61,7 @@ final class ProductHistoryController
                 'award' => $award === null ? null : [
                     'id' => $award->public_id,
                     'amount_cents' => $award->amount,
+                    'fee' => $fees->forAward($item->auction->settings, $award->amount, $award->awarded_at),
                     'awarded_at' => AuctionItemResource::iso($award->awarded_at),
                     'status' => $award->status->value,
                     'status_label' => $award->status->label(),

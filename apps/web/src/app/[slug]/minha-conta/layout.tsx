@@ -5,7 +5,6 @@ import type { Bidder, BidderAward } from "@/lib/api-types";
 import { bidderApi, getBidder } from "@/lib/bidder-session";
 import { AccountNav } from "./account-nav";
 import { AccountNotices } from "./account-notices";
-import { EmailPending } from "./account-forms";
 
 const missingLabels = { name: "Seu nome", cpf: "CPF", phone: "Celular", email: "Confirmar o e-mail" } as const;
 
@@ -70,12 +69,9 @@ function PendingRegistration({ slug, bidder }: { slug: string; bidder: Bidder })
           </li>
         ))}
       </ul>
-      {bidder.missing.includes("email") ? <EmailPending email={bidder.email} /> : null}
-      {bidder.missing.some((m) => m !== "email") ? (
-        <Link href={`/${slug}/minha-conta/dados`} className="w-fit text-sm font-semibold text-store-link underline-offset-4 hover:underline">
-          Completar em “Seus dados”
-        </Link>
-      ) : null}
+      <Link href={`/${slug}/minha-conta/dados`} className="w-fit text-sm font-semibold text-store-link underline-offset-4 hover:underline">
+        Completar em “Seus dados”
+      </Link>
     </section>
   );
 }

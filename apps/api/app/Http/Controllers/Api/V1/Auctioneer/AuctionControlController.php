@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Auctioneer;
 
+use App\Http\BidderFee;
 use App\Http\Resources\AuctionItemResource;
 use App\Http\Resources\AuctionResource;
 use DoleLeilao\Auction\Application\Actor;
@@ -21,7 +22,7 @@ final class AuctionControlController
 {
     use ResolvesAuctioneerUser;
 
-    public function __construct(private readonly ControlAuction $control, private readonly Clock $clock) {}
+    public function __construct(private readonly ControlAuction $control, private readonly Clock $clock, private readonly BidderFee $fees) {}
 
     /** Painel do pregão: lote, itens, últimos lances do item em pregão (com nome) e log. */
     public function live(string $auction): JsonResponse
@@ -47,6 +48,8 @@ final class AuctionControlController
             'recent_bids' => $running === null ? [] : AuctionReadModel::recentBids($running->id, 20, withNames: true),
             'log' => $log,
             'server_now' => AuctionItemResource::iso($this->clock->now()),
+            // Taxa repassada a quem arrematou: a tela recalcula a cada lance (D-59).
+            'fee' => $this->fees->tiers($record->settings),
         ]);
     }
 

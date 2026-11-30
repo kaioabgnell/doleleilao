@@ -49,6 +49,7 @@ async function AuctionContent({ params }: PageProps<"/[slug]/leilao/[leilao]">) 
       situation={me}
       bidderEmail={bidder?.email ?? null}
       whatsapp={whatsapp}
+      storeName={store.kind === "found" ? store.storefront.display_name : ""}
     />
   );
 }

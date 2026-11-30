@@ -1,0 +1,120 @@
+- banner:
+  - link "Relojoaria Demo":
+    - /url: /relojoaria-demo
+    - img "Relojoaria Demo"
+  - search:
+    - text: Buscar produtos
+    - searchbox "Buscar produtos Buscar produtos"
+  - link "Entrar":
+    - /url: /relojoaria-demo/entrar
+  - link "Cadastre-se":
+    - /url: /relojoaria-demo/cadastro
+  - navigation "Categorias":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Relógios Vintage":
+      - /url: /relojoaria-demo/categoria/relogios-vintage
+    - link "Super Clones":
+      - /url: /relojoaria-demo/categoria/super-clones
+    - link "Relógio Luxo":
+      - /url: /relojoaria-demo/categoria/relogio-luxo
+    - link "Apple":
+      - /url: /relojoaria-demo/categoria/apple
+    - link "Quero leiloar":
+      - /url: /relojoaria-demo/quero-leiloar
+- main:
+  - region "Destaques":
+    - list:
+      - listitem "1 de 1":
+        - link "Em breve":
+          - /url: https://instagram.com
+          - img "Em breve"
+  - region "Produtos":
+    - heading "Produtos" [level=1]
+    - text: 6 itens
+    - list:
+      - listitem:
+        - 'link "Macbook Pro 16GB Macbook Pro 16GB Marca: Apple Tamanho: 24x45x43 Lance inicial R$ 1.000,00"':
+          - /url: /relojoaria-demo/produto/macbook-pro-16gb
+          - img "Macbook Pro 16GB"
+          - text: "Macbook Pro 16GB Marca: Apple Tamanho: 24x45x43 Lance inicial R$ 1.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+      - listitem:
+        - 'link "Iphone 18 PRO MAX - Apple Watch Iphone 18 PRO MAX - Apple Watch Fabricante: Apple Lance inicial R$ 3.000,00"':
+          - /url: /relojoaria-demo/produto/iphone-18-pro-max-apple-watch
+          - img "Iphone 18 PRO MAX - Apple Watch"
+          - text: "Iphone 18 PRO MAX - Apple Watch Fabricante: Apple Lance inicial R$ 3.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+      - listitem:
+        - 'link "Apple Watch Apple Watch Fabricante: Apple Lance inicial R$ 1.000,00"':
+          - /url: /relojoaria-demo/produto/apple-watch
+          - img "Apple Watch"
+          - text: "Apple Watch Fabricante: Apple Lance inicial R$ 1.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+      - listitem:
+        - 'link "Cartier Tank Louis Cartier Tank Louis Calibre: Automático Lance inicial R$ 12.000,00"':
+          - /url: /relojoaria-demo/produto/cartier-tank-louis
+          - img "Cartier Tank Louis"
+          - text: "Cartier Tank Louis Calibre: Automático Lance inicial R$ 12.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+      - listitem:
+        - 'link "Omega Speedmaster Professional Omega Speedmaster Professional Calibre: Automático Lance inicial R$ 9.000,00"':
+          - /url: /relojoaria-demo/produto/omega-speedmaster-professional
+          - img "Omega Speedmaster Professional"
+          - text: "Omega Speedmaster Professional Calibre: Automático Lance inicial R$ 9.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+      - listitem:
+        - 'link "Rolex Datejust 1985 Rolex Datejust 1985 Calibre: Automático Lance inicial R$ 15.000,00"':
+          - /url: /relojoaria-demo/produto/rolex-datejust-1985
+          - img "Rolex Datejust 1985"
+          - text: "Rolex Datejust 1985 Calibre: Automático Lance inicial R$ 15.000,00"
+        - text: Arrematado
+        - button "Favoritar"
+  - region "Primeira vez aqui?":
+    - heading "Primeira vez aqui?" [level=2]
+    - paragraph: Veja o que você precisa para dar o primeiro lance nos leilões da Relojoaria Demo.
+    - list:
+      - listitem: 100% gratuito para participar Cadastro, auditório e lances não custam nada. Você só paga o item que arrematar.
+      - listitem: Cadastro simplificado Uma página com nome, CPF, celular e e‑mail. A conta vale para todos os leilões da loja.
+      - listitem: Site seguro O CPF fica guardado com criptografia e nunca aparece inteiro. Cada lance fica registrado e não pode ser alterado.
+    - link "Criar minha conta":
+      - /url: /relojoaria-demo/cadastro
+    - link "Ver a agenda de leilões":
+      - /url: /relojoaria-demo/leiloes
+    - list:
+      - listitem: "Crie sua conta Preencha o cadastro e pronto: você já pode dar lances. Alguns leilões pedem também o e‑mail confirmado."
+      - listitem: Escolha um leilão Na agenda, toque em “Quero participar” para receber o aviso na véspera e no dia.
+      - listitem: Dê seus lances ao vivo Os itens vão a pregão um de cada vez, com cronômetro. Dê o lance na hora ou deixe um lance automático até o seu limite.
+      - listitem: Arrematou? Combine a entrega Você recebe o aviso por e‑mail e no site, com um atalho para o WhatsApp do leiloeiro para combinar pagamento e retirada.
+  - region "Tem algo para leiloar?":
+    - heading "Tem algo para leiloar?" [level=2]
+    - paragraph: Conte o que você tem e mande fotos. O leiloeiro responde por WhatsApp ou e-mail.
+    - link "Falar com o leiloeiro":
+      - /url: /relojoaria-demo/quero-leiloar
+- contentinfo:
+  - navigation "Loja":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Quer leiloar algo seu?":
+      - /url: /relojoaria-demo/quero-leiloar
+    - link "Minha conta":
+      - /url: /relojoaria-demo/minha-conta
+    - link "Termos de uso":
+      - /url: /relojoaria-demo/termos
+    - link "Política de privacidade":
+      - /url: /privacidade
+  - paragraph: Relojoaria Demo
+  - link "WhatsApp (11) 98765-4321":
+    - /url: https://wa.me/5511987654321
+  - link "demo@doleleilao.com.br":
+    - /url: mailto:demo@doleleilao.com.br
+  - paragraph:
+    - text: desenvolvido por
+    - link "Doleleilao.com.br":
+      - /url: https://doleleilao.com.br/?utm_source=relojoaria-demo&utm_medium=footer
+- alert

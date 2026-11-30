@@ -39,6 +39,7 @@ const ALLOWED = [
   /^winner-message-template$/,
   /^billing$/,
   /^billing\/card$/,
+  /^analytics\/online$/,
 ];
 
 /**

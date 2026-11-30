@@ -1,0 +1,381 @@
+{
+  "home": {
+    "url": "http://localhost:3000/",
+    "status": 200,
+    "title": "Dole Leilão: plataforma de leilão online ao vivo para lojistas",
+    "h1": [
+      "Plataforma de leilão online para lojistas"
+    ],
+    "meta_robots": [
+      "index, follow"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Monte sua loja de leilões, marque o pregão e venda o estoque parado para seus seguidores do Instagram, com lances pelo celular. Grátis até 30/11/2026."
+    ],
+    "og": [
+      "og:type=website",
+      "og:locale=pt_BR",
+      "og:site_name=Dole Leilão",
+      "og:title=Dole Leilão: plataforma de leilão online ao vivo para lojistas",
+      "og:description=Sua loja de leilões com auditório ao vivo, lance automático e chat. Todas as funcionalidades grátis até 30/11/2026.",
+      "og:image=/share.jpg",
+      "twitter:card=summary_large_image"
+    ],
+    "jsonld_types": [
+      "Organization,WebSite,SoftwareApplication,FAQPage"
+    ],
+    "img_total": 42,
+    "img_no_alt": [],
+    "word_count": 451,
+    "internal_links": 3,
+    "console_desktop": [],
+    "console_mobile": [],
+    "mobile_horizontal_overflow": false
+  },
+  "plataforma-cadastro": {
+    "url": "http://localhost:3000/cadastro",
+    "status": 200,
+    "title": "Crie sua loja de leilões · Dole Leilão",
+    "h1": [
+      "Crie sua loja de leilões"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Sua loja de leilões online, com auditório ao vivo, lances em tempo real e chat."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 122,
+    "internal_links": 2,
+    "console_desktop": []
+  },
+  "privacidade": {
+    "url": "http://localhost:3000/privacidade",
+    "status": 200,
+    "title": "Política de privacidade · Dole Leilão · Dole Leilão",
+    "h1": [
+      "Política de privacidade"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Como o Dole Leilão e as lojas de leilão tratam os seus dados pessoais (LGPD)."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 601,
+    "internal_links": 0,
+    "console_desktop": []
+  },
+  "creditos": {
+    "url": "http://localhost:3000/credits.html",
+    "status": 200,
+    "title": "Dole Leilão: créditos das fotografias",
+    "h1": [
+      "Créditos das fotografias e ilustrações"
+    ],
+    "meta_robots": [
+      "noindex, follow"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Autores, licenças e páginas de origem das fotografias usadas no site do Dole Leilão."
+    ],
+    "og": [
+      "og:type=website",
+      "og:locale=pt_BR",
+      "og:site_name=Dole Leilão",
+      "og:title=Dole Leilão: plataforma de leilão online ao vivo para lojistas",
+      "og:description=Sua loja de leilões com auditório ao vivo, lance automático e chat. Todas as funcionalidades grátis até 30/11/2026.",
+      "og:image=/share.jpg",
+      "twitter:card=summary_large_image"
+    ],
+    "jsonld_types": [
+      "Organization,WebSite"
+    ],
+    "img_total": 2,
+    "img_no_alt": [],
+    "word_count": 152,
+    "internal_links": 12,
+    "console_desktop": []
+  },
+  "plataforma-entrar": {
+    "url": "http://localhost:3000/entrar",
+    "status": 200,
+    "title": "Entrar no painel · Dole Leilão",
+    "h1": [
+      "Entrar no painel"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Entre no painel do leiloeiro do Dole Leilão para cuidar dos lotes, conduzir o pregão ao vivo e ver as arrematações."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 4,
+    "img_no_alt": [],
+    "word_count": 324,
+    "internal_links": 5,
+    "console_desktop": []
+  },
+  "loja-home": {
+    "url": "http://localhost:3000/relojoaria-demo",
+    "status": 200,
+    "title": "Relojoaria Demo · Leilões online · Dole Leilão",
+    "h1": [
+      "Produtos"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 8,
+    "img_no_alt": [],
+    "word_count": 331,
+    "internal_links": 18,
+    "console_desktop": [],
+    "console_mobile": [],
+    "mobile_horizontal_overflow": false
+  },
+  "loja-leiloes": {
+    "url": "http://localhost:3000/relojoaria-demo/leiloes",
+    "status": 200,
+    "title": "Leilões · Relojoaria Demo",
+    "h1": [
+      "Leilões"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 2,
+    "img_no_alt": [],
+    "word_count": 75,
+    "internal_links": 13,
+    "console_desktop": []
+  },
+  "loja-leilao": {
+    "url": "http://localhost:3000/relojoaria-demo/leilao/colecao-novembro",
+    "status": 200,
+    "title": "Leilão · Relojoaria Demo",
+    "h1": [
+      "Coleção Novembro"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 2,
+    "img_no_alt": [],
+    "word_count": 98,
+    "internal_links": 12,
+    "console_desktop": [
+      "warning: WebSocket connection to 'ws://localhost:8085/app/rdudum6bglekxhqiqxvy?protocol=7&client=dl&version=1.0' failed: WebSocket is closed before the connection is established."
+    ],
+    "console_mobile": [
+      "warning: WebSocket connection to 'ws://localhost:8085/app/rdudum6bglekxhqiqxvy?protocol=7&client=dl&version=1.0' failed: WebSocket is closed before the connection is established."
+    ],
+    "mobile_horizontal_overflow": false
+  },
+  "loja-produto": {
+    "url": "http://localhost:3000/relojoaria-demo/produto/omega-speedmaster-professional",
+    "status": 200,
+    "title": "Omega Speedmaster Professional · Relojoaria Demo",
+    "h1": [
+      "Omega Speedmaster Professional"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Peça em ótimo estado, com caixa e documentos."
+    ],
+    "og": [
+      "og:title=Omega Speedmaster Professional · Relojoaria Demo",
+      "og:description=Peça em ótimo estado, com caixa e documentos.",
+      "og:image=http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/produtos/01m6y4nwdteq94x5x78naparxa-card.webp",
+      "twitter:card=summary_large_image",
+      "twitter:title=Omega Speedmaster Professional · Relojoaria Demo",
+      "twitter:description=Peça em ótimo estado, com caixa e documentos.",
+      "twitter:image=http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/produtos/01m6y4nwdteq94x5x78naparxa-card.webp"
+    ],
+    "jsonld_types": [],
+    "img_total": 2,
+    "img_no_alt": [],
+    "word_count": 85,
+    "internal_links": 12,
+    "console_desktop": [],
+    "console_mobile": [],
+    "mobile_horizontal_overflow": false
+  },
+  "loja-categoria": {
+    "url": "http://localhost:3000/relojoaria-demo/categoria/relogio-luxo",
+    "status": 200,
+    "title": "Relógio Luxo · Relojoaria Demo",
+    "h1": [
+      "Relógio Luxo"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 54,
+    "internal_links": 12,
+    "console_desktop": [],
+    "console_mobile": [],
+    "mobile_horizontal_overflow": false
+  },
+  "loja-quero-leiloar": {
+    "url": "http://localhost:3000/relojoaria-demo/quero-leiloar",
+    "status": 200,
+    "title": "Quer leiloar algo seu? · Relojoaria Demo",
+    "h1": [
+      "Quer leiloar algo seu?"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 89,
+    "internal_links": 12,
+    "console_desktop": []
+  },
+  "loja-termos": {
+    "url": "http://localhost:3000/relojoaria-demo/termos",
+    "status": 200,
+    "title": "Termos de uso · Relojoaria Demo",
+    "h1": [
+      "Termos de uso"
+    ],
+    "meta_robots": [],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 496,
+    "internal_links": 12,
+    "console_desktop": []
+  },
+  "loja-entrar": {
+    "url": "http://localhost:3000/relojoaria-demo/entrar",
+    "status": 200,
+    "title": "Entrar · Relojoaria Demo",
+    "h1": [
+      "Entrar na loja"
+    ],
+    "meta_robots": [
+      "noindex"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 60,
+    "internal_links": 13,
+    "console_desktop": []
+  },
+  "loja-cadastro": {
+    "url": "http://localhost:3000/relojoaria-demo/cadastro",
+    "status": 200,
+    "title": "Criar conta · Relojoaria Demo",
+    "h1": [
+      "Crie sua conta"
+    ],
+    "meta_robots": [
+      "noindex"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 123,
+    "internal_links": 12,
+    "console_desktop": []
+  },
+  "produto-inexistente": {
+    "url": "http://localhost:3000/relojoaria-demo/produto/nao-existe",
+    "status": 200,
+    "title": "404: This page could not be found.",
+    "h1": [
+      "404"
+    ],
+    "meta_robots": [
+      "noindex",
+      "noindex"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Leilões online de Relojoaria Demo, com lances ao vivo."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 0,
+    "img_no_alt": [],
+    "word_count": 7,
+    "internal_links": 0,
+    "console_desktop": [],
+    "console_mobile": [],
+    "mobile_horizontal_overflow": false
+  },
+  "loja-inexistente": {
+    "url": "http://localhost:3000/loja-inexistente-xyz",
+    "status": 404,
+    "title": "Dole Leilão",
+    "h1": [
+      "Loja não encontrada"
+    ],
+    "meta_robots": [
+      "noindex"
+    ],
+    "canonical": [],
+    "meta_description": [
+      "Sua loja de leilões online, com auditório ao vivo, lances em tempo real e chat."
+    ],
+    "og": [],
+    "jsonld_types": [],
+    "img_total": 1,
+    "img_no_alt": [],
+    "word_count": 31,
+    "internal_links": 1,
+    "console_desktop": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+}

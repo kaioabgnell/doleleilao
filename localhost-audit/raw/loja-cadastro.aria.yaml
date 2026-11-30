@@ -1,0 +1,78 @@
+- banner:
+  - link "Relojoaria Demo":
+    - /url: /relojoaria-demo
+    - img "Relojoaria Demo"
+  - search:
+    - text: Buscar produtos
+    - searchbox "Buscar produtos Buscar produtos"
+  - link "Entrar":
+    - /url: /relojoaria-demo/entrar
+  - link "Cadastre-se":
+    - /url: /relojoaria-demo/cadastro
+  - navigation "Categorias":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Relógios Vintage":
+      - /url: /relojoaria-demo/categoria/relogios-vintage
+    - link "Super Clones":
+      - /url: /relojoaria-demo/categoria/super-clones
+    - link "Relógio Luxo":
+      - /url: /relojoaria-demo/categoria/relogio-luxo
+    - link "Apple":
+      - /url: /relojoaria-demo/categoria/apple
+    - link "Quero leiloar":
+      - /url: /relojoaria-demo/quero-leiloar
+- main:
+  - heading "Crie sua conta" [level=1]
+  - paragraph: Com o cadastro completo você já pode dar lances em todos os leilões da Relojoaria Demo.
+  - text: Nome completo
+  - textbox "Nome completo"
+  - text: CPF
+  - textbox "CPF":
+    - /placeholder: 000.000.000-00
+  - paragraph: Obrigatório para dar lances. Fica protegido e nunca aparece completo.
+  - text: E-mail
+  - textbox "E-mail"
+  - paragraph: Vamos mandar um link para confirmar.
+  - text: Celular (WhatsApp)
+  - textbox "Celular (WhatsApp)":
+    - /placeholder: (11) 98765-4321
+  - text: Senha
+  - textbox "Senha"
+  - button "Mostrar"
+  - paragraph: Pelo menos 8 caracteres, com letras e números.
+  - checkbox "Aceito os termos de uso (abre em nova aba) da Relojoaria Demo e a política de privacidade (abre em nova aba) ."
+  - text: Aceito os
+  - link "termos de uso (abre em nova aba)":
+    - /url: /relojoaria-demo/termos
+  - text: da Relojoaria Demo e a
+  - link "política de privacidade (abre em nova aba)":
+    - /url: /privacidade
+  - text: .
+  - button "Criar minha conta"
+  - paragraph:
+    - text: Já tem conta?
+    - link "Entrar":
+      - /url: /relojoaria-demo/entrar
+- contentinfo:
+  - navigation "Loja":
+    - link "Leilões":
+      - /url: /relojoaria-demo/leiloes
+    - link "Quer leiloar algo seu?":
+      - /url: /relojoaria-demo/quero-leiloar
+    - link "Minha conta":
+      - /url: /relojoaria-demo/minha-conta
+    - link "Termos de uso":
+      - /url: /relojoaria-demo/termos
+    - link "Política de privacidade":
+      - /url: /privacidade
+  - paragraph: Relojoaria Demo
+  - link "WhatsApp (11) 98765-4321":
+    - /url: https://wa.me/5511987654321
+  - link "demo@doleleilao.com.br":
+    - /url: mailto:demo@doleleilao.com.br
+  - paragraph:
+    - text: desenvolvido por
+    - link "Doleleilao.com.br":
+      - /url: https://doleleilao.com.br/?utm_source=relojoaria-demo&utm_medium=footer
+- alert

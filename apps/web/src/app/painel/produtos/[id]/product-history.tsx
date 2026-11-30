@@ -11,6 +11,8 @@ import { Modal } from "@/components/ui/dialog";
 import { inputClass } from "@/components/ui/field";
 import type { Product, ProductHistoryEntry } from "@/lib/api-types";
 import { formatAuctionDate } from "@/lib/auction-time";
+import { FeeLine } from "@/components/auction/fee-line";
+import { formatRate } from "@/lib/fee";
 import { formatCents } from "@/lib/money";
 import { panelRequest } from "@/lib/panel-client";
 
@@ -49,6 +51,7 @@ export function LockedProduct({ product, history }: { product: Product; history:
                 <Fact label="Arrematante" value={`${current.award.bidder.name} (${current.award.bidder.nickname})`} />
                 <Fact label="Situação" value={current.award.status_label} />
               </dl>
+              {current.award.fee ? <FeeLine fee={current.award.fee} tone="panel" label="para quem arrematou" className="-mt-1 block" /> : null}
               <p className="flex flex-wrap gap-x-4 text-sm text-dl-ink-muted">
                 <a href={`tel:+55${current.award.bidder.phone.replace(/\D/g, "")}`} className="tabular hover:text-dl-copper">
                   {current.award.bidder.phone}
@@ -189,6 +192,7 @@ export function ProductHistory({ history }: { history: ProductHistoryEntry[] }) 
                 {entry.award ? (
                   <>
                     <Row label="Arrematado por" value={formatCents(entry.award.amount_cents)} strong />
+                    {entry.award.fee ? <Row label={`Com a taxa (${formatRate(entry.award.fee.rate_bps)})`} value={formatCents(entry.award.fee.total_cents)} strong /> : null}
                     <Row label="Arrematante" value={entry.award.bidder.name} />
                     <Row label="Situação" value={entry.award.status_label} />
                   </>

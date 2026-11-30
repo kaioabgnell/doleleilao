@@ -30,8 +30,8 @@ final readonly class PlaceBid
 
     public function execute(int $bidderId, string $itemPublicId, int $amountCents, string $idempotencyKey): BidOutcome
     {
-        $this->gate->assertCanBid($bidderId);
         $itemId = $this->items->idOf($itemPublicId) ?? throw new ItemNotFound;
+        $this->gate->assertCanBid($bidderId, $itemId);
 
         [$outcome, $events] = $this->tx->run(function () use ($bidderId, $itemId, $amountCents, $idempotencyKey): array {
             $item = $this->items->lockForUpdate($itemId);

@@ -97,7 +97,7 @@ final class AccountController
     {
         $bidder = $this->bidder($request);
 
-        return response()->json(['eligible' => $bidder->isEligible(), 'missing' => $bidder->missingForEligibility()]);
+        return response()->json(['eligible' => $bidder->isEligible(), 'missing' => $bidder->missingForEligibility(), 'email_verified' => $bidder->hasVerifiedEmail()]);
     }
 
     public function resendVerification(Request $request): JsonResponse

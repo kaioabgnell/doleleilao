@@ -68,6 +68,7 @@ use DoleLeilao\Storefront\Application\Port\AuctioneerRepository;
 use DoleLeilao\Storefront\Application\Port\OnboardingRepository;
 use DoleLeilao\Storefront\Application\Port\PasswordHasher;
 use DoleLeilao\Storefront\Application\Port\StorefrontRepository;
+use DoleLeilao\Storefront\Application\Port\VisitorPresence;
 use DoleLeilao\Storefront\Domain\AuctioneerRegistered;
 use DoleLeilao\Storefront\Domain\StorefrontChanged;
 use DoleLeilao\Storefront\Domain\StorefrontPublished;
@@ -77,6 +78,7 @@ use DoleLeilao\Storefront\Infrastructure\EloquentOnboardingRepository;
 use DoleLeilao\Storefront\Infrastructure\EloquentStorefrontRepository;
 use DoleLeilao\Storefront\Infrastructure\HashPasswordHasher;
 use DoleLeilao\Storefront\Infrastructure\JsonThemeCatalog;
+use DoleLeilao\Storefront\Infrastructure\RedisVisitorPresence;
 use DoleLeilao\Storefront\Infrastructure\RevalidateStorefrontCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -96,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         AuctioneerRepository::class => EloquentAuctioneerRepository::class,
         StorefrontRepository::class => EloquentStorefrontRepository::class,
         OnboardingRepository::class => EloquentOnboardingRepository::class,
+        VisitorPresence::class => RedisVisitorPresence::class,
         PasswordHasher::class => HashPasswordHasher::class,
         NotificationRepository::class => EloquentNotificationRepository::class,
         TransactionManager::class => DatabaseTransactionManager::class,

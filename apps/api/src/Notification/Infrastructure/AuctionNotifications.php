@@ -62,7 +62,7 @@ final readonly class AuctionNotifications
         }
     }
 
-    /** Cadastro completado depois do "Quero participar": manda o "habilitado" pendente. */
+    /** Cadastro completado ou e-mail confirmado depois do "Quero participar": manda o "habilitado" pendente. */
     public function onEligible(BidderBecameEligible $event): void
     {
         $pending = ParticipationRecord::withoutGlobalScope('tenant')
@@ -144,7 +144,7 @@ final readonly class AuctionNotifications
     {
         $bidder = $participation->bidder;
         $auction = $participation->auction;
-        if (! $bidder->isEligible() || ! in_array($auction->status, [AuctionStatus::Scheduled, AuctionStatus::Live], true)) {
+        if (! $bidder->isEligible($auction->requiresVerifiedEmail()) || ! in_array($auction->status, [AuctionStatus::Scheduled, AuctionStatus::Live], true)) {
             return;
         }
         $this->send->handle(Notification::participationEnabled(Recipient::bidder($bidder->id, $auction->auctioneer_id), $this->ref($auction, forBidder: true)));

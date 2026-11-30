@@ -7,8 +7,10 @@ namespace DoleLeilao\Auction\Domain;
 use DoleLeilao\Shared\Domain\RuleViolations;
 
 /**
- * Configurações do pregão (RF-D02), do chat (RF-D03) e de quem paga a taxa (D-54), com valores padrão sugeridos.
+ * Configurações do pregão (RF-D02), do chat (RF-D03), de quem paga a taxa (D-54) e de quem pode dar
+ * lances (D-56), com valores padrão sugeridos.
  * Prorrogação (regra 7): lance com menos de `extendWindowS` restantes leva o fim para agora + `extendByS`.
+ * `requireVerifiedEmail`: só quem confirmou o e-mail dá lance. Padrão: não exige.
  */
 final readonly class AuctionSettings
 {
@@ -29,6 +31,7 @@ final readonly class AuctionSettings
         public ChatVisibility $chatVisibility,
         public ChatWrite $chatWrite,
         public FeePayer $feePayer,
+        public bool $requireVerifiedEmail,
     ) {}
 
     public static function defaults(): self
@@ -86,10 +89,11 @@ final readonly class AuctionSettings
             $visibility ?? ChatVisibility::Everyone,
             $write ?? ChatWrite::LoggedIn,
             $feePayer ?? FeePayer::Auctioneer,
+            filter_var($data['require_verified_email'] ?? false, FILTER_VALIDATE_BOOL),
         );
     }
 
-    /** @return array{item_duration_s: int, extend_window_s: int, extend_by_s: int, gap_s: int, chat_enabled: bool, chat_visibility: string, chat_write: string, fee_payer: string} */
+    /** @return array{item_duration_s: int, extend_window_s: int, extend_by_s: int, gap_s: int, chat_enabled: bool, chat_visibility: string, chat_write: string, fee_payer: string, require_verified_email: bool} */
     public function toArray(): array
     {
         return [
@@ -101,6 +105,7 @@ final readonly class AuctionSettings
             'chat_visibility' => $this->chatVisibility->value,
             'chat_write' => $this->chatWrite->value,
             'fee_payer' => $this->feePayer->value,
+            'require_verified_email' => $this->requireVerifiedEmail,
         ];
     }
 

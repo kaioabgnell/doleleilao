@@ -35,6 +35,22 @@ final readonly class FeeSchedule
     }
 
     /**
+     * Taxa para mostrar a quem arrematou, quando o lote a repassa (D-58, D-59): a faixa das que
+     * valem em `$at` ou, no período gratuito, das que entram em vigor primeiro. Só para exibir: a
+     * cobrança do leiloeiro continua em `feeFor` (sem taxa no período gratuito). Nulo: sem faixa.
+     */
+    public function quote(Money $amount, \DateTimeImmutable $at): ?ItemFee
+    {
+        foreach ($this->inEffect($at) as $tier) {
+            if ($tier->covers($amount)) {
+                return $tier->feeFor($amount);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Faixas para mostrar ao leiloeiro: as que valem agora ou, se nenhuma vale ainda (período
      * gratuito), as próximas a entrar em vigor.
      *

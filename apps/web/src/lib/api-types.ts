@@ -223,6 +223,7 @@ export interface Bidder {
   /** Para onde o leiloeiro envia os arremates (opcional). */
   address: Address | null;
   email_verified: boolean;
+  /** Cadastro completo (nome, CPF e celular). O e-mail confirmado só conta nos lotes que exigem (D-56). */
   eligible: boolean;
   missing: ("name" | "cpf" | "phone" | "email")[];
 }
@@ -261,6 +262,8 @@ export interface AuctionSettings {
   chat_write: "logged_in" | "eligible";
   /** Quem arca com a taxa dos itens arrematados (D-54). O débito é sempre no cartão do leiloeiro. */
   fee_payer: FeePayer;
+  /** Só quem confirmou o e-mail dá lances neste lote (D-56). Padrão: não exige. */
+  require_verified_email: boolean;
 }
 
 export type FeePayer = "auctioneer" | "bidder";
@@ -302,6 +305,8 @@ export interface Auction {
   participants_count?: number;
   /** Só no painel. Lote encerrado pode sair do histórico da loja. */
   visible_in_store?: boolean;
+  /** Só na página do lote (painel): faixas da taxa repassada a quem arrematou (D-59). */
+  fee?: AuctionFee | null;
   created_at?: string;
 }
 
@@ -325,12 +330,28 @@ export interface AuctionLive {
   recent_bids: RecentBid[];
   log: { action: string; actor: string; item_title: string | null; payload: Record<string, unknown>; at: string }[];
   server_now: string;
+  /** Faixas da taxa quando ela é repassada a quem arrematou (D-59). */
+  fee: AuctionFee | null;
 }
 
 export interface PublicAuction {
   auction: Auction;
   recent_bids: RecentBid[];
   server_now: string;
+  /** Só quando a taxa é repassada a quem arrematou (D-54, D-58). */
+  fee: AuctionFee | null;
+}
+
+export interface AuctionFeeTier {
+  min_cents: number;
+  max_cents: number | null;
+  /** Pontos-base: 750 = 7,5%. */
+  rate_bps: number;
+}
+
+export interface AuctionFee {
+  payer: "bidder";
+  tiers: AuctionFeeTier[];
 }
 
 export interface AuctionState {
@@ -346,8 +367,11 @@ export interface BidderAuctionSituation {
   bidder_id: string;
   nickname: string;
   participating: boolean;
+  /** Pode dar lances neste lote: inclui o e-mail confirmado quando o lote exige (D-56). */
   eligible: boolean;
   missing: ("name" | "cpf" | "phone" | "email")[];
+  email_verified: boolean;
+  requires_verified_email: boolean;
   banned: boolean;
   auto_bids: Record<string, number>;
 }
@@ -363,17 +387,40 @@ export interface WinnerMessage {
   sent_at: string;
 }
 
+/** Taxa repassada a quem arrematou, pronta (D-59): nulo quando o leiloeiro assume. */
+export interface AwardFee {
+  rate_bps: number;
+  fee_cents: number;
+  total_cents: number;
+}
+
 export interface Award {
   id: string;
   amount_cents: number;
+  fee: AwardFee | null;
   awarded_at: string;
   status: AwardStatus;
   status_label: string;
   notes: string | null;
   item: { id: string; title: string; position: number; thumb: string | null };
   auction: { id: string; name: string; slug: string };
-  bidder: { id: string; name: string; nickname: string; email: string; phone: string; cpf_masked: string };
+  bidder: { id: string; name: string; nickname: string; email: string; phone: string; cpf_masked: string; email_verified: boolean; banned: boolean };
+  /** Só na desistência: quem deu o maior lance no item, fora o desistente (para oferecer o item). */
+  runner_up: AwardRunnerUp | null;
   messages: WinnerMessage[];
+}
+
+export interface AwardRunnerUp {
+  id: string;
+  name: string;
+  nickname: string;
+  phone: string;
+  /** `https://wa.me/55…`, sem texto: o leiloeiro escreve a oferta. */
+  whatsapp_url: string;
+  email: string;
+  amount_cents: number;
+  placed_at: string;
+  banned: boolean;
 }
 
 export interface AwardList {
@@ -393,6 +440,7 @@ export interface WinnerTemplate {
 export interface BidderAward {
   id: string;
   amount_cents: number;
+  fee: AwardFee | null;
   awarded_at: string;
   status: AwardStatus;
   status_label: string;
@@ -423,6 +471,7 @@ export interface ProductHistoryEntry {
   award: {
     id: string;
     amount_cents: number;
+    fee: AwardFee | null;
     awarded_at: string;
     status: AwardStatus;
     status_label: string;

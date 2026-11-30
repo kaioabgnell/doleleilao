@@ -1,0 +1,126 @@
+# E-commerce SEO (vitrines de loja, B2C)
+Nota: 36/100 (conteúdo base e HTML semântico bons; sem canonical, sem sitemap das lojas, sem schema, sem política de ciclo de vida do produto, OG só no produto e incompleto). Fonte dos dados: análise estática do código e do HTML renderizado local (`raw/*.rendered.html`, `raw/pages-summary.json`). Nenhuma busca paga de marketplace (DataForSEO Merchant) foi feita.
+
+Sub-notas: Schema 0/100 (não existe) · Imagens 75/100 · Conteúdo/metadados 40/100 · Link interno 55/100 · Ciclo de vida do produto 20/100.
+
+## O que funciona
+- Slug do produto vem do título e é único (`ProductController.php:200-209`, `uniqueSlug`: `-2`, `-3`...). Ao editar o título de um produto já publicado o slug NÃO muda (`:148-149`): URL estável, bom para link compartilhado e indexação.
+- Rascunho some do público: `CatalogController::show` filtra `status != draft` (`:66`) e a lista só mostra disponível, em leilão e arrematado (`:44`).
+- Galeria: `<img alt="Omega Speedmaster Professional, foto 1 de 1" width="1600" height="1407" fetchpriority="high">` (`product-detail.tsx:124`), imagem principal 1600 px, WebP (e AVIF no modelo de dados), primeira foto eager, demais lazy. Cartões da vitrine com `alt` = título. Nenhuma imagem sem alt nas páginas de produto, categoria e home da loja (`pages-summary.json`, `img_no_alt: []`).
+- Produto tem `<h1>` único = título, breadcrumb "Início / categoria / produto" (`Crumbs`), ficha técnica (`attributes`, `<dl>`), descrição, vídeo do YouTube, links internos nos cartões para `/produto/{slug}` com texto-âncora = título (na home da loja, 6 produtos linkados).
+- Produto inexistente chama `notFound()` e a página vem com `meta robots noindex` (ver achado de status 200 abaixo).
+- Paginação da categoria e da home por `?pagina=N` com links `<a>` Anterior/Próxima (rastreáveis), 24 por página (`CatalogController::PAGE_SIZE`).
+- Rotas privadas fora do índice: `entrar`/`cadastro` com `noindex`; `robots.ts` bloqueia `/*/minha-conta` e `/*/api/`.
+
+## Achados
+
+### [Critical] Vitrines, produtos e leilões fora do sitemap e sem canonical: o catálogo B2C não tem como ser descoberto de forma controlada
+- Evidência: `apps/web/src/app/sitemap.ts` lista só `/`, `/cadastro`, `/privacidade`. `pages-summary.json`: `canonical: []` em loja-home, loja-leiloes, loja-leilao, loja-produto, loja-categoria. Os parâmetros `?q=` e `?pagina=` da home (`[slug]/page.tsx:27-28`) e `?pagina=` da categoria geram URLs distintas sem canonical nem `noindex`; `Pagination` gera `?` mesmo na página 1 (`pagination.tsx:4`: `${base}?` com query vazia, ou seja `/relojoaria-demo?`).
+- Por que importa: o Google só descobre o que está linkado ou listado; a ponte hoje é o Instagram (sem valor de link) e os links internos. Sem canonical, `/loja`, `/loja?`, `/loja?q=x` e `/loja?pagina=1` competem entre si. Em plataforma multi-loja cada loja nova precisa entrar no índice sozinha, sem ação manual.
+- Correção recomendada: (1) em `sitemap.ts`, gerar entradas dinâmicas por loja (home, `/leiloes`, categorias, produtos não-rascunho, leilões visíveis) com `lastmod` real, usando `generateSitemaps` por loja ou por faixa de 50 mil URLs, alimentado por um endpoint público da API. (2) `alternates: { canonical }` em cada `generateMetadata` (layout da loja define o `metadataBase` com `SITE_URL`). Canonical da paginação aponta para si mesma (`?pagina=2`), da página 1 para a URL sem query; `?q=` com `robots: { index: false, follow: true }`. (3) `Pagination`: não emitir `?` vazio.
+- Como saber se falhou / validar: `curl -s http://localhost:3000/sitemap.xml | grep -c relojoaria-demo` deve ser > 0 e bater com o total de produtos visíveis; `grep canonical` no HTML de cada tipo de página; Search Console > Páginas, "Duplicada sem canonical" deve ser zero depois do lançamento.
+- Depende de / desbloqueia: domínio no ar (Search Console). Desbloqueia todos os itens abaixo. Cruza com o achado de sitemap/canonical do arquivo técnico.
+
+### [Critical] Produto arrematado continua 200, indexável, sem política definida, e sem informar o resultado
+- Evidência: `CatalogController::show` só exclui `draft`; arrematado (`sold`) e não vendido (`unsold`) respondem 200. A página mostra apenas "Este produto já foi arrematado." (`produto/[produto]/page.tsx:42`) e mantém "Lance inicial R$ 9.000,00". Sem `robots`, sem canonical, sem link para o leilão que o vendeu nem para itens parecidos. Ainda: `unsold` é excluído da vitrine (`:44`) mas a URL direta responde 200 e entra em qualquer link já divulgado. D-46 só trata de esconder/excluir o leilão encerrado; o produto não tem regra equivalente.
+- Por que importa: loja de leilão gera páginas efêmeras em volume (cada item vendido vira um beco sem saída). Indexar tudo para sempre dilui o orçamento de rastreio e deixa o usuário que chega do Google num produto que não pode comprar. Mas o link também circula no Instagram e no WhatsApp (o story com "arrematado" tem valor de prova). Derrubar com 404/410 quebra esses links.
+- Correção recomendada (sugestão para decisão do usuário, não reabre decisão existente porque nenhuma cobre isto): manter 200 e a URL (links sociais continuam abrindo), mas mudar o conteúdo e o sinal. (a) `sold`: `robots: { index: false, follow: true }` em `generateMetadata` e, na página, mostrar "Arrematado em dd/mm" (e o valor final se o lojista permitir), mais um bloco "Peças parecidas" com links para a categoria e os produtos disponíveis. (b) `unsold`: voltar ao catálogo é o fluxo previsto (`return-to-catalog`), então manter indexável e tratar como `available`; se ficar parado, mesma regra do `sold`. (c) Produto excluído/rascunho: 404 verdadeiro (ver achado de 200) e, se o lojista excluir um produto que já foi divulgado, 301 para a categoria. Usar 410 só quando o lojista exclui definitivamente. Evitar redirecionar produto vendido para a categoria (soft 404 para o usuário que veio do Instagram).
+- Como saber se falhou / validar: `curl -sI` + `grep robots` em um produto `sold`; Search Console "Excluída pela tag noindex" cresce na proporção dos vendidos, "Soft 404" deve ficar em zero.
+- Depende de / desbloqueia: decisão do usuário sobre exibir o valor final; sitemap deve listar só `available` e `in_auction`.
+
+### [High] Produto inexistente responde HTTP 200 (confirmado) e a página de erro vem em inglês
+- Evidência: `pages-summary.json` `produto-inexistente`: `status: 200`, title "404: This page could not be found.", h1 "404", `meta_robots: noindex`. A causa: `notFound()` é chamado dentro do `Suspense` em `ProductDetail` (`produto/[produto]/page.tsx:32`); a resposta já começou a ser transmitida com 200. O `noindex` evita a indexação, mas é uma correção parcial. `generateMetadata` até devolve "Produto não encontrado" mas só como título.
+- Por que importa: o Googlebot trata 200 + corpo "404" como soft 404 e consome orçamento de rastreio; links de produtos removidos nunca saem do índice por status. Para loja com produtos que entram e saem, isso se repete em escala.
+- Correção recomendada: resolver o produto antes do `Suspense` (em `ProductPage`, chamar `getProduct` fora do fallback e `notFound()` antes de montar o boundary) ou checar o status da API na camada do `generateMetadata`/`proxy` e devolver 404 real; criar `not-found.tsx` em `[slug]/` em pt-BR com a marca da loja e links para a vitrine. O mesmo vale para `categoria/[categoria]/page.tsx:35` e `leilao/[leilao]/page.tsx:25`.
+- Como saber se falhou / validar: `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/relojoaria-demo/produto/nao-existe` deve ser 404. Nota: no `next dev` o comportamento pode diferir do `next start`; confirmar em build de produção.
+- Depende de / desbloqueia: nada. Correção barata.
+
+### [High] Título e description por produto e por leilão são fracos ou genéricos
+- Evidência: produto: `title: product.title` ("Omega Speedmaster Professional · Relojoaria Demo"), `description = product.description.slice(0,160)` ou "Lance inicial R$ ..." (`:15-16`). Corta no meio de palavra e não indica que é leilão. Leilão: `export const metadata = { title: "Leilão" }` estático (`leilao/[leilao]/page.tsx:10`) e herda "Leilões online de Relojoaria Demo, com lances ao vivo.": `pages-summary.json` mostra title "Leilão · Relojoaria Demo" para a página cujo h1 é "Coleção Novembro". Categoria: `title: page.category.name`, mesma description genérica da loja em todas (loja-categoria, loja-leiloes, loja-termos, loja-quero-leiloar, todas com "Leilões online de Relojoaria Demo, com lances ao vivo."). Home da loja: h1 é "Produtos" (`loja-home`), sem o nome da loja ou o tema.
+- Por que importa: o título é o principal sinal de relevância e o texto do resultado; "Leilão · Relojoaria Demo" não diferencia dois leilões e não dá motivo para clicar. Descriptions idênticas em dezenas de URLs por loja são redundantes.
+- Correção recomendada: `generateMetadata` dinâmico em `leilao/[leilao]` (nome do leilão + data/hora do pregão + loja, por exemplo "Coleção Novembro: leilão de relógios em 27/11 às 20h · Relojoaria Demo", usando `starts_at`); produto: `"{título} em leilão: lance inicial R$ X"` e, por estado, "Arrematado" / "Ao vivo agora" / "Pregão em dd/mm"; description cortada em fim de frase, com fallback construído (categoria + estado + lance inicial); categoria: `"{categoria}: peças em leilão · {loja}"` com texto próprio (ver achado de conteúdo). Home da loja: h1 com o nome da loja ou o segmento ("Relógios em leilão na Relojoaria Demo"), mantendo "Produtos" como h2.
+- Como saber se falhou / validar: crawl local: títulos e descriptions únicos por URL; títulos entre 30 e 60 caracteres.
+- Depende de / desbloqueia: dados do pregão já existem na API (`starts_at`, `status`).
+
+### [High] Compartilhamento no Instagram/WhatsApp: OG existe só no produto e incompleto; leilão, categoria e home da loja sem OG
+- Evidência: `pages-summary.json`: `og: []` em loja-home, loja-leiloes, loja-leilao, loja-categoria. Produto tem `og:title`, `og:description`, `og:image` e `twitter:*`, mas sem `og:url`, `og:type`, `og:site_name`, `og:locale` (HTML renderizado de `loja-produto`), e a imagem é o derivado `card` (`product.photos...card.webp`, `[produto]/page.tsx:14`), de tamanho menor que o zoom de 1600 px, sem `og:image:width/height/alt`. Em desenvolvimento o endereço é `http://localhost:8000/storage/...` (absoluto, correto; em produção precisa ser público e HTTPS). Sem fallback: produto sem foto `ready` fica sem imagem. Link do leilão compartilhado (o botão "Compartilhar/WhatsApp" existe em `share-auction.tsx`) vai sem prévia.
+- Por que importa: o tráfego principal vem do Instagram do lojista (link na bio, stories, WhatsApp), onde a prévia do link é a "vitrine". Sem OG no leilão e na home da loja, a prévia sai sem imagem e com o título genérico; o leilão é justamente o que o lojista mais divulga.
+- Correção recomendada: em cada `generateMetadata`: `openGraph: { type: "website", siteName, locale: "pt_BR", url, title, description, images: [{ url, width, height, alt }] }` e `twitter.card: summary_large_image`. Imagem: para produto, o derivado de 1200x630 (ou o `zoom` com `object-fit` via `/opengraph-image` gerado); para leilão, `cover` do leilão ou colagem dos 3 primeiros itens; para home da loja, banner ou logo; para categoria, primeiro produto. Fallback: logo da loja quando não houver foto. Considerar `opengraph-image.tsx` por rota (Next 16) com título, lance atual/estado e data do pregão. Conferir `apps/web/AGENTS.md` e `node_modules/next/dist/docs/` antes de implementar.
+- Como saber se falhou / validar: depurador de compartilhamento do Facebook/Meta e prévia do WhatsApp em URL pública (não funciona com localhost); localmente, `curl` + `grep og:` para cada tipo de página.
+- Depende de / desbloqueia: domínio e mídia públicos (antes do lançamento). A prévia do Instagram usa a mesma tag OG quando o link é aberto no WhatsApp/Direct.
+
+### [High] Sem dados estruturados nas lojas (Product, Event, BreadcrumbList, Organization/LocalBusiness)
+- Evidência: `jsonld_types: []` em todas as páginas da loja (`pages-summary.json`); busca por `application/ld+json` nos HTML renderizados de produto, leilão, categoria e home da loja: nenhum. A home institucional tem Organization/WebSite/SoftwareApplication, não as lojas.
+- Por que importa: sem schema não há elegibilidade para rich result de produto/breadcrumb e o Google entende menos o que é cada página. Atenção: leilão não é preço fixo, então o encaixe no Product não é automático.
+- Correção recomendada (conservadora, só o que o Google documenta):
+  - BreadcrumbList em produto, categoria e leilão: viável hoje, os breadcrumbs já existem no HTML (`Crumbs`). Baixo risco.
+  - Product no produto, sempre com `name`, `image`, `description`, `sku` (id público), `brand` se o lojista preencher (hoje não há campo; ver achado de conteúdo). Elegibilidade a "product snippet" (resultado orgânico) exige `name` e mais um entre `offers`, `review` ou `aggregateRating`; a elegibilidade a "merchant listings" exige `offers` com `price`, `priceCurrency` e disponibilidade e uma compra efetiva na página. O que NÃO foi verificado: se o Google aceita um item cujo preço depende de lance como "merchant listing"; trate como não elegível a Shopping gratuito até confirmar na documentação e nas políticas do Merchant Center. Por isso, não declarar `offers` com o lance inicial como se fosse preço de venda. Opção segura: Product sem `offers` (só dados descritivos) enquanto o lojista não tem preço fixo, e `offers` com `availability: SoldOut` para arrematado só se a validação do Rich Results Test aceitar. Qualquer `offers` deve espelhar o que a página mostra ao usuário (lance inicial rotulado como tal); nunca marcar `InStock` para item arrematado.
+  - Event para o pregão: não inventar. Os rich results de Event do Google são voltados a eventos com data/local; um pregão online ao vivo pode caber como `eventAttendanceMode: OnlineEventAttendanceMode` com `VirtualLocation`, mas a documentação não cita leilões, então tratar como experimento a validar. Se usar, `startDate` do `starts_at`, `eventStatus` coerente com agendado/cancelado.
+  - Organization (ou `Store`) por loja com `logo`, `sameAs` apontando ao Instagram do lojista (o campo `contact.socials` já vem da API, `PublicStorefrontController.php` ~`:100`): ajuda a ligar a vitrine ao perfil.
+  - Componentizar um `<JsonLd>` com escape de `<` (`JSON.stringify(...).replace(/</g, "\\u003c")`).
+- Como saber se falhou / validar: Rich Results Test e Schema Markup Validator (precisam de URL pública); no local, extrair o JSON-LD do HTML e conferir contra a página.
+- Depende de / desbloqueia: decisão do usuário sobre exibir o valor final do arremate; campo de marca/modelo/condição (achado de conteúdo).
+
+### [High] Conteúdo de produto: o que o lojista preenche é pouco e a página é "fina"; risco de duplicação entre lojas
+- Evidência: validação do produto (`ProductController.php:133-140`): `title` (3-120), `description` opcional (até 5000), categoria opcional, preços, `youtube_url`, `attributes` livres (até 60 pares nome/valor). Sem campos fixos de marca, modelo, condição, tamanho, ano. `loja-produto`: 85 palavras, descrição "Peça em ótimo estado, com caixa e documentos." (45 caracteres). Categoria: 54 palavras, só a grade; nenhum texto introdutório (`categoria/[categoria]/page.tsx`: h1 + grade). Leilão encerrado: 98 palavras.
+- Por que importa: o Google avalia utilidade e originalidade; páginas de ~85 palavras com descrição de uma frase tendem a ficar como "Rastreada, não indexada". Se duas lojas vendem o mesmo modelo (ou um lojista copia a descrição do fabricante), os textos ficam quase iguais em domínios diferentes dentro da mesma plataforma, e como todas as lojas ficam sob `doleleilao.com.br/{slug}`, a duplicação é intra-domínio, o que piora (o Google escolhe uma e as outras ficam sem tráfego).
+- Correção recomendada: (1) no formulário do painel, orientar a escrita (contador, exemplo de boa descrição: estado, medidas, defeitos, procedência, o que acompanha) e marcar "descrição curta" com aviso. (2) Campos estruturados opcionais: marca, modelo, condição, ano, medidas; alimentam ficha, título e schema. (3) Em `generateMetadata`, `description` automática construída a partir dos atributos quando a descrição for curta. (4) Categoria com texto introdutório editável por loja (campo `description` em `CategoryRecord`). (5) Duplicação entre lojas: canonical autorreferente em cada loja e texto próprio; não há como consolidar entre lojistas diferentes, então a defesa é conteúdo único (fotos próprias do lojista, estado da peça, histórico de lances/leilão). Não tentar canonical cruzado entre lojas.
+- Como saber se falhou / validar: percentual de produtos com descrição < 150 caracteres no painel; Search Console "Rastreada, atualmente não indexada" por prefixo de loja.
+- Depende de / desbloqueia: decisões de produto (novos campos).
+
+### [Medium] Produto num leilão agendado não aponta para o leilão e não mostra a data do pregão
+- Evidência: o aviso é `Este produto está num leilão. Ver os leilões` com `href=/{slug}/leiloes` (`[produto]/page.tsx:34-38`), não para `/{slug}/leilao/{leilao}`; o objeto `Product` não traz leilão nem data (`api-types.ts:186-202`). A página do leilão lista "Itens deste leilão" com "Ver detalhes" para o produto (`auditorium.tsx:512`), mas no leilão encerrado renderizado (`loja-leilao`) não há nenhum link `/produto/` (0 ocorrências no HTML) e `loja-leiloes` também tem 0. A ligação produto -> leilão é unidirecional e só existe antes do pregão.
+- Por que importa: o produto de um leilão futuro é a página que mais ganha tráfego do Instagram ("vai a leilão sexta 20h"); sem data e sem link para o auditório, perde conversão e o PageRank interno não circula entre produto, leilão e categoria. Produtos de leilão futuro devem ser indexáveis (têm intenção de busca: "nome da peça + leilão"), mas hoje não explicam o que acontece.
+- Correção recomendada: incluir `auction: { slug, name, status, starts_at }` em `ProductResource::forPublic`; na página, "Vai a leilão em sexta, 27 de nov. às 20h: Coleção Novembro" com link para o leilão e o botão "Quero participar"; no leilão encerrado, listar os itens arrematados com link e valor final (conforme a decisão do usuário sobre exibir o preço). Incluir a categoria como link no breadcrumb (já existe `Crumbs`; confirmar que o item da categoria é link) e "outros itens do mesmo leilão".
+- Como saber se falhou / validar: `grep -c "/produto/"` no leilão em cada estado; a página de produto deve conter um link para `/leilao/{slug}` quando status = `in_auction`.
+- Depende de / desbloqueia: API (campo novo).
+
+### [Medium] Leilão encerrado/ao vivo: conteúdo renderizado no cliente e sem política de indexação do leilão
+- Evidência: `leilao/[leilao]/page.tsx` usa `await connection()` (renderiza por requisição), `export const metadata = { title: "Leilão" }`. O auditório é cliente; o texto do resultado ("1 de 1 item arrematado · Apple Watch · Arrematado por Kaio G. ... R$ 3.100,00") aparece com apelido do arrematante. Lote encerrado pode ser oculto (D-46: 404) ou excluído. LCP de 7,2 s no celular no local (ver achado de desempenho do outro arquivo).
+- Por que importa: leilão agendado é útil para indexar (data futura, itens); leilão ao vivo muda a cada segundo e não precisa de título dinâmico para SEO; leilão encerrado vira histórico (provas de venda). Os 404 da D-46 são decisão do usuário, e o custo SEO é baixo porque o lojista escolheu esconder. Mostrar nome/apelido do arrematante em página pública é questão de LGPD e produto, fora deste escopo (decisão do usuário).
+- Correção recomendada: agendado: indexar, com título/OG/Event (ver acima); ao vivo: indexar, mas sem depender do estado; encerrado e visível: manter 200 e `noindex, follow` depois de N dias (sugestão: 30 a 60) ou mantê-lo como arquivo se tiver conteúdo útil; oculto: 404 (já feito, D-46). Garantir que o conteúdo principal (nome, data, lista de itens) esteja no HTML do servidor (verificar `curl` no leilão agendado; no encerrado o resultado já veio no HTML renderizado).
+- Como saber se falhou / validar: `curl` sem JS em leilão agendado: conter nome, data e itens com links.
+- Depende de / desbloqueia: decisão do usuário sobre arquivo de leilões.
+
+### [Medium] Categorias e filtros: sem conteúdo e sem tratamento de busca/paginação
+- Evidência: `categoria/[categoria]/page.tsx`: h1 + grade + `Pagination`; title só o nome; filtros só por categoria (busca `?q=` só na home da loja, `[slug]/page.tsx:27`). Categoria inexistente cai em `notFound()` dentro do `Suspense` (mesmo problema do 200). A categoria mostra produtos `sold` no fim da lista (`FIELD(status,'in_auction','available','sold')`), ou seja, páginas de categoria acumulam arrematados e a paginação cresce sem limite: o `max:500` da página.
+- Por que importa: a categoria é a página de "intenção comercial" (ex.: "relógios vintage leilão") e hoje não tem texto, nem canonical, nem controle de profundidade; arrematados antigos empurram os itens ativos para páginas profundas e diluem a relevância.
+- Correção recomendada: título "{categoria}: relógios em leilão" etc.; texto introdutório; `rel` e canonical de paginação (acima); no catálogo, limitar arrematados mostrados (ex.: últimos 30 dias) ou mover para uma seção própria; resposta 404 verdadeira para categoria inexistente; `noindex` para `?q=` e para categorias vazias.
+- Como saber se falhou / validar: crawl local mostrando profundidade e contagem de URLs por categoria; Search Console por padrão de URL.
+- Depende de / desbloqueia: achado de canonical.
+
+### [Medium] Alt das imagens: bom nos produtos, vazio nos itens do leilão e banner genérico
+- Evidência: `ItemThumb` no leilão: `<img ... alt="" class="size-16 ..." loading="lazy">` (`loja-leilao.rendered.html`), imagem decorativa, aceitável porque o título está ao lado, mas é a única imagem do item na página e é miniatura de 64 px (`-thumb.webp`). Banner da home da loja: `alt="Em breve"` (texto do próprio banner, sem descrever). Galeria: "{título}, foto 1 de 1" (correto e único por foto; sem alt personalizado pelo lojista, o que é aceitável). `og:image` usa o derivado `card` (menor que 800 px? o tamanho exato do `card` não foi verificado no código; o `zoom` tem 1600 px).
+- Por que importa: imagem é o ativo de busca de produto (Google Imagens, Discover) e de compartilhamento; miniaturas de 64 px não rendem em nenhum dos dois.
+- Correção recomendada: no leilão, imagem de capa maior por item ou galeria; alt do banner descritivo (campo no painel); verificar a largura do `card` e usar o `zoom` ou um derivado 1200 px para OG; incluir os produtos principais no sitemap de imagens (opcional).
+- Como saber se falhou / validar: auditoria de imagens por largura no HTML.
+- Depende de / desbloqueia: OG.
+
+### [Low] Categoria "Super Clones" na loja de demonstração
+- Evidência: menu de `loja-produto.rendered.html` com `href="/relojoaria-demo/categoria/super-clones"`.
+- Por que importa: o termo remete a réplicas; as políticas de falsificação do Google (Merchant Center e Ads) e das plataformas de pagamento proíbem conteúdo de réplica, e o Instagram também. Em dados de demonstração é só um ponto de atenção, mas ao lançar a plataforma, a moderação de categorias e de termos de uso por loja precisa existir.
+- Correção recomendada: remover da demonstração e prever regra nos termos da plataforma (decisão do usuário).
+- Como saber se falhou / validar: revisão manual das categorias das lojas.
+- Depende de / desbloqueia: política de conteúdo.
+
+### [Low] Pagination emite `?` vazio e as URLs da primeira página duplicam
+- Evidência: `components/store/pagination.tsx:4`: `${base}?${new URLSearchParams(...)}` com página 1 gera `/{slug}/categoria/x?`.
+- Correção recomendada: só anexar `?` quando houver parâmetros. Resolvido junto com o canonical.
+- Validar: `grep 'href="[^"]*?"'` no HTML.
+
+### [Info] Preço: não há mercado fixo para comparar
+- Sem dados de marketplace (DataForSEO Merchant) por orientação do briefing, e a precificação em leilão é por lance. A página mostra "Lance inicial", incremento e preço de referência opcional (`reference_price_cents`), o que é útil para o usuário e para o texto de busca. Se o preço de referência for exposto no schema, deixar claro que é referência, não preço de venda.
+
+## Priorização sugerida
+1. Sitemap dinâmico, canonical e metadados por tipo (Critical/High): 1 sprint, destrava o resto.
+2. Status 404 real e política de produto arrematado.
+3. OG completo por produto, leilão, categoria e home da loja (impacto direto no Instagram).
+4. Conteúdo: campos e orientação no painel; texto de categoria.
+5. Schema BreadcrumbList e Product conservador; Event só como experimento.
+
+## Não verificado
+- Tamanho real do derivado `card` e se o `og:image` atende 1200x630.
+- Elegibilidade de item em leilão para merchant listings/Shopping (depende da política do Google; não confirmada).
+- Comportamento de 404 em build de produção (`next start`); os dados vêm do `next dev`.
+- Estado agendado do leilão: o único leilão local está encerrado; a ausência de links produto/leilão no estado agendado foi lida do código, não do HTML.
+- Duplicação entre lojas: só há uma loja local; a análise é por desenho, não por dados.

@@ -46,7 +46,18 @@ describe('cadastro do lote no painel (RF-D01, RF-D02)', function () {
             ->and($auction['items'])->toHaveCount(1)
             ->and($auction['items'][0]['starting_price_cents'])->toBe(150000)
             ->and($auction['items'][0]['increment_cents'])->toBe(10000)
-            ->and($auction['settings']['item_duration_s'])->toBe(60);
+            ->and($auction['settings']['item_duration_s'])->toBe(60)
+            ->and($auction['settings']['require_verified_email'])->toBeFalse();
+    });
+
+    it('o leiloeiro escolhe se o lote exige e-mail confirmado para dar lances (D-56)', function () {
+        $auth = liveStore();
+        $p = createProduct($auth);
+        $auction = draftAuction($auth, [$p], extra: ['settings' => ['require_verified_email' => true]]);
+
+        expect($auction['settings']['require_verified_email'])->toBeTrue();
+        as_($auth['token'])->patchJson("/api/v1/auctioneer/auctions/{$auction['id']}", ['settings' => ['require_verified_email' => false]])
+            ->assertOk()->assertJsonPath('settings.require_verified_email', false)->assertJsonPath('settings.item_duration_s', 60);
     });
 
     it('ajusta valores dos itens e a ordem até o pregão', function () {
@@ -320,18 +331,35 @@ describe('pregão de ponta a ponta (regras 1 a 8)', function () {
         as_($auth['token'])->getJson("/api/v1/auctioneer/auctions/{$auction['id']}")->assertJsonPath('status', 'finished');
     });
 
-    it('quem não tem cadastro completo ou está banido não dá lance', function () {
+    it('por padrão, quem ainda não confirmou o e-mail já dá lance; banido não dá (D-56)', function () {
         ['auth' => $auth, 'items' => $items] = scheduledAuction();
         as_($auth['token'])->postJson('/api/v1/auctioneer/auctions/'.scheduledAuctionId().'/start')->assertOk();
-        $incomplete = eligibleBidder(3, verified: false);
+        $unverified = eligibleBidder(3, verified: false);
         $banned = eligibleBidder(4);
         $bannedId = BidderUser::query()->where('public_id', $banned['id'])->value('id');
         DB::table('bans')->insert(['auctioneer_id' => $auth['user']->auctioneer_id, 'bidder_id' => $bannedId, 'banned_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         tick();
 
-        bid($incomplete['token'], $items[0]['id'], 150000)->assertForbidden()->assertJsonPath('reason', 'incomplete');
-        bid($banned['token'], $items[0]['id'], 150000)->assertForbidden()->assertJsonPath('reason', 'banned');
-        as_($incomplete['token'])->postJson("/api/v1/items/{$items[0]['id']}/bids", ['amount_cents' => 150000])->assertStatus(400);
+        bid($unverified['token'], $items[0]['id'], 150000)->assertCreated();
+        as_($unverified['token'])->putJson("/api/v1/items/{$items[0]['id']}/auto-bid", ['max_amount_cents' => 200000])->assertOk();
+        bid($banned['token'], $items[0]['id'], 170000)->assertForbidden()->assertJsonPath('reason', 'banned');
+        as_($unverified['token'])->postJson("/api/v1/items/{$items[0]['id']}/bids", ['amount_cents' => 150000])->assertStatus(400);
+    });
+
+    it('lote que exige e-mail confirmado recusa o lance e o automático de quem não confirmou (D-56)', function () {
+        ['auth' => $auth, 'items' => $items] = scheduledAuction(['require_verified_email' => true]);
+        as_($auth['token'])->postJson('/api/v1/auctioneer/auctions/'.scheduledAuctionId().'/start')->assertOk();
+        $unverified = eligibleBidder(3, verified: false);
+        $verified = eligibleBidder(4);
+        tick();
+
+        bid($unverified['token'], $items[0]['id'], 150000)->assertForbidden()
+            ->assertJsonPath('reason', 'incomplete')->assertJsonPath('detail', 'Este leilão aceita lances só de quem confirmou o e-mail.');
+        as_($unverified['token'])->putJson("/api/v1/items/{$items[0]['id']}/auto-bid", ['max_amount_cents' => 200000])->assertForbidden();
+        bid($verified['token'], $items[0]['id'], 150000)->assertCreated();
+
+        BidderUser::query()->where('public_id', $unverified['id'])->firstOrFail()->markEmailVerified();
+        bid($unverified['token'], $items[0]['id'], 160000)->assertCreated();
     });
 
     it('participante de outra loja não enxerga o item', function () {
@@ -413,15 +441,25 @@ describe('"Quero participar" e avisos (RF-E10, RF-N03 a RF-N05)', function () {
             ->and(NotificationRecord::query()->withoutGlobalScope('tenant')->where('kind', 'new_participant')->value('body'))->toBe('Pessoa1 T. vai participar.');
     });
 
-    it('com cadastro incompleto, o "habilitado" chega quando ele completa', function () {
+    it('sem e-mail confirmado, num lote que não exige, já sai habilitado (D-56)', function () {
         scheduledAuction();
         $bia = eligibleBidder(5, verified: false);
         as_($bia['token'])->putJson('/api/v1/bidders/me/participations/relogios-de-colecao')->assertCreated()
-            ->assertJsonPath('eligible', false)->assertJsonPath('missing', ['email']);
+            ->assertJsonPath('eligible', true)->assertJsonPath('missing', [])
+            ->assertJsonPath('email_verified', false)->assertJsonPath('requires_verified_email', false);
+        expect(NotificationRecord::query()->withoutGlobalScope('tenant')->where('kind', 'participation_enabled')->count())->toBe(1);
+    });
+
+    it('no lote que exige e-mail confirmado, o "habilitado" chega quando ele confirma', function () {
+        scheduledAuction(['require_verified_email' => true]);
+        $bia = eligibleBidder(5, verified: false);
+        as_($bia['token'])->putJson('/api/v1/bidders/me/participations/relogios-de-colecao')->assertCreated()
+            ->assertJsonPath('eligible', false)->assertJsonPath('missing', ['email'])->assertJsonPath('requires_verified_email', true);
         expect(NotificationRecord::query()->withoutGlobalScope('tenant')->where('kind', 'participation_enabled')->count())->toBe(0);
 
         BidderUser::query()->where('public_id', $bia['id'])->firstOrFail()->markEmailVerified();
         expect(NotificationRecord::query()->withoutGlobalScope('tenant')->where('kind', 'participation_enabled')->count())->toBe(1);
+        as_($bia['token'])->getJson('/api/v1/bidders/me/auctions/relogios-de-colecao')->assertJsonPath('eligible', true)->assertJsonPath('missing', []);
     });
 
     it('avisa amanhã e hoje às 8h, sem repetir', function () {
@@ -480,5 +518,27 @@ describe('WebSocket (canal privado do participante)', function () {
 
         expect(RealtimeHealth::reachable())->toBeFalse();
         tick();
+    });
+});
+
+describe('taxa na página do leilão (D-58)', function () {
+    it('lote que repassa a taxa a quem arrematou mostra as faixas (no período gratuito, as que começam em 01/12)', function () {
+        ['auction' => $auction] = scheduledAuction(['fee_payer' => 'bidder']);
+
+        $this->withoutToken()->getJson("/api/v1/storefronts/leiloes-silva/auctions/{$auction['slug']}")->assertOk()
+            ->assertJsonPath('fee.payer', 'bidder')
+            ->assertJsonPath('fee.tiers', [
+                ['min_cents' => 0, 'max_cents' => 10000, 'rate_bps' => 750],
+                ['min_cents' => 10001, 'max_cents' => 50000, 'rate_bps' => 600],
+                ['min_cents' => 50001, 'max_cents' => 100000, 'rate_bps' => 500],
+                ['min_cents' => 100001, 'max_cents' => null, 'rate_bps' => 250],
+            ]);
+    });
+
+    it('quando o leiloeiro assume a taxa, a página não traz taxa', function () {
+        ['auction' => $auction] = scheduledAuction();
+
+        $this->withoutToken()->getJson("/api/v1/storefronts/leiloes-silva/auctions/{$auction['slug']}")->assertOk()
+            ->assertJsonPath('fee', null);
     });
 });

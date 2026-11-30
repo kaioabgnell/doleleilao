@@ -39,11 +39,17 @@ export function StoreHeaderLayout(props: HeaderProps) {
   return <WatchesHeader {...props} />;
 }
 
+/*
+ * Os três topos ficam colados no alto (sticky) numa camada própria (`transform-gpu`): sem ela, o
+ * Safari desenha por cima do topo os elementos com transição ou rolagem do conteúdo (botão de
+ * lance, campo de lance livre), mesmo com z-index menor.
+ */
+
 /** Relógios: joalheria. Nome ao centro, navegação discreta, muito ar. */
 function WatchesHeader({ slug, name, logoUrl, account }: HeaderProps) {
   const base = `/${slug}`;
   return (
-    <header className="sticky top-0 z-20 border-b border-store-border bg-store-bg/95 backdrop-blur-sm">
+    <header data-store-header className="sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-bg/95 backdrop-blur-sm">
       <Wrap className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 @3xl:h-20">
         <nav aria-label="Loja" className="flex items-center text-[13px] font-medium tracking-[0.08em] uppercase">
           <Link href={`${base}/leiloes`} className={`${navLink} -ml-3`} aria-label="Leilões">
@@ -67,7 +73,7 @@ function FashionHeader({ slug, name, logoUrl, categories, account }: HeaderProps
   const base = `/${slug}`;
   const links = [{ href: `${base}/leiloes`, label: "Leilões" }, ...categories.slice(0, 6).map((c) => ({ href: `${base}/categoria/${c.slug}`, label: c.name }))];
   return (
-    <header className="sticky top-0 z-20 bg-store-bg">
+    <header data-store-header className="sticky top-0 z-30 transform-gpu bg-store-bg">
       <Wrap wide className="flex h-16 items-center justify-between gap-4 @3xl:h-[4.5rem]">
         <div className="flex min-w-0 items-center gap-6">
           <Brand name={name} logoUrl={logoUrl} href={base} size="md" />
@@ -108,7 +114,7 @@ function ElectronicsHeader({ slug, name, logoUrl, categories, account, q = "", p
     </form>
   );
   return (
-    <header className="sticky top-0 z-20 border-b border-store-border bg-store-surface">
+    <header data-store-header className="sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-surface">
       <Wrap wide className="flex h-16 items-center gap-4">
         <Brand name={name} logoUrl={logoUrl} href={base} size="md" />
         <div className="hidden max-w-xl flex-1 @3xl:block">{search}</div>

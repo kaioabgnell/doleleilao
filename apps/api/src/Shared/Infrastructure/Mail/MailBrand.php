@@ -31,7 +31,10 @@ final readonly class MailBrand
     {
         $email = self::emailColors()['copper'] ?? ['button' => '#8A5A38', 'onButton' => '#FFFFFF', 'link' => '#8A5A38'];
 
-        return new self('Dole Leilão', null, $email['button'], $email['onButton'], $email['link'], 'Dole Leilão · leilões online com a sua marca', self::frontend(), true);
+        // logo oficial em PNG (cliente de e-mail não mostra SVG): apps/web/public/brand/dole-leilao-email.png (D-63)
+        $logo = self::frontend().'/brand/dole-leilao-email.png';
+
+        return new self('Dole Leilão', $logo, $email['button'], $email['onButton'], $email['link'], 'Dole Leilão · leilões online com a sua marca', self::frontend(), true);
     }
 
     public static function store(int $auctioneerId): self

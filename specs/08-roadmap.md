@@ -32,13 +32,15 @@ PM/PO em paralelo: logo oficial (até F7) · textos e termos (até F7) · 2 ou 3
 ## Fase 0: Fundação · 1–2 semanas
 **Objetivo:** o repositório pronto, o servidor contratado e o design system de partida.
 
-- [x] Instalar as skills em `.claude/skills/` (22 skills, revisadas; versões em `skills-lock.json`):
+- [x] Instalar as skills em `.claude/skills/` (29 skills, revisadas; versões em `skills-lock.json`):
   - [x] `wondelai/skills@clean-architecture`
   - [x] `wondelai/skills@domain-driven-design`
   - [x] `nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max`
   - [x] `emilkowalski/skills` (https://github.com/emilkowalski/skills), todas as 17
   - [x] `pbakaus/impeccable` (https://github.com/pbakaus/impeccable). O hook de detecção dele fica **desligado** (é opcional)
   - [x] `leonxlnx/taste-skill` (https://github.com/leonxlnx/taste-skill) → `design-taste-frontend`
+  - [x] `21st-dev/skill` (https://github.com/21st-dev/skill), as 7 do 21st.dev (27/11/2026). A CLI `21st` que elas usam ainda não foi liberada nas permissões
+  - [x] `AgriciDaniel/claude-seo` (https://github.com/AgriciDaniel/claude-seo), plugin 2.6.3 no escopo do projeto (`.claude/settings.json`, 30/11/2026): 29 skills de SEO (`/seo audit`, `/seo technical`, `/seo schema`…), 20 subagentes e um hook que valida o JSON-LD ao editar HTML. `/seo setup` instala o navegador headless e as dependências Python quando for usar
 - [x] Monorepo (npm workspaces): `apps/web`, `packages/design-tokens`, `bin/` (PHP 8.4 do projeto)
 - [x] `packages/realtime-contract` (entrou na Fase 3, junto com os eventos)
 - [x] Ambiente local sem Docker (D-41): PHP 8.4.23 e Composer 2.11 em `.tools/`, bancos `doleleilao` e `doleleilao_test` no MySQL 9.4 local, Redis local (bancos 4 e 5, prefixo `doleleilao_`)
@@ -137,7 +139,7 @@ Em 08/11/2026, no navegador: modelo da mensagem editado, mensagem por e-mail e p
 RF-G01–G04, RF-G07
 
 - [ ] Lista de participantes, filtros, banir e desbanir (com efeito imediato, inclusive no WebSocket)
-- [ ] Online agora (loja + cada auditório) via presença + batimentos
+- [ ] Online agora (loja + cada auditório) via presença + batimentos. **Loja feita na versão leve (D-60): sinal a cada 5 min, no dashboard.** Faltam os auditórios e o tempo real
 - [ ] Resumo histórico (visitas, visualizações, lances, taxa de arremate)
 - Painel da equipe Dole Leilão (super admin): **fica para a v2** (D-28). Na v1, a suspensão de um leiloeiro é feita por comando no servidor (`php artisan auctioneer:suspend`)
 
@@ -148,6 +150,9 @@ RF-H01–H03, D-07
 
 - [x] Pesquisa de referências com a `taste-skill` (feita dentro do site: D-51)
 - [x] Site institucional, refeito com a `taste-skill` (08/11/2026, D-48 a D-51): página estática em `/` (`apps/web/public/index.html`), direção de arte "o produto em ação" (o pregão no painel, o auditório com lista e chat, o registro de lances), 7 fotos licenciadas do Wikimedia Commons com créditos, capturas reais dos 3 modelos, simulador da taxa, FAQ e SEO (JSON-LD com `FAQPage`, Open Graph, `sitemap.xml`, `robots.txt`)
+- [x] Ajustes do site pedidos pelo cliente (27-28/11/2026, D-61, `site-ajustes.md`): hero com a multidão dando lances, auditório animado com a tela real e o confete do ganhador, passos em fatias de sanduíche (print em `refs/site/`) e a frase do estoque sem o vazio embaixo
+- [x] Site rápido e leve (29/11/2026, D-62): fontes no próprio site, CSS num arquivo só (`npm run site:css`), sem WebGL, seções montadas perto da tela e o hero a 30 quadros/s. Lighthouse celular 97 (era 64), desktop 100, SEO 100
+- [x] Logo oficial aplicada no site, no painel, nas telas de acesso, nos e-mails da plataforma e nos ícones (30/11/2026, D-63)
 - [x] Modelo **Relógios**, modelo **Roupa** e modelo **Eletrônicos**, cada um implementando os pontos de troca (Header, Hero, ProductCard, ItemCard, AuctionHero, Footer) e a apresentação da ficha técnica livre (08/11/2026, antecipado a pedido: `components/store/templates/`, com a logo e a paleta provisórias; ver T-30)
 - [x] Pré-visualização no painel com os componentes reais do modelo e alternância **Celular | Computador**
 - [ ] Testes visuais automáticos: 3 modelos × 10 cores × 3 fundos (combinações permitidas), com checagem de contraste

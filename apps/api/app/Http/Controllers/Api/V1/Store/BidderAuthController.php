@@ -67,6 +67,8 @@ final class BidderAuthController
                 'phone' => $phone->value,
                 'password' => $request->string('password')->value(),
                 'consent_at' => now(),
+                // Nome, CPF e celular são obrigatórios aqui: o cadastro já nasce completo (D-56).
+                'profile_completed_at' => now(),
             ]);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'Este e-mail ou CPF já tem cadastro nesta loja.']);

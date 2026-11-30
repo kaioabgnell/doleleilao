@@ -58,6 +58,12 @@ final class AuctionRecord extends Model
         ];
     }
 
+    /** O lote aceita lances só de quem confirmou o e-mail (D-56)? Lote salvo sem a opção: não exige. */
+    public function requiresVerifiedEmail(): bool
+    {
+        return filter_var($this->settings['require_verified_email'] ?? false, FILTER_VALIDATE_BOOL);
+    }
+
     /** @return HasMany<AuctionItemRecord, $this> */
     public function items(): HasMany
     {

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
     <div className="flex flex-1 flex-col bg-dl-page">
       <header className="border-b border-dl-line bg-dl-card">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center px-4">
-          <Image src="/brand/logo-horizontal.svg" alt="Dole Leilão" width={118} height={45} priority />
+          <Image src="/brand/dole-leilao-horizontal.svg" alt="Dole Leilão" width={138} height={45} priority />
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">

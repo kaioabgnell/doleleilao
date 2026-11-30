@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Auctioneer\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auctioneer\AuctionControlController;
 use App\Http\Controllers\Api\V1\Auctioneer\AuctionController;
 use App\Http\Controllers\Api\V1\Auctioneer\AuctionCoverController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Api\V1\Store\BidderAuthController;
 use App\Http\Controllers\Api\V1\Store\CatalogController;
 use App\Http\Controllers\Api\V1\Store\ChatController as StoreChatController;
 use App\Http\Controllers\Api\V1\Store\ConsignmentController;
+use App\Http\Controllers\Api\V1\Store\PresenceController;
 use Illuminate\Support\Facades\Route;
 
 // API versionada (RNF-11). Prefixo final: /api/v1. Rotas: specs/06-api-e-tempo-real.md
@@ -63,6 +65,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
         Route::get('/products/{product}', [CatalogController::class, 'show'])->name('products.show');
         Route::post('/products/{product}/views', [CatalogController::class, 'view'])->middleware('throttle:120,1')->name('products.views');
+        Route::post('/presence', [PresenceController::class, 'beat'])->middleware('throttle:30,1')->name('presence');
         Route::get('/auctions', [StoreAuctionController::class, 'index'])->name('auctions.index');
         Route::get('/auctions/{auction}', [StoreAuctionController::class, 'show'])->name('auctions.show');
         Route::get('/auctions/{auction}/state', [StoreAuctionController::class, 'state'])->middleware('throttle:120,1')->name('auctions.state');
@@ -136,6 +139,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
 
             Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+            Route::get('/analytics/online', [AnalyticsController::class, 'online'])->name('analytics.online');
             Route::post('/onboarding/dismiss', [OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');
 
             Route::get('/storefront', [StorefrontController::class, 'show'])->name('storefront.show');

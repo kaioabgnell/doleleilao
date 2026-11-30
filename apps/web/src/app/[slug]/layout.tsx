@@ -9,8 +9,12 @@ import {
   type StoreFontKey,
   type TemplateKey,
 } from "@doleleilao/design-tokens";
+import { EmailConfirmBanner } from "@/components/store/email-confirm-banner";
+import { LiveAuctionBar } from "@/components/store/live-auction-bar";
+import { PresenceBeacon } from "@/components/store/presence-beacon";
 import { StoreFooter } from "@/components/store/store-footer";
 import { StoreHeader } from "@/components/store/store-header";
+import { getAuctions } from "@/lib/auctions";
 import { getStorefront } from "@/lib/storefront";
 
 export async function generateMetadata({ params }: LayoutProps<"/[slug]">): Promise<Metadata> {
@@ -45,6 +49,8 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
   if (slug !== lookup.storefront.slug) permanentRedirect(`/${lookup.storefront.slug}`);
 
   const { storefront } = lookup;
+  // Leilão ao vivo agora: a barra fixa no rodapé (a lista vem do cache da loja, descartado ao começar e encerrar).
+  const live = (await getAuctions(storefront.slug, "upcoming")).find((a) => a.status === "live");
   const vars = resolveStoreTheme({
     template: storefront.theme.template as TemplateKey,
     primary: storefront.theme.primary_color as StoreColorKey,
@@ -56,8 +62,20 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
   return (
     <div style={vars} data-template={storefront.theme.template} className="@container flex flex-1 flex-col bg-store-bg text-store-text">
       <StoreHeader storefront={storefront} />
+      <Suspense fallback={null}>
+        <EmailConfirmBanner />
+      </Suspense>
       <div className="flex-1">{children}</div>
       <StoreFooter storefront={storefront} />
+      {/* "Na loja agora" do painel: sinal leve a cada 5 min (D-60). */}
+      <PresenceBeacon slug={storefront.slug} />
+      {live ? (
+        <LiveAuctionBar
+          key={live.id}
+          slug={storefront.slug}
+          auction={{ id: live.id, slug: live.slug, name: live.name, items_count: live.items_count, cover: live.cover }}
+        />
+      ) : null}
     </div>
   );
 }

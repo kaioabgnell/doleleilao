@@ -14,21 +14,31 @@ Nos textos corridos, o nome se escreve **Dole Leilão** (D-19). O endereço "Dol
 
 ## Logo Dole Leilão
 
-| Arquivo | Status |
-|---|---|
-| [`refs/logo-doleleilao.png`](../refs/logo-doleleilao.png) | Mockup original (512 px, fundo cinza com linhas-guia). **Não usar em produção** |
-| [`refs/logo-provisoria/logo-vertical.svg`](../refs/logo-provisoria/logo-vertical.svg) | Provisório: símbolo + "DOLE / LEILÃO" empilhados |
-| [`refs/logo-provisoria/logo-horizontal.svg`](../refs/logo-provisoria/logo-horizontal.svg) | Provisório: para cabeçalhos |
-| [`refs/logo-provisoria/logo-vertical-negativo.svg`](../refs/logo-provisoria/logo-vertical-negativo.svg) | Provisório: para fundo escuro |
-| [`refs/logo-provisoria/simbolo.svg`](../refs/logo-provisoria/simbolo.svg) | Provisório: só o "D" com as setas (favicon, avatar) |
+**Logo oficial entregue em 30/11/2026 (D-63).** Os originais estão em [`refs/logo-provisoria/`](../refs/logo-provisoria/) (`dole-leilao-*.svg`, textos em curvas). As cópias para a web ficam em `apps/web/public/brand/`, geradas por `node scripts/build-brand.mjs` (tira o manifesto C2PA, ~7 KB por arquivo; o desenho não muda) e `node scripts/render-brand-png.mjs` (PNGs), os dois em `apps/web`.
 
-Os SVGs provisórios são um redesenho aproximado feito a partir do mockup, e os textos não estão convertidos em curvas (dependem da Montserrat). Eles valem até a chegada dos arquivos oficiais.
+| Arquivo (`public/brand/`) | O que é | Onde aparece |
+|---|---|---|
+| `dole-leilao-horizontal.svg` | Símbolo + "DOLE / LEILÃO" em duas linhas | Menu do site, painel (menu lateral e gaveta), `/entrar`, telas de acesso, privacidade |
+| `dole-leilao-horizontal-negativo-sem-fundo.svg` | A negativa sem o retângulo de fundo (derivada) | Rodapé grafite do site |
+| `dole-leilao-horizontal-negativo.svg` | Negativa oficial, com o fundo `#1C1410` | Reserva (peças com fundo próprio) |
+| `dole-leilao-vertical.svg` | Símbolo sobre "DOLE / LEILÃO" | Reserva; base do PNG da organização |
+| `dole-leilao-linha.svg` | Símbolo + "DOLE LEILÃO" numa linha | Reserva (faixas baixas e largas) |
+| `dole-leilao-logotipo.svg` | Só o nome | Reserva |
+| `dole-leilao-simbolo.svg` | Só o "D" com as setas (derivado da horizontal) | Favicon do site, `src/app/icon.svg`, painel recolhido e barra do celular, "loja não encontrada" |
+| `dole-leilao-email.png` (369 × 120) | A horizontal em PNG | Cabeçalho dos e-mails da plataforma (`MailBrand::platform`) |
+| `dole-leilao-512.png` | A vertical em PNG quadrado, fundo branco | `logo` da organização no JSON-LD (Google) |
+| `dole-leilao-apple-icon.png` e `src/app/apple-icon.png` (180 px) | O símbolo sobre o papel | Ícone na tela inicial do iPhone |
 
-**Pendência para o designer** (entregáveis da marca, D-09/D-17):
-- [ ] SVG horizontal e vertical, com textos em curvas
-- [ ] Versão positiva (fundo claro) e negativa (fundo escuro), além de uma versão monocromática
-- [ ] Símbolo isolado
-- [ ] Favicon (SVG + ICO 32 px) e `apple-touch-icon` 180 px
+Cores da logo: marrom `#2B1D14` ("DOLE"), cobre `#9C6642` ("LEILÃO") e o símbolo em degradê `#B07A4F` → `#9C6642` → `#7A4A2B`; na negativa, creme `#F4EDE4` e cobre claro `#C08A5C`. A paleta da interface (D-49) continua como está.
+
+Os SVGs antigos (`logo-*.svg` e `simbolo.svg` em `refs/logo-provisoria/`) e o mockup [`refs/logo-doleleilao.png`](../refs/logo-doleleilao.png) ficam só como histórico: **não usar**.
+
+**Ainda falta da marca** (D-09/D-17):
+- [x] SVG horizontal e vertical, com textos em curvas
+- [x] Versão positiva e negativa
+- [ ] Versão monocromática
+- [x] Símbolo isolado (derivado da horizontal; trocar se o designer mandar um arquivo próprio)
+- [x] Favicon em SVG e `apple-touch-icon` 180 px (gerados); falta o ICO 32 px
 - [ ] Ícone de app 1024 × 1024 px, sem transparência, com área de segurança para o recorte do Android
 - [ ] Teste do til de "LEILÃO" a 16 px e 24 px de altura
 

@@ -174,7 +174,7 @@ function as_(string $token): Illuminate\Foundation\Testing\TestCase
     return test()->withToken($token);
 }
 
-/** Participante com cadastro completo (e-mail validado). @return array{token: string, id: string} */
+/** Participante com cadastro completo; `verified` confirma o e-mail (exigido só nos lotes que pedem, D-56). @return array{token: string, id: string} */
 function eligibleBidder(int $n, string $slug = 'leiloes-silva', bool $verified = true): array
 {
     app('auth')->forgetGuards();
@@ -220,14 +220,19 @@ function withPaymentCard(array $auth, string $number = '4111 1111 1111 1111'): v
     ])->assertOk();
 }
 
-/** Lote agendado com 2 produtos, começando às 20h de amanhã (Brasília) = 23:00 UTC. */
-function scheduledAuction(): array
+/**
+ * Lote agendado com 2 produtos, começando às 20h de amanhã (Brasília) = 23:00 UTC.
+ *
+ * @param  array<string, mixed>  $settings  configurações a mais (ex.: `require_verified_email`)
+ */
+function scheduledAuction(array $settings = []): array
 {
     $auth = liveStore();
     withPaymentCard($auth);
     $p1 = createProduct($auth, ['title' => 'Rolex Datejust 1985']);
     $p2 = createProduct($auth, ['title' => 'Omega Speedmaster', 'starting_price_cents' => 80000, 'increment_cents' => 5000]);
-    $auction = draftAuction($auth, [$p1, $p2]);
+    $extra = $settings === [] ? [] : ['settings' => ['item_duration_s' => 60, 'extend_window_s' => 15, 'extend_by_s' => 15, 'gap_s' => 10, ...$settings]];
+    $auction = draftAuction($auth, [$p1, $p2], extra: $extra);
     as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$auction['id']}/schedule")->assertOk();
 
     return ['auth' => $auth, 'auction' => $auction, 'items' => $auction['items'], 'products' => [$p1, $p2]];

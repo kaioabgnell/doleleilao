@@ -12,6 +12,9 @@ import { buttonClass } from "@/components/ui/button-styles";
 import { inputClass } from "@/components/ui/field";
 import type { AuctionItem, AuctionLive } from "@/lib/api-types";
 import { formatRelativeStart } from "@/lib/auction-time";
+import { FeeLine } from "@/components/auction/fee-line";
+import { formatRate, quoteFee } from "@/lib/fee";
+import { itemNumberClass, itemNumberColumn } from "@/lib/item-number";
 import { formatCents } from "@/lib/money";
 import { panelRequest } from "@/lib/panel-client";
 import { measureOffset, useChannel, useRealtimeClient } from "@/lib/use-realtime";
@@ -161,6 +164,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
               total={items.length}
               offset={offset}
               busy={busy}
+              fee={live.fee}
               onPause={() => void act("pause", `auctions/${auctionId}/pause`)}
               onResume={() => void act("resume", `auctions/${auctionId}/resume`)}
               onClose={() =>
@@ -210,7 +214,13 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
           {auction.status === "finished" ? (
             <Alert tone="success" title="Lote encerrado">
               {sold.length} de {items.length} itens arrematados, somando{" "}
-              <strong className="tabular">{formatCents(sold.reduce((sum, i) => sum + (i.current_price_cents ?? 0), 0))}</strong>.
+              <strong className="tabular">{formatCents(sold.reduce((sum, i) => sum + (i.current_price_cents ?? 0), 0))}</strong>
+              {live.fee ? (
+                <>
+                  {" "}(<strong className="tabular">{formatCents(sold.reduce((sum, i) => sum + (quoteFee(i.current_price_cents ?? 0, live.fee)?.total_cents ?? i.current_price_cents ?? 0), 0))}</strong> com as taxas de quem arrematou)
+                </>
+              ) : null}
+              .
             </Alert>
           ) : null}
         </div>
@@ -290,12 +300,12 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
               {sold.length} de {items.length} arrematados
             </span>
           </div>
-          <ol className="flex flex-col divide-y divide-dl-line">
+          <ol className="flex flex-col divide-y divide-dl-line" style={itemNumberColumn(items)}>
             {items.map((item) => {
               const current = item.id === running?.id;
               const row = (
                 <>
-                  <span className={`w-5 shrink-0 text-center text-sm tabular ${current ? "font-semibold text-state-live" : "text-dl-ink-muted"}`}>{item.position}</span>
+                  <span className={`${itemNumberClass} self-start text-sm leading-6 ${current ? "font-semibold text-state-live" : "text-dl-ink-muted"}`}>{item.position}</span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className={`truncate ${current ? "font-semibold text-dl-ink" : "text-dl-ink"}`}>{item.title}</span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-dl-ink-muted">
@@ -308,6 +318,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
                       </span>
                       <ItemStatusBadge status={item.status} />
                     </span>
+                    {item.status === "closed_sold" && live.fee ? <SoldFee amount={item.current_price_cents ?? 0} fee={live.fee} /> : null}
                   </span>
                 </>
               );
@@ -362,7 +373,10 @@ function CurrentItem({
   onClose,
   onSkip,
   onVoid,
+  fee,
 }: {
+  /** Faixas da taxa repassada a quem arrematou: a % segue o lance atual (D-59). */
+  fee: AuctionLive["fee"];
   item: AuctionItem;
   total: number;
   offset: number;
@@ -376,6 +390,7 @@ function CurrentItem({
 }) {
   const photo = item.product?.photos[0];
   const paused = item.status === "paused";
+  const liveFee = quoteFee(item.current_price_cents ?? item.starting_price_cents, fee);
 
   return (
     <section className="flex flex-col gap-4 rounded-card border-2 border-state-live/40 bg-dl-card p-4 sm:p-5" aria-labelledby="current-item">
@@ -418,6 +433,11 @@ function CurrentItem({
               "Nenhum lance ainda"
             )}
           </span>
+          {liveFee ? (
+            <span className="mt-1 text-sm text-dl-ink-muted tabular" aria-live="polite">
+              + taxa de {formatRate(liveFee.rate_bps)} = <strong className="text-dl-ink">{formatCents(liveFee.total_cents)}</strong> para quem arrematar
+            </span>
+          ) : null}
         </div>
         <p className="basis-full text-sm text-dl-ink-muted tabular">
           Próximo lance mínimo <strong className="text-dl-ink">{formatCents(item.next_minimum_cents)}</strong> · {item.bids_count} {item.bids_count === 1 ? "lance" : "lances"}
@@ -488,4 +508,10 @@ function VoidDialog({ bid, busy, onCancel, onConfirm }: { bid: string | null; bu
       </form>
     </Modal>
   );
+}
+
+/** Item arrematado na lista: a % de quem arrematou e o total. */
+function SoldFee({ amount, fee }: { amount: number; fee: NonNullable<AuctionLive["fee"]> }) {
+  const quote = quoteFee(amount, fee);
+  return quote ? <FeeLine fee={quote} tone="panel" label="" /> : null;
 }

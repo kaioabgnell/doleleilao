@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Bidder;
 
+use App\Http\BidderFee;
 use App\Http\Controllers\Api\V1\Auctioneer\AwardController as PanelAwards;
 use App\Http\Resources\AuctionItemResource;
 use App\Http\Resources\AuctionResource;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 /** "Minha conta" do participante (RF-E07, RF-E08): arrematações com as mensagens da loja e próximos leilões. */
 final class AwardController
 {
-    public function awards(Request $request): JsonResponse
+    public function awards(Request $request, BidderFee $fees): JsonResponse
     {
         $awards = AwardRecord::query()
             ->with(['item.auction', 'item.product.photos', 'messages'])
@@ -30,12 +31,14 @@ final class AwardController
             ->orderByDesc('awarded_at')
             ->get();
 
-        return response()->json(['data' => $awards->map(function (AwardRecord $a) {
+        return response()->json(['data' => $awards->map(function (AwardRecord $a) use ($fees) {
             $photo = $a->item->product?->photos->first(fn (ProductPhotoRecord $p) => $p->status === 'ready');
 
             return [
                 'id' => $a->public_id,
                 'amount_cents' => $a->amount,
+                // Taxa repassada a quem arrematou: quanto fica a pagar (D-59).
+                'fee' => $fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at),
                 'awarded_at' => AuctionItemResource::iso($a->awarded_at),
                 'status' => $a->status->value,
                 'status_label' => $a->status->label(),

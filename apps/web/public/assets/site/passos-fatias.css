@@ -1,0 +1,139 @@
+/*
+  Dole Leilão, site institucional: a seção "Seu primeiro leilão em 3 passos" (#passos), inspirada no print do
+  sanduíche (refs/site/passos-sanduiche.png). À esquerda, os 3 passos como botões; à direita, a foto do passo
+  ativo cortada em 5 faixas, como as camadas de um sanduíche (o pão, uma fina, uma grossa, uma fina, a base).
+  Cada faixa é uma janela (overflow: hidden) para a mesma foto, posicionada no quadro inteiro: a foto continua
+  de uma faixa para a outra. Abaixo de 1024px, cada passo com a sua foto fatiada logo abaixo, tudo à vista.
+  O movimento (troca faixa por faixa, avanço a cada 4 s, pausa) fica em passos-fatias.js.
+*/
+#passos {
+  /* paleta do site (D-49) */
+  --pf-paper: #faf9f6;
+  --pf-sand: #f1eee8;
+  --pf-ink: #2f3b3e;
+  --pf-muted: #616a6b;
+  --pf-copper: #8a5a38;
+  --pf-lime: #c5f36a;   /* só nas faixas grafite: não entra nesta seção */
+  --pf-idle: #7f8686;   /* título de passo inativo: 3,2:1 sobre a areia */
+  --pf-hover: #5a6364;  /* inativo sob o ponteiro ou o foco: 5,5:1 */
+  /* medidas */
+  --pf-title: clamp(24px, 2vw + 16px, 32px);   /* abaixo de 1024 (o h2 tem 30 a 37px aí) */
+  --pf-num: 15px;
+}
+
+/* ---------- a pilha de faixas (no palco do computador e em cada passo no celular) ---------- */
+/* pesos das faixas, de cima para baixo: 34, 6, 22, 5 e 25 (de 92) da altura que sobra sem os respiros */
+#passos .pf__stack {
+  --g: 7px;                                    /* respiro entre as faixas, onde aparece o fundo */
+  --u: calc((100cqh - 4 * var(--g)) / 92);
+  --in-l: 6.5cqw;                              /* o pão e a base ficam para dentro; as faixas do meio vão até as bordas */
+  --in-r: 3.5cqw;
+  container-type: size;
+  isolation: isolate;
+}
+#passos .pf__band {
+  position: absolute; left: var(--l, 0px); right: var(--r, 0px);
+  top: calc(var(--a) * var(--u) + var(--k) * var(--g));
+  height: calc(var(--w) * var(--u));
+  overflow: hidden; border-radius: var(--rad);
+  background: #e2dcd2;
+  box-shadow: 0 1px 2px rgb(47 59 62 / .06), 0 18px 30px -20px rgb(74 52 36 / .5);
+}
+/* o pão: os cantos de cima bem arredondados */
+#passos .pf__band:nth-child(1) { --a: 0;  --k: 0; --w: 34; --l: var(--in-l); --r: var(--in-r);
+  --rad: min(11cqw, calc(var(--w) * var(--u) * .42)) min(11cqw, calc(var(--w) * var(--u) * .42)) 3px 3px; }
+/* as do meio: mais largas, as pontas arredondadas, passando das bordas do pão e da base */
+#passos .pf__band:nth-child(2) { --a: 34; --k: 1; --w: 6;
+  --rad: calc(var(--w) * var(--u) / 2) 6px 6px calc(var(--w) * var(--u) / 2); }
+#passos .pf__band:nth-child(3) { --a: 40; --k: 2; --w: 22;
+  --rad: min(32px, calc(var(--w) * var(--u) * .26)) 8px 8px min(32px, calc(var(--w) * var(--u) * .26)); }
+#passos .pf__band:nth-child(4) { --a: 62; --k: 3; --w: 5;
+  --rad: calc(var(--w) * var(--u) / 2) 6px 6px calc(var(--w) * var(--u) / 2); }
+/* a base: os cantos de baixo arredondados e a sombra macia embaixo */
+#passos .pf__band:nth-child(5) { --a: 67; --k: 4; --w: 25; --l: var(--in-l); --r: var(--in-r);
+  --rad: 3px 3px min(5cqw, 32px) min(5cqw, 32px);
+  box-shadow: 0 1px 2px rgb(47 59 62 / .06), 0 30px 46px -26px rgb(74 52 36 / .55); }
+
+/* cada camada é a foto de um passo; só a do passo ativo aparece (a troca é do script) */
+#passos .pf__layer { position: absolute; inset: 0; visibility: hidden; }
+#passos .pf__layer.is-on { visibility: visible; }
+#passos .pf__layer.is-top { z-index: 1; }
+#passos .pf__layer > img {
+  position: absolute; max-width: none;
+  width: calc(100cqw * var(--zoom, 1)); height: calc(100cqh * var(--zoom, 1));
+  left: calc(-1 * var(--l, 0px) - (var(--zoom, 1) - 1) * 100cqw * var(--zx, .5));
+  top: calc(-1 * (var(--a) * var(--u) + var(--k) * var(--g)) - (var(--zoom, 1) - 1) * 100cqh * var(--zy, .5));
+  object-fit: cover; object-position: var(--pos, 50% 50%);
+}
+/* enquadramento de cada foto no sanduíche */
+#passos .pf-p1 { --pos: 50% 50%; }
+#passos .pf-p2 { --pos: 50% 50%; --zoom: 1.06; --zy: .2; }    /* o tênis: o solado na base */
+#passos .pf-p3 { --pos: 28% 50%; }                             /* a placa 663 e o participante */
+
+/* ---------- os textos dos passos ---------- */
+#passos .pf__num {
+  font: 600 var(--pf-num)/1 var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: 0;
+  color: var(--pf-copper);
+}
+#passos .pf__title {
+  font: 700 var(--pf-title)/.94 var(--font-display); letter-spacing: -.03em; text-transform: uppercase;
+}
+#passos .pf__desc { color: var(--pf-ink); font-size: var(--t-body); line-height: 1.5; max-width: 40ch; }
+
+/* ---------- celular e telas estreitas: cada passo com a sua foto ---------- */
+#passos .pf { display: none; }
+#passos .pf-cards { display: grid; row-gap: var(--s-7); margin: 0; padding: 0; list-style: none; }
+#passos .pf-card__head { display: grid; gap: var(--s-2); color: var(--pf-ink); }
+#passos .pf-card .pf__desc { margin-top: var(--s-3); }
+#passos .pf__stack--mini { position: relative; width: 100%; aspect-ratio: 11 / 10; margin-top: var(--s-5); }
+#passos .pf__stack--mini { --g: 6px; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #passos .pf__stack--mini { aspect-ratio: 7 / 4; --g: 7px; }
+  #passos .pf-card .pf__desc { font-size: var(--t-lead); }
+}
+
+/* ---------- computador: os passos à esquerda, o sanduíche à direita ---------- */
+@media (min-width: 1024px) {
+  /* uma tela só, de 1024 em diante (site.css dava duas entre 640 e 1279, para os cartões empilhados) */
+  #passos { --h: 1; --pf-title: clamp(28px, 1.9vw + 10px, 38px); --pf-num: 16px; }
+  #passos .pf-cards { display: none; }
+  #passos .pf { display: grid; flex: 1 1 0; min-height: 0; align-items: stretch; }
+
+  #passos .pf__steps { align-self: start; display: grid; row-gap: clamp(20px, 2.2vw, 32px); margin: 0; padding: 0; list-style: none; }
+  /* o número em cima do título: título e descrição começam na linha esquerda do .wrap */
+  #passos .pf__btn {
+    display: grid; justify-items: start; row-gap: var(--s-2);
+    width: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none;
+    text-align: left; cursor: pointer; color: var(--pf-idle); -webkit-tap-highlight-color: transparent;
+    transition: color 200ms var(--ease);
+  }
+  #passos .pf__btn .pf__num { color: var(--pf-muted); transition: color 200ms var(--ease); }
+  #passos .pf__step.is-on .pf__btn { color: var(--pf-ink); }
+  #passos .pf__step.is-on .pf__btn .pf__num { color: var(--pf-copper); }
+  #passos .pf__step:not(.is-on) .pf__btn:focus-visible { color: var(--pf-hover); }
+  @media (hover: hover) and (pointer: fine) {
+    #passos .pf__step:not(.is-on) .pf__btn:hover { color: var(--pf-hover); }
+    #passos .pf__step:not(.is-on) .pf__btn:hover .pf__num { color: var(--pf-ink); }
+  }
+  #passos .pf__steps .pf__desc { margin: var(--s-3) 0 0; max-width: 25em; font-size: var(--t-lead); }
+  /* com movimento: só a descrição do passo ativo aparece (o espaço das outras fica reservado, nada pula) */
+  #passos .pf.is-motion .pf__steps .pf__desc { opacity: 0; transition: opacity 180ms var(--ease); }
+  #passos .pf.is-motion .pf__step.is-on .pf__desc { opacity: 1; transition: opacity 360ms var(--ease) 140ms; }
+
+  /* o palco: a pilha quase na proporção do print, da altura da lista, no topo da coluna da direita, com o brilho cobre atrás */
+  #passos .pf__visual { position: relative; min-height: 0; }
+  #passos .pf__frame { position: relative; width: 100%; aspect-ratio: 10 / 9; max-height: 100%; }
+  #passos .pf__frame::before {
+    content: ""; position: absolute; inset: -16% -7% -14% -18%; z-index: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(138 90 56 / .22), rgb(138 90 56 / .1) 50%, rgb(138 90 56 / 0));
+  }
+  #passos .pf__stage { position: absolute; inset: 0; z-index: 1; }
+  #passos .pf__stage > .pf__stack { position: absolute; inset: 0; }
+  /* o botão de pausa do kit, no canto de baixo da base */
+  #passos .pf__frame > .loop-pause { right: calc(3.5% + 14px); bottom: 14px; z-index: 2; }
+}
+/* 1024 a 1279: a coluna é estreita; a descrição no corpo do texto e a pilha quadrada, para caber numa tela */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #passos .pf__steps .pf__desc { font-size: var(--t-body); }
+  #passos .pf__frame { aspect-ratio: 11 / 12; }
+}

@@ -8,6 +8,7 @@ use DoleLeilao\Auction\Domain\InvalidAuction;
 use DoleLeilao\Auction\Domain\WinnerMessageTemplate;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AwardRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\WinnerMessageRecord;
+use DoleLeilao\Billing\Application\QuoteBidderFee;
 use DoleLeilao\Notification\Application\SendNotification;
 use DoleLeilao\Notification\Domain\Notification;
 use DoleLeilao\Notification\Domain\Recipient;
@@ -25,7 +26,7 @@ final readonly class WinnerMessages
 {
     public const array CHANNELS = ['email', 'whatsapp'];
 
-    public function __construct(private SendNotification $send, private Clock $clock) {}
+    public function __construct(private SendNotification $send, private Clock $clock, private QuoteBidderFee $fees) {}
 
     public function template(int $auctioneerId): WinnerMessageTemplate
     {
@@ -56,12 +57,33 @@ final readonly class WinnerMessages
             'nome' => $award->bidder->name,
             'apelido' => $award->bidder->nickname,
             'item' => $award->item->title,
-            'valor' => Money::fromCents($award->amount)->format(),
+            'valor' => $this->amountWithFee($award),
             'leilao' => $award->item->auction->name,
             'data' => $award->awarded_at->setTimezone('America/Sao_Paulo')->format('d/m/Y'),
             'loja' => $store === null ? '' : Scalar::string($store->display_name),
             'whatsapp' => $whatsapp,
         ];
+    }
+
+    /**
+     * {valor}: o arremate e, quando o lote repassa a taxa (D-59), a taxa e o total a pagar
+     * ("R$ 3.100,00 + taxa de 2,5% (R$ 77,50), total de R$ 3.177,50").
+     */
+    private function amountWithFee(AwardRecord $award): string
+    {
+        $amount = Money::fromCents($award->amount);
+        $fee = $this->fees->forAward(QuoteBidderFee::payerOf($award->item->auction->settings), $amount, $award->awarded_at->toDateTimeImmutable());
+        if ($fee === null) {
+            return $amount->format();
+        }
+
+        return sprintf('%s + taxa de %s (%s), total de %s', $amount->format(), self::percent($fee->rateBps), $fee->fee->format(), Money::fromCents($award->amount + $fee->fee->cents)->format());
+    }
+
+    /** 250 → "2,5%", 500 → "5%". */
+    private static function percent(int $rateBps): string
+    {
+        return rtrim(rtrim(number_format($rateBps / 100, 2, ',', ''), '0'), ',').'%';
     }
 
     public function draft(AwardRecord $award): string

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Gavel } from "lucide-react";
-import type { AuctionItem } from "@/lib/api-types";
+import type { AuctionFee, AuctionItem } from "@/lib/api-types";
+import { formatRate, quoteFee } from "@/lib/fee";
 import { formatCents } from "@/lib/money";
 
 /** Cada chamada ("Dole 1", "Dole 2", "Dole 3") dura 1 s; o resultado fica 3 s na tela. */
@@ -24,11 +25,13 @@ export interface Call {
  * faixa no topo e, quando o servidor fecha, o vencedor. Não cobre a tela nem bloqueia toques: o botão
  * de lance continua livre, e um lance nesse instante prorroga o item e cancela as chamadas.
  */
-export function ClosingCall({ call, item, me, onDone }: { call: Call; item: AuctionItem | undefined; me: string | null; onDone: () => void }) {
+export function ClosingCall({ call, item, me, fee = null, onDone }: { call: Call; item: AuctionItem | undefined; me: string | null; fee?: AuctionFee | null; onDone: () => void }) {
   const [now, setNow] = useState(call.startedAt);
   // Quando o fechamento chegou do servidor (hora local): o resultado fica 3 s a partir daí.
   const [closedSeenAt, setClosedSeenAt] = useState<number | null>(null);
   const closed = !!item && ["closed_sold", "closed_unsold"].includes(item.status);
+  // Taxa repassada a quem arrematou: o total aparece junto do vencedor (D-59).
+  const soldFee = item?.status === "closed_sold" ? quoteFee(item.current_price_cents ?? 0, fee) : null;
   const closedRef = useRef(closed);
   useEffect(() => {
     closedRef.current = closed;
@@ -72,6 +75,7 @@ export function ClosingCall({ call, item, me, onDone }: { call: Call; item: Auct
               <p className="font-store-heading text-lg leading-tight font-bold tracking-wide uppercase">Vencedor</p>
               <p className="truncate text-sm">
                 <strong>{mine ? "Você" : (item.leader?.nickname ?? "")}</strong> · <span className="font-semibold tabular">{formatCents(item.current_price_cents ?? 0)}</span>
+                {soldFee ? <span className="text-store-text-muted tabular"> + {formatRate(soldFee.rate_bps)} = {formatCents(soldFee.total_cents)}</span> : null}
               </p>
             </>
           ) : (

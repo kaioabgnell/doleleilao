@@ -57,8 +57,10 @@ final class EloquentChatRepository implements ChatRepository
         }
         $mute = ChatMuteRecord::query()->where('auction_id', $context->auctionId)->where('bidder_id', $bidderId)->first();
 
+        $requiresVerifiedEmail = AuctionRecord::withoutGlobalScope('tenant')->find($context->auctionId)?->requiresVerifiedEmail() ?? false;
+
         return Participant::bidder(
-            eligible: $bidder->isEligible(),
+            eligible: $bidder->isEligible($requiresVerifiedEmail),
             banned: EloquentBidderGate::isBanned($bidder->auctioneer_id, $bidder->id),
             mutedUntil: $mute?->until?->toDateTimeImmutable(),
             mutedForAuction: $mute !== null && $mute->until === null,

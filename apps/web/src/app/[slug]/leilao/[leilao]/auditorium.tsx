@@ -3,22 +3,26 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BellRing, Check, CirclePause, Gavel, ImageOff, Lock, MailCheck, MessageCircle, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
+import { BellRing, Check, CirclePause, Gavel, ImageOff, Lock, MailCheck, MessageCircle, Receipt, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
 import { channels, type BidderChannelEvents } from "@doleleilao/realtime-contract";
 import { Countdown } from "@/components/auction/countdown";
+import { FeeLine } from "@/components/auction/fee-line";
 import { ItemStatusBadge, LiveBadge } from "@/components/auction/status-badges";
 import { HighlightFeed } from "@/components/chat/highlight-feed";
 import { storeButton, storeButtonOutline, storeInput } from "@/components/store/store-ui";
 import { YouTubeFacade } from "@/components/store/youtube-facade";
-import type { AuctionItem, AuctionState, BidderAuctionSituation, PublicAuction } from "@/lib/api-types";
+import type { AuctionFee, AuctionItem, AuctionState, AwardFee, BidderAuctionSituation, PublicAuction } from "@/lib/api-types";
 import { formatAuctionDate, formatRelativeStart } from "@/lib/auction-time";
+import { feeFor, formatRate, quoteFee } from "@/lib/fee";
 import { fireConfetti, isMuted, playPlim, setMuted, unlockAudio } from "@/lib/celebration";
+import { itemNumberClass, itemNumberColumn } from "@/lib/item-number";
 import { formatCents, maskMoney, parseMoney } from "@/lib/money";
 import { measureOffset, useChannel, useRealtimeClient } from "@/lib/use-realtime";
 import { ChatPanel, MobileChatDock, useAuditoriumChat } from "./auction-chat";
 import { CALL_LEAD_MS, CALL_RESULT_AT_MS, ClosingCall, type Call } from "./closing-call";
 import { initialState, reducer, runningItem } from "./auditorium-state";
 import { ItemGallery } from "./item-gallery";
+import { ShareAuction } from "./share-auction";
 
 type Toast = { tone: "info" | "error" | "success"; text: string } | null;
 
@@ -57,11 +61,14 @@ export function Auditorium({
   situation: initialSituation,
   bidderEmail,
   whatsapp,
+  storeName,
 }: {
   slug: string;
   initial: PublicAuction;
   situation: BidderAuctionSituation | null;
   bidderEmail: string | null;
+  /** Nome da loja, para a mensagem de compartilhar. */
+  storeName: string;
   /** WhatsApp da loja (`https://wa.me/55…`), para o ganhador falar com o leiloeiro. */
   whatsapp: string | null;
 }) {
@@ -240,8 +247,9 @@ export function Auditorium({
   const currentClosed = !!current && ["closed_sold", "closed_unsold", "skipped"].includes(current.status);
   // No celular, o chat fica na barra do lance quando ela está fixa embaixo; senão, aparece no meio da página.
   const docked = live && !!current && !currentClosed && (!situation || (situation.eligible && !situation.banned));
-  const chatAside = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="hidden h-[26rem] lg:flex xl:h-auto xl:min-h-0 xl:flex-1" />;
-  const chatInline = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="h-[min(70dvh,30rem)]" />;
+  // Chat compacto: o campo de digitar fica à vista sem rolar a página (metade da altura de antes).
+  const chatAside = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="hidden h-[13rem] lg:flex xl:h-[calc(50dvh-4rem)]" />;
+  const chatInline = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="h-[min(35dvh,15rem)]" />;
   // O que o leiloeiro fala fica separado da conversa: lista completa no computador, última fala no celular.
   const highlightAside = <HighlightFeed tone="store" messages={chat.messages} className="hidden shrink-0 lg:flex" />;
   const extendWindow = auction.settings.extend_window_s;
@@ -249,6 +257,8 @@ export function Auditorium({
   const extend = extendWindow && extendBy ? { window: extendWindow, by: extendBy } : null;
   const highlightCompact = <HighlightFeed tone="store" messages={chat.messages} compact className="lg:hidden" />;
   const canMute = live && entered && !!situation?.eligible && !situation.banned;
+  // Taxa repassada a quem arrematou, na janela do ganhador (D-59).
+  const wonFee = won ? quoteFee(won.amount, initial.fee) : null;
   // Altura da barra fixa de lance no celular: o conteúdo termina acima dela.
   const onBarHeight = useCallback((height: number) => rootRef.current?.style.setProperty("--bid-bar-h", `${height}px`), []);
 
@@ -280,7 +290,10 @@ export function Auditorium({
             </button>
           ) : null}
         </div>
-        <h1 className="font-store-heading text-2xl font-bold sm:text-3xl">{auction.name}</h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          <h1 className="font-store-heading text-2xl font-bold text-balance sm:text-3xl">{auction.name}</h1>
+          <ShareAuction path={here} name={auction.name} store={storeName} status={state.status} startsAt={auction.starts_at} />
+        </div>
         {offline ? (
           <p className="text-sm text-store-text-muted">
             Sem conexão em tempo real. Última atualização às{" "}
@@ -295,7 +308,7 @@ export function Auditorium({
       {/* Faixa do topo: as chamadas de fechamento e os avisos, sem cobrir a tela nem o botão de lance. */}
       {call || toast ? (
         <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-2 p-3 sm:p-4">
-          {call ? <ClosingCall key={call.itemId} call={call} item={state.items.find((i) => i.id === call.itemId)} me={me} onDone={endCall} /> : null}
+          {call ? <ClosingCall key={call.itemId} call={call} item={state.items.find((i) => i.id === call.itemId)} me={me} fee={initial.fee} onDone={endCall} /> : null}
           {toast ? (
             <div
               role={toast.tone === "error" ? "alert" : "status"}
@@ -338,6 +351,7 @@ export function Auditorium({
           highlight={highlightAside}
           highlightCompact={highlightCompact}
           extend={extend}
+          fee={initial.fee}
           bidPanel={
             <BidPanel
               slug={slug}
@@ -388,7 +402,7 @@ export function Auditorium({
       ) : null}
       {/* Fim do leilão: primeiro o resultado, depois a conversa (que fica 12 h na loja). */}
       {state.status === "finished" ? (
-        <ItemList items={state.items} currentId={null} me={me} finished whatsapp={whatsapp} auctionName={auction.name} nickname={situation?.nickname ?? null} slug={slug} />
+        <ItemList items={state.items} currentId={null} me={me} finished whatsapp={whatsapp} auctionName={auction.name} nickname={situation?.nickname ?? null} slug={slug} fee={initial.fee} />
       ) : null}
       {(live && !current) || state.status === "finished" ? (
         <div className="flex flex-col gap-4">
@@ -398,7 +412,7 @@ export function Auditorium({
       ) : null}
 
       {state.status === "live" ? (
-        <ItemList items={state.items} currentId={current?.id ?? null} me={me} finished={false} whatsapp={whatsapp} auctionName={auction.name} nickname={situation?.nickname ?? null} slug={slug} />
+        <ItemList items={state.items} currentId={current?.id ?? null} me={me} finished={false} whatsapp={whatsapp} auctionName={auction.name} nickname={situation?.nickname ?? null} slug={slug} fee={initial.fee} />
       ) : null}
 
       {won ? (
@@ -411,12 +425,19 @@ export function Auditorium({
               Você é o ganhador!
             </h2>
             <p className="text-store-text-muted">
-              Você arrematou <strong className="text-store-text">{won.title}</strong> por <strong className="text-store-text tabular">{formatCents(won.amount)}</strong>.{" "}
+              Você arrematou <strong className="text-store-text">{won.title}</strong> por <strong className="text-store-text tabular">{formatCents(won.amount)}</strong>
+              {wonFee ? (
+                <>
+                  {" "}+ taxa de <span className="tabular">{formatRate(wonFee.rate_bps)}</span> (<span className="tabular">{formatCents(wonFee.fee_cents)}</span>), total de{" "}
+                  <strong className="text-store-text tabular">{formatCents(wonFee.total_cents)}</strong>
+                </>
+              ) : null}
+              .{" "}
               {whatsapp ? "Combine o pagamento e a entrega direto com o leiloeiro." : "O leiloeiro vai entrar em contato."}
             </p>
             {whatsapp ? (
               <WhatsAppButton
-                href={winnerWhatsApp(whatsapp, { title: won.title, amount: won.amount, auctionName: auction.name, nickname: situation?.nickname ?? null })!}
+                href={winnerWhatsApp(whatsapp, { title: won.title, amount: won.amount, fee: wonFee, auctionName: auction.name, nickname: situation?.nickname ?? null })!}
                 className="mt-2 w-full px-3"
               />
             ) : null}
@@ -552,7 +573,10 @@ function LiveItem({
   highlight,
   highlightCompact,
   extend,
+  fee,
 }: {
+  /** Taxa repassada a quem arrematou: a mensagem com a % e o valor somado ao lance. */
+  fee: AuctionFee | null;
   chat: ReactNode;
   highlight: ReactNode;
   highlightCompact: ReactNode;
@@ -572,6 +596,7 @@ function LiveItem({
   const closed = item.status === "closed_sold" || item.status === "closed_unsold" || item.status === "skipped";
   const product = item.product;
   const label = "text-xs font-semibold tracking-wide text-store-text-muted uppercase";
+  const soldFee = item.status === "closed_sold" ? quoteFee(item.current_price_cents ?? 0, fee) : null;
 
   return (
     /*
@@ -621,6 +646,7 @@ function LiveItem({
                 {item.bids_count} {item.bids_count === 1 ? "lance" : "lances"}
               </span>
             </p>
+            {soldFee ? <FeeLine fee={soldFee} tone="store" label="" className="mt-0.5" /> : null}
           </div>
           <div className="flex flex-col items-end lg:order-1 lg:items-center">
             <p className={label}>{paused ? "Pausado" : closed ? "Encerrado" : "Tempo"}</p>
@@ -695,6 +721,7 @@ function LiveItem({
             <dd className="font-semibold tabular">{formatCents(item.increment_cents)}</dd>
           </div>
         </dl>
+        {fee ? <FeeNotice fee={fee} item={item} /> : null}
         {product?.description ? <p className="text-sm leading-relaxed whitespace-pre-line text-store-text-muted">{product.description}</p> : null}
         {product && product.attributes.length > 0 ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-card border border-store-border bg-store-surface p-4 text-sm">
@@ -710,7 +737,7 @@ function LiveItem({
       </section>
 
       {/* Computador: destaque do leiloeiro e chat na lateral (embaixo, lado a lado, no médio). */}
-      <aside className="hidden min-w-0 gap-4 lg:col-span-2 lg:row-start-3 lg:grid lg:grid-cols-2 lg:items-start xl:sticky xl:top-28 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:flex xl:h-[calc(100dvh-8rem)] xl:flex-col">
+      <aside className="hidden min-w-0 gap-4 lg:col-span-2 lg:row-start-3 lg:grid lg:grid-cols-2 lg:items-start xl:sticky xl:top-28 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:flex xl:max-h-[calc(100dvh-8rem)] xl:flex-col xl:items-stretch">
         {highlight}
         {chat}
       </aside>
@@ -719,17 +746,51 @@ function LiveItem({
 }
 
 /**
- * Barra de lance: fixa embaixo no celular (o conteúdo da página termina acima dela) e dentro da
- * coluna lateral no computador.
+ * Taxa repassada a quem arrematou (D-58): a % da faixa do lance atual (ou do inicial, sem lances) e
+ * quanto fica com a taxa. Recalcula a cada lance; a % muda quando o valor muda de faixa.
+ */
+function FeeNotice({ fee, item }: { fee: AuctionFee; item: AuctionItem }) {
+  const hasBids = item.bids_count > 0 && item.current_price_cents !== null;
+  const amount = hasBids ? item.current_price_cents! : item.starting_price_cents;
+  const result = feeFor(amount, fee.tiers);
+  if (!result) return null;
+  return (
+    <div className="flex gap-3 rounded-field border border-store-border bg-store-surface px-3 py-2.5 text-sm" aria-live="polite">
+      <Receipt aria-hidden className="mt-0.5 size-4 shrink-0 text-store-link" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="font-semibold">
+          Taxa de <span className="tabular">{formatRate(result.rateBps)}</span> paga por quem arrematar
+        </p>
+        <p className="text-store-text-muted tabular">
+          {hasBids ? "Lance atual" : "Lance inicial"} {formatCents(amount)} + taxa {formatCents(result.feeCents)} ={" "}
+          <strong className="text-store-text">{formatCents(amount + result.feeCents)}</strong>
+        </p>
+        {fee.tiers.length > 1 ? <p className="text-xs text-store-text-muted">A porcentagem depende da faixa do valor arrematado.</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Barra de lance: fixa embaixo no celular e no tablet (o conteúdo da página termina acima dela) e
+ * dentro da coluna do pregão no computador. Ela nunca sobe além do topo da loja: a altura máxima é a
+ * tela menos o topo (`--store-header-h`, medido); o chat aberto encolhe primeiro e, se ainda faltar
+ * espaço, a barra rola por dentro. Fica na camada 9, abaixo do topo da loja (z-30); as janelas que
+ * abrem a partir dela (lance automático) ficam fora dela, para não herdarem essa camada.
  */
 function BottomBar({ children, onHeight }: { children: ReactNode; onHeight: (height: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => onHeight(window.matchMedia("(min-width: 64rem)").matches ? 0 : el.offsetHeight);
+    const header = document.querySelector<HTMLElement>("[data-store-header]");
+    const measure = () => {
+      el.style.setProperty("--store-header-h", `${header?.offsetHeight ?? 0}px`);
+      onHeight(window.matchMedia("(min-width: 64rem)").matches ? 0 : el.offsetHeight);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    if (header) observer.observe(header);
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
@@ -738,7 +799,10 @@ function BottomBar({ children, onHeight }: { children: ReactNode; onHeight: (hei
     };
   }, [onHeight]);
   return (
-    <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-3 border-t border-store-border bg-store-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.08)] lg:static lg:border-0 lg:p-0 lg:shadow-none">
+    <div
+      ref={ref}
+      className="fixed inset-x-0 bottom-0 z-[9] flex max-h-[calc(100dvh-var(--store-header-h,0px))] flex-col gap-3 overflow-y-auto overscroll-contain border-t border-store-border bg-store-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.08)] lg:static lg:max-h-none lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none"
+    >
       {children}
     </div>
   );
@@ -850,74 +914,76 @@ function BidPanel({
   const open = item.status === "open";
 
   return (
-    <BottomBar onHeight={onBarHeight}>
-      {dock}
-      <button
-        type="button"
-        className={`${storeButton} w-full text-lg transition-[transform,background-color] duration-150 ease-ui active:scale-[0.985]`}
-        disabled={disabled || sending || leading || !open}
-        onClick={() => void bid(item.next_minimum_cents)}
-      >
-        {leading ? "Você está na frente" : sending ? "Enviando…" : (
-          <>
-            Dar lance <span className="tabular">{formatCents(item.next_minimum_cents)}</span>
-          </>
-        )}
-      </button>
-      {!leading ? (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0" aria-label="Outros valores">
-          {suggestions.slice(1).map((amount) => (
-            <button key={amount} type="button" className={`${storeButtonOutline} shrink-0 px-3 text-sm tabular`} disabled={disabled || sending || !open} onClick={() => void bid(amount)}>
-              {formatCents(amount)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {/* Lance livre e automático lado a lado: o valor que a pessoa quiser, ou o limite que ela topa. */}
-      <div className="flex gap-2">
-        <form
-          className={`flex min-w-0 flex-1 items-stretch overflow-hidden rounded-field border border-store-border bg-store-surface transition-colors focus-within:border-store-primary ${leading ? "opacity-60" : ""}`}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (customCents) void bid(customCents);
-          }}
+    <>
+      <BottomBar onHeight={onBarHeight}>
+        {dock}
+        <button
+          type="button"
+          className={`${storeButton} w-full text-lg transition-[transform,background-color] duration-150 ease-ui active:scale-[0.985]`}
+          disabled={disabled || sending || leading || !open}
+          onClick={() => void bid(item.next_minimum_cents)}
         >
-          <label htmlFor="custom-bid" className="sr-only">
-            Lance livre (R$)
-          </label>
-          <input
-            id="custom-bid"
-            inputMode="numeric"
-            placeholder="Lance livre"
-            className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-store-text tabular placeholder:text-store-text-muted focus:outline-none"
-            value={custom}
-            onChange={(e) => setCustom(maskMoney(e.target.value))}
-            disabled={leading || !open}
-          />
-          <button type="submit" className="min-h-11 shrink-0 px-3 text-sm font-semibold text-store-link transition-colors hover:bg-store-bg disabled:opacity-50" disabled={!customCents || disabled || sending || leading || !open}>
-            Ofertar
-          </button>
-        </form>
-        <button type="button" className={`${storeButtonOutline} shrink-0 px-3 text-sm`} onClick={() => setAutoOpen(true)} aria-haspopup="dialog">
-          <Zap aria-hidden className={`size-4 ${autoMax ? "text-state-winning" : ""}`} />
-          {autoMax ? <>Até <span className="tabular">{formatCents(autoMax)}</span></> : "Automático"}
+          {leading ? "Você está na frente" : sending ? "Enviando…" : (
+            <>
+              Dar lance <span className="tabular">{formatCents(item.next_minimum_cents)}</span>
+            </>
+          )}
         </button>
-      </div>
-      {autoOpen ? (
-        <AutoBidDialog
-          base={base}
-          item={item}
-          current={autoMax ?? null}
-          onClose={() => setAutoOpen(false)}
-          onSaved={(max) => {
-            setSituation((s) => (s ? { ...s, auto_bids: max === null ? Object.fromEntries(Object.entries(s.auto_bids).filter(([k]) => k !== item.id)) : { ...s.auto_bids, [item.id]: max } } : s));
-            if (max !== null) onBid(item.id, {});
-            onToast({ tone: "success", text: max === null ? "Lance automático desligado." : `Lance automático de até ${formatCents(max)} ativo.` });
-            setAutoOpen(false);
-          }}
-        />
-      ) : null}
-    </BottomBar>
+        {!leading ? (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0" aria-label="Outros valores">
+            {suggestions.slice(1).map((amount) => (
+              <button key={amount} type="button" className={`${storeButtonOutline} shrink-0 px-3 text-sm tabular`} disabled={disabled || sending || !open} onClick={() => void bid(amount)}>
+                {formatCents(amount)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {/* Lance livre e automático lado a lado: o valor que a pessoa quiser, ou o limite que ela topa. */}
+        <div className="flex gap-2">
+          <form
+            className={`flex min-w-0 flex-1 items-stretch overflow-hidden rounded-field border border-store-border bg-store-surface transition-colors focus-within:border-store-primary ${leading ? "opacity-60" : ""}`}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (customCents) void bid(customCents);
+            }}
+          >
+            <label htmlFor="custom-bid" className="sr-only">
+              Lance livre (R$)
+            </label>
+            <input
+              id="custom-bid"
+              inputMode="numeric"
+              placeholder="Lance livre"
+              className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-store-text tabular placeholder:text-store-text-muted focus:outline-none"
+              value={custom}
+              onChange={(e) => setCustom(maskMoney(e.target.value))}
+              disabled={leading || !open}
+            />
+            <button type="submit" className="min-h-11 shrink-0 px-3 text-sm font-semibold text-store-link transition-colors hover:bg-store-bg disabled:opacity-50" disabled={!customCents || disabled || sending || leading || !open}>
+              Ofertar
+            </button>
+          </form>
+          <button type="button" className={`${storeButtonOutline} shrink-0 px-3 text-sm`} onClick={() => setAutoOpen(true)} aria-haspopup="dialog">
+            <Zap aria-hidden className={`size-4 ${autoMax ? "text-state-winning" : ""}`} />
+            {autoMax ? <>Até <span className="tabular">{formatCents(autoMax)}</span></> : "Automático"}
+          </button>
+        </div>
+      </BottomBar>
+        {autoOpen ? (
+          <AutoBidDialog
+            base={base}
+            item={item}
+            current={autoMax ?? null}
+            onClose={() => setAutoOpen(false)}
+            onSaved={(max) => {
+              setSituation((s) => (s ? { ...s, auto_bids: max === null ? Object.fromEntries(Object.entries(s.auto_bids).filter(([k]) => k !== item.id)) : { ...s.auto_bids, [item.id]: max } } : s));
+              if (max !== null) onBid(item.id, {});
+              onToast({ tone: "success", text: max === null ? "Lance automático desligado." : `Lance automático de até ${formatCents(max)} ativo.` });
+              setAutoOpen(false);
+            }}
+          />
+        ) : null}
+    </>
   );
 }
 
@@ -1002,7 +1068,10 @@ function CompleteProfile({ slug, situation, email }: { slug: string; situation: 
       </p>
       {onlyEmail ? (
         <>
-          <p className="text-store-text-muted">Enviamos um link para {email ?? "o seu e-mail"}. Depois de confirmar, volte aqui.</p>
+          <p className="text-store-text-muted">
+            {situation.requires_verified_email ? "Este leilão aceita lances só de quem confirmou o e-mail. " : null}
+            Enviamos um link para {email ?? "o seu e-mail"}. Depois de confirmar, volte aqui.
+          </p>
           {sent ? (
             <p className="font-medium text-state-winning">Link reenviado.</p>
           ) : (
@@ -1055,9 +1124,13 @@ function NextItems({ items, currentId }: { items: AuctionItem[]; currentId: stri
 }
 
 /** Link do WhatsApp do leiloeiro com a mensagem do arremate pronta (D-25: sem API paga). */
-function winnerWhatsApp(base: string | null, { title, amount, auctionName, nickname }: { title: string; amount: number; auctionName: string; nickname: string | null }): string | null {
+function winnerWhatsApp(
+  base: string | null,
+  { title, amount, fee, auctionName, nickname }: { title: string; amount: number; fee: AwardFee | null; auctionName: string; nickname: string | null },
+): string | null {
   if (!base) return null;
-  const text = `Olá! ${nickname ? `Sou ${nickname} e arrematei` : "Arrematei"} "${title}" por ${formatCents(amount)} no leilão "${auctionName}". Como seguimos com o pagamento e a entrega?`;
+  const value = fee ? `${formatCents(amount)} + taxa de ${formatRate(fee.rate_bps)} (total ${formatCents(fee.total_cents)})` : formatCents(amount);
+  const text = `Olá! ${nickname ? `Sou ${nickname} e arrematei` : "Arrematei"} "${title}" por ${value} no leilão "${auctionName}". Como seguimos com o pagamento e a entrega?`;
   return `${base}?text=${encodeURIComponent(text)}`;
 }
 
@@ -1085,7 +1158,10 @@ function ItemList({
   auctionName,
   nickname,
   slug,
+  fee,
 }: {
+  /** Faixas da taxa repassada a quem arrematou (D-59). */
+  fee: AuctionFee | null;
   items: AuctionItem[];
   currentId: string | null;
   me: string | null;
@@ -1119,14 +1195,15 @@ function ItemList({
           ) : null}
         </p>
       </div>
-      <ol className="flex flex-col overflow-hidden rounded-card border border-store-border bg-store-surface">
+      <ol className="flex flex-col overflow-hidden rounded-card border border-store-border bg-store-surface" style={itemNumberColumn(items)}>
         {others.map((item) => {
           const won = item.status === "closed_sold" && !!me && item.leader?.id === me;
-          const link = won ? winnerWhatsApp(whatsapp, { title: item.title, amount: item.current_price_cents ?? 0, auctionName, nickname }) : null;
+          const itemFee = item.status === "closed_sold" ? quoteFee(item.current_price_cents ?? 0, fee) : null;
+          const link = won ? winnerWhatsApp(whatsapp, { title: item.title, amount: item.current_price_cents ?? 0, fee: itemFee, auctionName, nickname }) : null;
           return (
             <li key={item.id} className={`flex flex-col gap-3 border-b border-store-border p-3 last:border-0 sm:flex-row sm:items-center sm:gap-4 sm:px-4 ${won ? "bg-state-winning/5" : ""}`}>
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="w-6 shrink-0 text-center text-sm text-store-text-muted tabular">{item.position}</span>
+                <span className={`${itemNumberClass} text-sm text-store-text-muted`}>{item.position}</span>
                 <ItemThumb item={item} small />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="line-clamp-2 font-semibold">{item.title}</span>
@@ -1140,7 +1217,9 @@ function ItemList({
                         </>
                       )}
                     </span>
-                  ) : (
+                  ) : null}
+                  {itemFee ? <FeeLine fee={itemFee} tone="store" label="" /> : null}
+                  {item.status === "closed_sold" ? null : (
                     <span className="text-sm text-store-text-muted">
                       {item.status === "queued" ? `Não foi a pregão · lance inicial ${formatCents(item.starting_price_cents)}` : item.status === "skipped" ? "Retirado do pregão" : "Encerrado sem lances"}
                     </span>

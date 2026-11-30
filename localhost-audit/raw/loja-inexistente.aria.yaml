@@ -1,0 +1,6 @@
+- main:
+  - heading "Loja não encontrada" [level=1]
+  - paragraph: Confira o endereço. Pode ser que a loja tenha mudado de endereço há mais de 90 dias ou ainda não esteja no ar.
+  - link "Ir para o Dole Leilão":
+    - /url: /
+- alert

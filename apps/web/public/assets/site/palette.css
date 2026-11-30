@@ -1,0 +1,14 @@
+/* Paleta do site (D-49) e fontes (D-50) para o kit. Vem depois de system.css e antes de ui/base.css no pacote,
+   na mesma ordem em que ficava como <style> no <head>. */
+:root {
+  --p-bg: #faf9f6; --p-surface: #f1eee8; --p-ink: #2f3b3e; --p-muted: #616a6b;
+  --p-accent: #8a5a38; --p-accent-ink: #faf9f6; --p-action: #8a5a38; --p-action-ink: #faf9f6;
+  --p-inv-bg: #2f3b3e; --p-inv-surface: #3b4749; --p-inv-ink: #faf9f6; --p-inv-muted: #b3b8b6;
+  --p-inv-accent: #faf9f6; --p-inv-accent-ink: #2f3b3e; --p-inv-action: #faf9f6; --p-inv-action-ink: #2f3b3e;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}

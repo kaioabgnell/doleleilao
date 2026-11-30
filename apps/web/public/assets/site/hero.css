@@ -1,0 +1,188 @@
+/* Hero "multidão dando lances": a multidão anda embaixo, alguém dá um lance, o lance voa até o item em pregão.
+   Tudo prefixado com .hero--crowd (nada vaza para outras seções). JS em assets/site/hero.js. */
+.hero--crowd {
+  --hc-paper: #FAF9F6;
+  --hc-sand: #F1EEE8;
+  --hc-ink: #2F3B3E;
+  --hc-muted: #616A6B;
+  --hc-copper: #8A5A38;
+  --hc-copper-dark: #74472A;
+  --hc-copper-rgb: 138, 90, 56;
+  --hc-copper-tint: #F4EAE1;
+  --hc-mark: #EBD3BD;
+  --hc-live: #C0362C;
+  --hc-win: #1F5F43;
+  --hc-win-strong: #17673F;
+  --hc-win-bg: #E4F2E9;
+  --hc-warn: #7A5A12;
+  --hc-warn-bg: #FBF3DB;
+  --hc-plain: #4B4A47;
+  --hc-plain-bg: #EFEEEA;
+  --hc-line: rgb(47 59 62 / 0.09);
+  --hc-shadow: 0 18px 40px -16px rgb(47 59 62 / 0.42), 0 2px 6px -2px rgb(47 59 62 / 0.12);
+  position: relative;
+  overflow: clip;
+  /* o fundo é fixo e só CSS (antes era pintado no canvas a cada quadro): a cúpula clara atrás do texto e as manchas
+     em cobre claro, areia e pêssego. --hc-dome-y: hero.js acerta a altura da cúpula pela posição do texto */
+  background:
+    radial-gradient(78% 56% at 50% var(--hc-dome-y, calc(588px - 56%)), #FFFEFB 64%, rgb(255 254 251 / 0.86) 78%, rgb(255 254 251 / 0) 100%),
+    radial-gradient(13% 18% at 65% 70%, rgb(246 220 196 / 0.4), rgb(246 220 196 / 0.32) 55%, rgb(246 220 196 / 0)),
+    radial-gradient(28% 44% at 88% 86%, rgb(227 214 193 / 0.4), rgb(227 214 193 / 0.32) 55%, rgb(227 214 193 / 0)),
+    radial-gradient(27% 38% at 51% 96%, rgb(243 201 169 / 0.4), rgb(243 201 169 / 0.32) 55%, rgb(243 201 169 / 0)),
+    radial-gradient(29% 42% at 15% 90%, rgb(226 185 148 / 0.4), rgb(226 185 148 / 0.32) 55%, rgb(226 185 148 / 0)),
+    var(--hc-paper);
+  color: var(--hc-ink);
+}
+
+/* ---------- o canvas (multidão, arcos, confete), desenhado por hero.js: só cobre a cena (hero.js põe top e height) e
+   entra com um fade curto quando as pessoas estão prontas (.hc-live), depois do load */
+.hero--crowd > .hc-canvas {
+  position: absolute; left: 0; top: 0; z-index: 0; display: block; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0; transition: opacity 0.45s ease-out;
+}
+.hero--crowd.hc-live > .hc-canvas { opacity: 1; }
+
+/* ---------- o texto, centralizado no topo */
+.hero--crowd > .wrap > .hc-copy { height: auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero--crowd .hc-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hc-muted);
+}
+/* um espaço do tamanho do ponto do outro lado: o texto fica no eixo do bloco */
+.hero--crowd .hc-kicker::after { content: ""; width: 7px; flex: none; }
+.hero--crowd .hc-kicker__dot {
+  position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--hc-copper);
+  box-shadow: 0 0 0 4px rgb(var(--hc-copper-rgb) / 0.16);
+}
+.hero--crowd .hc-kicker__dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--hc-copper);
+  animation: hc-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes hc-ping { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+.hero--crowd .hc-copy > h1 { position: relative; z-index: 1; margin-top: 18px; max-width: 14.6em; }
+.hero--crowd .hc-ph { position: relative; white-space: nowrap; }
+.hero--crowd .hc-ph--won { color: var(--hc-copper); }
+.hero--crowd .hc-ph::after {
+  content: ""; position: absolute; z-index: -1; left: -0.04em; right: -0.04em; bottom: 0.08em; height: 0.3em;
+  border-radius: 0.08em; background: var(--hc-mark); transform: scaleX(0); transform-origin: 0 50%; opacity: 0;
+}
+.hero--crowd .hc-ph.is-hit::after { animation: hc-mark 1.8s cubic-bezier(0.5, 0, 0.2, 1); }
+.hero--crowd .hc-ph.is-lit::after { transform: none; opacity: 1; }
+@keyframes hc-mark { 0% { transform: scaleX(0); opacity: 1; } 28% { transform: scaleX(1); opacity: 1; } 76% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.hero--crowd .hc-lead { margin-top: 22px; max-width: 46em; color: var(--hc-ink); text-wrap: balance; }
+.hero--crowd .hc-actions { justify-content: center; margin-top: 28px; }
+.hero--crowd .hc-proof { margin-top: 14px; font-size: 14px; color: var(--hc-muted); }
+/* a entrada do texto: só uma subida curta (translate), desde a primeira pintura e sem esconder nada (é o LCP) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero--crowd .hc-copy > * { animation: hc-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero--crowd .hc-copy > :nth-child(2) { animation-delay: 40ms; }
+  .hero--crowd .hc-copy > :nth-child(3) { animation-delay: 80ms; }
+  .hero--crowd .hc-copy > :nth-child(4) { animation-delay: 120ms; }
+  .hero--crowd .hc-copy > :nth-child(5) { animation-delay: 160ms; }
+}
+@keyframes hc-rise { from { translate: 0 10px; } to { translate: none; } }
+
+/* ---------- a cena (no .wrap): começa logo abaixo do texto (hero.js mede) e vai até o pé do hero */
+.hero--crowd .hc-scene { position: absolute; left: 0; right: 0; top: var(--hc-scene-top, 62%); height: var(--hc-scene-h, 38%); pointer-events: none; }
+
+/* o item em pregão (o "farol") e a fala do leiloeiro logo abaixo */
+.hero--crowd .hc-podium { position: absolute; z-index: 1; left: 50%; top: 6px; translate: -50% 0; width: 308px; display: grid; gap: 10px; }
+.hero--crowd .hc-lot__card {
+  display: grid; padding: 10px; border-radius: 18px; background: #fff; border: 1px solid var(--hc-line);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.62), 0 0 0 7px rgb(var(--hc-copper-rgb) / 0.16), 0 22px 40px -14px rgb(var(--hc-copper-rgb) / 0.5);
+}
+.hero--crowd .hc-lot__face { grid-area: 1 / 1; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; }
+.hero--crowd .hc-lot__face:not(.is-on) { opacity: 0; }
+.hero--crowd .hc-lot__pic { display: block; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--hc-line); }
+.hero--crowd .hc-lot__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero--crowd .hc-lot__pic.is-contain img { object-fit: contain; padding: 4px; }
+.hero--crowd .hc-lot__info { display: grid; gap: 5px; min-width: 0; }
+.hero--crowd .hc-lot__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero--crowd .hc-lot__name { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero--crowd .hc-lot__timer { font: 500 12.5px/1 var(--font-mono); color: var(--hc-ink); font-variant-numeric: tabular-nums; }
+.hero--crowd .hc-lot__row--bid { align-items: baseline; }
+.hero--crowd .hc-lot__label { font-size: 12px; color: var(--hc-muted); white-space: nowrap; }
+.hero--crowd .hc-lot__value { font-size: 19px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hero--crowd .hc-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.hero--crowd .hc-chip--live { background: var(--hc-live); color: #fff; }
+.hero--crowd .hc-chip--live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: hc-blink 1.2s steps(1) infinite; }
+.hero--crowd .hc-chip--sold { background: var(--hc-win-bg); color: var(--hc-win); }
+.hero--crowd .hc-chip--sold::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--hc-win-strong); }
+@keyframes hc-blink { 50% { opacity: 0.35; } }
+.hero--crowd .hc-crier {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 5px; border-radius: 999px; overflow: hidden;
+  background: rgb(255 255 255 / 0.94); border: 1px solid var(--hc-line); box-shadow: 0 14px 30px -14px rgb(47 59 62 / 0.4);
+  font-size: 13px; white-space: nowrap;
+}
+.hero--crowd .hc-crier__lab {
+  flex: none; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--hc-copper-tint); color: var(--hc-copper-dark);
+  font: 500 11px/22px var(--font-mono);
+}
+.hero--crowd .hc-crier__txt { overflow: hidden; text-overflow: clip; }
+.hero--crowd .hc-crier__caret { flex: none; width: 1.5px; height: 14px; margin-left: -5px; background: var(--hc-copper); animation: hc-blink-hard 1s steps(1) infinite; }
+@keyframes hc-blink-hard { 50% { opacity: 0; } }
+
+/* balões sobre as pessoas */
+.hero--crowd .hc-tip { position: absolute; z-index: 2; left: 0; top: 0; will-change: transform; }
+.hero--crowd .hc-tip__cen { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); width: max-content; }
+.hero--crowd .hc-tip__box {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; max-width: 262px; padding: 6px 13px 6px 7px;
+  border-radius: 12px; background: #fff; border: 1px solid var(--hc-line); box-shadow: var(--hc-shadow);
+  font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; color: var(--hc-ink);
+  transform: scale(0); opacity: 0; transform-origin: calc(50% + var(--hc-tail, 0px)) 100%;
+}
+.hero--crowd .hc-tip__box::after {
+  content: ""; position: absolute; left: calc(50% + var(--hc-tail, 0px)); bottom: -5px; width: 9px; height: 9px; margin-left: -5px;
+  background: #fff; border-right: 1px solid var(--hc-line); border-bottom: 1px solid var(--hc-line); transform: rotate(45deg);
+}
+.hero--crowd .hc-tip__box.is-result { font-weight: 500; }
+.hero--crowd .hc-tip__val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hero--crowd .hc-tag { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1; }
+.hero--crowd .hc-tag--bid { color: var(--hc-copper); background: var(--hc-copper-tint); }
+.hero--crowd .hc-tag--auto { color: var(--hc-copper-dark); background: var(--hc-copper-tint); }
+.hero--crowd .hc-tag--chat { color: var(--hc-plain); background: var(--hc-plain-bg); }
+.hero--crowd .hc-tag--lead { color: var(--hc-win); background: var(--hc-win-bg); }
+.hero--crowd .hc-tag--out { color: var(--hc-warn); background: var(--hc-warn-bg); }
+.hero--crowd .hc-tag--won { color: #fff; background: var(--hc-win-strong); }
+
+/* botão de pausa do kit (base.css), no canto inferior direito, na linha do .wrap */
+.hero--crowd .hc-pause.loop-pause { z-index: 3; right: 0; bottom: calc(32px - var(--hpadb)); }
+
+/* parado: pausa do visitante, fora da tela, aba oculta */
+.hero--crowd.is-paused .hc-scene *, .hero--crowd.is-paused .hc-scene *::before, .hero--crowd.is-paused .hc-scene *::after,
+.hero--crowd.is-paused .hc-kicker__dot::after, .hero--crowd.is-paused .hc-ph::after { animation-play-state: paused; }
+/* quadro parado (reduzir movimento, captura de tela): nada anima, nada fica escondido */
+.hero--crowd.hc-still *, .hero--crowd.hc-still *::before, .hero--crowd.hc-still *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hero--crowd *, .hero--crowd *::before, .hero--crowd *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 1100px) {
+  .hero--crowd .hc-podium { width: 288px; }
+  .hero--crowd .hc-lot__face { grid-template-columns: 68px minmax(0, 1fr); }
+  .hero--crowd .hc-lot__pic { width: 68px; height: 68px; }
+  .hero--crowd .hc-lot__value { font-size: 18px; }
+}
+@media (max-width: 639px) {
+  /* o hero do celular cresce com o texto: reserva a altura da cena embaixo dele */
+  .hero--crowd > .wrap > .hc-copy { padding-bottom: 268px; }
+  .hero--crowd .hc-lead { font-size: 16px; }
+  .hero--crowd .hc-kicker { font-size: 11.5px; letter-spacing: 0.1em; }
+  .hero--crowd .hc-copy > h1 { margin-top: 14px; }
+  .hero--crowd .hc-lead { margin-top: 16px; }
+  .hero--crowd .hc-actions { margin-top: 22px; }
+  .hero--crowd .hc-proof { margin-top: 12px; font-size: 13px; }
+  .hero--crowd .hc-podium { width: 272px; gap: 6px; top: 2px; }
+  .hero--crowd .hc-lot__card { padding: 8px; border-radius: 16px; }
+  .hero--crowd .hc-lot__face { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+  .hero--crowd .hc-lot__pic { width: 56px; height: 56px; border-radius: 10px; }
+  .hero--crowd .hc-lot__info { gap: 3px; }
+  .hero--crowd .hc-lot__name { font-size: 14px; }
+  .hero--crowd .hc-lot__value { font-size: 17px; }
+  .hero--crowd .hc-crier { height: 28px; font-size: 12px; }
+  .hero--crowd .hc-tip__box { min-height: 30px; max-width: 220px; padding: 4px 10px 4px 5px; font-size: 12px; white-space: normal; }
+  .hero--crowd .hc-tag { height: 20px; font-size: 11px; padding: 0 6px; }
+}

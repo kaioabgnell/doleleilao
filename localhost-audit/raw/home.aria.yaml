@@ -1,0 +1,246 @@
+- banner:
+  - link "Pular para o conteúdo":
+    - /url: "#top"
+  - link "Dole Leilão":
+    - /url: "#top"
+    - img "Dole Leilão"
+  - navigation "Principal":
+    - link "Auditório":
+      - /url: "#auditorio"
+    - link "Recursos":
+      - /url: "#recursos"
+    - link "Modelos":
+      - /url: "#modelos"
+    - link "Preços":
+      - /url: "#precos"
+    - link "Dúvidas":
+      - /url: "#duvidas"
+  - link "Entrar":
+    - /url: /entrar
+  - link "Criar loja grátis":
+    - /url: /cadastro
+- main:
+  - region "Plataforma de leilão online para lojistas":
+    - paragraph: Leilão ao vivo pelo celular
+    - heading "Plataforma de leilão online para lojistas" [level=1]
+    - paragraph: Faça seu estoque girar com a sua audiência, 100% online. Você monta a loja, marca o dia e seus seguidores dão lances pelo celular.
+    - link "Criar loja grátis":
+      - /url: /cadastro
+    - link "Ver o auditório":
+      - /url: "#auditorio"
+    - paragraph: Grátis até 30/11/2026. Sem cartão de crédito e sem mensalidade.
+    - img "Multidão dando lances ao vivo pelo celular num relógio, num smartphone, num fone, numa câmera, num par de tênis e num controle de videogame; cada item é arrematado no Dole 3"
+  - region "O auditório na tela de quem dá lance":
+    - heading "O auditório na tela de quem dá lance" [level=2]
+    - paragraph: Foto, lance atual, cronômetro do servidor, lance automático e chat numa tela só, no computador e no celular.
+    - link "Ver os recursos do painel →":
+      - /url: "#recursos"
+    - img "Réplica animada do auditório de quem dá lance, no computador e no celular. O relógio de pulso bicolor está em pregão com o cronômetro do servidor; lances de outras pessoas entram em Últimos lances; você dá um lance pelo celular, é superado e liga o lance automático de até R$ 3.000,00, que cobre com o mínimo e prorroga o item em 15 segundos; o chat recebe mensagens; vem a chamada Dole 1, Dole 2, Dole 3 e a janela Você é o ganhador!, com confete."
+    - button "Pausar animação"
+  - region "Estoque parado e seguidores no Instagram":
+    - heading "Estoque parado e seguidores no Instagram" [level=2]
+    - paragraph:
+      - strong
+  - region "Seu primeiro leilão em 3 passos":
+    - heading "Seu primeiro leilão em 3 passos" [level=2]
+    - list:
+      - listitem:
+        - button "01 Crie a loja"
+        - paragraph: Escolha o endereço, o modelo, as cores e a logo. O cadastro aceita CPF ou CNPJ.
+      - listitem:
+        - button "02 Cadastre as peças"
+        - paragraph: Fotos, vídeo do YouTube, ficha técnica e o incremento de cada lance.
+      - listitem:
+        - button "03 Chame a comunidade"
+        - paragraph: Ponha o link na bio. Quem marca “Quero participar” é avisado na véspera e no dia.
+    - img "Araras de roupas e bolsas numa loja de segunda mão"
+    - button "Pausar animação"
+  - region "O painel do leiloeiro. Lance automático, avisos, moderação e arrematações.":
+    - heading "O painel do leiloeiro. Lance automático, avisos, moderação e arrematações." [level=2]
+    - article:
+      - heading "Cobre lances até o limite" [level=3]
+      - paragraph: O participante define o máximo e o sistema responde só com o necessário para continuar na frente.
+      - text: Lance automático Relógio de pulso bicolor Cancelar Meu máximo
+      - status: R$ 2.000
+      - text: Lance atual
+      - status: R$ 1.850
+      - group "Aviso": Sem aviso Me avise
+    - article:
+      - heading "Avisa quem marcou presença" [level=3]
+      - paragraph: Quem marca “Quero participar” recebe aviso na véspera, no dia e minutos antes de começar.
+      - list:
+        - listitem:
+          - img
+          - text: Começa em 30 minutos Leilão de Sexta, 8 itens Abrir
+        - listitem:
+          - img
+          - text: Seu lance foi superado
+          - time: 20h12
+          - text: Fone de ouvido branco, mínimo R$ 185,00
+        - listitem:
+          - img
+          - text: Você arrematou um item
+          - time: 20h06
+          - text: Relógio de pulso bicolor, R$ 1.850,00
+    - article:
+      - heading "Modera o chat na hora" [level=3]
+      - paragraph: Você escolhe quem vê e quem escreve, apaga mensagens e bane da loja com efeito imediato.
+      - text: Chat do leilão 4 de 5 ligadas
+      - list:
+        - listitem:
+          - text: Chat ligado Antes e durante o pregão
+          - switch "Chat ligado" [checked]
+        - listitem:
+          - text: Visitantes veem o chat Sem login, só leitura
+          - switch "Visitantes veem o chat" [checked]
+        - listitem:
+          - text: Escrever só com cadastro completo CPF e e-mail confirmado
+          - switch "Escrever só com cadastro completo" [checked]
+        - listitem:
+          - text: Silenciar marina.s Até o fim deste leilão
+          - switch "Silenciar marina.s"
+        - listitem:
+          - text: Limite de mensagens Contra quem repete demais
+          - switch "Limite de mensagens" [checked]
+    - article:
+      - heading "Organiza as arrematações" [level=3]
+      - paragraph: A mensagem ao vencedor sai pronta por e-mail ou no WhatsApp, e a planilha exporta tudo.
+      - text: Relógio bicolor · carla.m 2 de 5
+      - list:
+        - listitem:
+          - img
+          - text: Mensagem enviada por e-mail
+        - listitem:
+          - img
+          - text: Conversa aberta no WhatsApp
+        - listitem:
+          - img
+          - text: Pagamento confirmado
+        - listitem:
+          - img
+          - text: Peça enviada
+        - listitem:
+          - img
+          - text: Planilha exportada
+  - region "Três modelos de loja com a sua marca":
+    - heading "Três modelos de loja com a sua marca" [level=2]
+    - paragraph: Sua logo, 10 cores, fundos e fontes. O sistema bloqueia combinações difíceis de ler.
+    - tablist "Modelos de loja":
+      - tab "Vender relógios" [selected]
+      - tab "Vender roupas"
+      - tab "Vender eletrônicos"
+    - tabpanel "Vender relógios":
+      - paragraph: "O modelo Relógios lembra uma joalheria: nome ao centro, muito respiro e a peça em destaque. Serve para relógios, joias e itens de coleção."
+    - img "Página inicial de uma loja no modelo Relógios"
+  - region "Preços":
+    - heading "Preços" [level=2]
+    - paragraph: Sem mensalidade e sem custo para criar a loja. Item que fecha sem lance não paga nada.
+    - text: Simule a taxa de um item vendido, em R$
+    - textbox "Simule a taxa de um item vendido, em R$": 350,00
+    - status: "Faixa de 6%: taxa de R$ 21,00"
+    - article:
+      - heading "Lançamento" [level=3]
+      - paragraph: Até 30/11/2026, para todas as lojas
+      - paragraph: R$ 0 com tudo liberado
+      - link "Criar loja grátis":
+        - /url: /cadastro
+      - list:
+        - listitem: Loja com sua marca Incluído
+        - listitem: Auditório e chat ao vivo Incluído
+        - listitem: Lance automático Incluído
+        - listitem: Avisos e lembretes Incluído
+        - listitem: Arrematações e planilha Incluído
+        - listitem: Pedidos para leiloar Incluído
+        - listitem: Loja no celular e no computador Incluído
+    - article:
+      - heading "A partir de 1º/12/2026" [level=3]
+      - paragraph: Taxa só sobre o item arrematado
+      - paragraph: 2,5% a 7,5% por item
+      - link "Ler as dúvidas sobre a taxa":
+        - /url: "#duvidas"
+      - list:
+        - listitem: Até R$ 100,00 7,5%
+        - listitem: R$ 100,01 a R$ 500,00 6%
+        - listitem: R$ 500,01 a R$ 1.000,00 5%
+        - listitem: Acima de R$ 1.000,00 2,5%
+        - listitem: Item que fecha sem lance R$ 0
+        - listitem: Mensalidade R$ 0
+        - listitem: "Quem paga: leiloeiro ou arrematante Em breve"
+  - region "Segurança em cada lance e em cada conta":
+    - heading "Segurança em cada lance e em cada conta" [level=2]
+    - paragraph: Todo lance fica registrado na ordem em que chegou. Anular um lance exige motivo, e o motivo fica no histórico.
+    - list:
+      - listitem: Senhas guardadas com Argon2id e conexão HTTPS.
+      - listitem: Cada loja e cada conta de participante ficam isoladas.
+      - listitem: Limite de tentativas no login, no cadastro e nos lances.
+    - link "Ler a política de privacidade →":
+      - /url: /privacidade
+    - img "Registro do pregão com os lances em ordem, um lance anulado com o motivo e o item vendido"
+  - region "Dúvidas frequentes":
+    - heading "Dúvidas frequentes" [level=2]
+    - paragraph: O que lojistas e leiloeiros perguntam antes do primeiro leilão.
+    - paragraph:
+      - link "Ver os preços →":
+        - /url: "#precos"
+    - heading "A Dole Leilão é gratuita mesmo? Até quando?" [level=3]
+    - paragraph: Sim. Até 30/11/2026 todas as funcionalidades são gratuitas, e o cadastro não pede cartão de crédito.
+    - heading "Como funciona a taxa a partir de 1º/12/2026?" [level=3]
+    - paragraph: "Vale só para itens arrematados, pela faixa de valor do item. O leiloeiro escolhe quem paga: ele ou quem arrematou. Em breve, mais informações."
+    - heading "Pago alguma coisa se o item não for vendido?" [level=3]
+    - paragraph: Não. Não há mensalidade nem custo para criar a loja ou fazer o leilão. Item sem lance não paga taxa.
+    - heading "Como meus seguidores do Instagram participam?" [level=3]
+    - paragraph: Pelo link da loja na bio, nos stories ou no WhatsApp. Para dar lance, fazem cadastro com CPF e e-mail confirmado.
+    - heading "Como funciona o lance automático?" [level=3]
+    - paragraph: O participante informa o máximo. O sistema cobre os outros lances com o mínimo necessário e avisa quando o máximo é superado.
+    - heading "E se alguém der um lance no último segundo?" [level=3]
+    - paragraph: O tempo do item é prorrogado, por padrão em 15 segundos. O cronômetro vem do servidor e é o mesmo em todos os celulares.
+    - heading "Posso banir participantes?" [level=3]
+    - paragraph: "Sim. O banimento vale na hora: a pessoa sai do auditório, não escreve no chat e não dá mais lance na sua loja."
+    - heading "O pagamento do arremate passa pela plataforma?" [level=3]
+    - paragraph: Não. Você combina pagamento e entrega com o vencedor. O painel traz a mensagem pronta para o e-mail ou o WhatsApp.
+- contentinfo "Crie sua loja de leilões hoje":
+  - heading "Crie sua loja de leilões hoje" [level=2]
+  - paragraph: Grátis até 30/11/2026. Sem cartão de crédito.
+  - link "Criar loja grátis":
+    - /url: /cadastro
+  - link "Dole Leilão":
+    - /url: "#top"
+    - img "Dole Leilão"
+  - paragraph: Leilões ao vivo para lojistas.
+  - heading "Auditório" [level=3]
+  - list:
+    - listitem:
+      - link "Lista e chat":
+        - /url: "#auditorio"
+    - listitem:
+      - link "Primeiro leilão":
+        - /url: "#passos"
+  - heading "Recursos" [level=3]
+  - list:
+    - listitem:
+      - link "Painel do leiloeiro":
+        - /url: "#recursos"
+    - listitem:
+      - link "Modelos de loja":
+        - /url: "#modelos"
+  - heading "Preços" [level=3]
+  - list:
+    - listitem:
+      - link "Taxas por item":
+        - /url: "#precos"
+    - listitem:
+      - link "Dúvidas frequentes":
+        - /url: "#duvidas"
+  - heading "Conta" [level=3]
+  - list:
+    - listitem:
+      - link "Entrar":
+        - /url: /entrar
+    - listitem:
+      - link "Segurança":
+        - /url: "#seguranca"
+  - text: © 2026 Dole Leilão
+  - link "Privacidade":
+    - /url: /privacidade
+  - link "Fotografias via Wikimedia Commons · Ilustrações Open Peeps":
+    - /url: credits.html

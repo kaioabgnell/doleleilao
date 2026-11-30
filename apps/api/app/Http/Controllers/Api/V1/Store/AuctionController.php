@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Store;
 
+use App\Http\BidderFee;
 use App\Http\Resources\AuctionItemResource;
 use App\Http\Resources\AuctionResource;
 use DoleLeilao\Auction\Domain\AuctionStatus;
@@ -19,7 +20,7 @@ final class AuctionController
 {
     use ResolvesStore;
 
-    public function __construct(private readonly Clock $clock) {}
+    public function __construct(private readonly Clock $clock, private readonly BidderFee $fees) {}
 
     /** `status`: upcoming (agendados e ao vivo) ou finished. */
     public function index(Request $request, string $slug): JsonResponse
@@ -51,6 +52,7 @@ final class AuctionController
             'auction' => AuctionResource::forPublic($record),
             'recent_bids' => $this->recentBids($record),
             'server_now' => AuctionItemResource::iso($this->clock->now()),
+            'fee' => $this->fees->tiers($record->settings),
         ]);
     }
 

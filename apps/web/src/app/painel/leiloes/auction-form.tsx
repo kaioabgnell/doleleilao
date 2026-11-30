@@ -32,9 +32,15 @@ function seconds(s: number): string {
   return s < 60 ? `${s} segundos` : s % 60 === 0 ? `${s / 60} ${s === 60 ? "minuto" : "minutos"}` : `${Math.floor(s / 60)} min ${s % 60} s`;
 }
 
+/** Quem pode dar lances (D-56): por padrão, quem acabou de se cadastrar já participa. */
+const BID_ACCESS: { value: boolean; title: string; text: string }[] = [
+  { value: false, title: "Todos com cadastro", text: "Quem acabou de se cadastrar já dá lances, mesmo antes de confirmar o e‑mail." },
+  { value: true, title: "Só com e-mail confirmado", text: "Quem não confirmou o e‑mail assiste ao pregão, mas só dá lances depois de confirmar." },
+];
+
 const FEE_PAYERS: { value: FeePayer; title: string; text: string }[] = [
   { value: "auctioneer", title: "Assumir a taxa", text: "Ela sai do valor que você recebe." },
-  { value: "bidder", title: "Repassar ao vencedor", text: "O vencedor paga o arremate mais a taxa." },
+  { value: "bidder", title: "Repassar a quem arrematou", text: "Quem arrematou paga o arremate mais a taxa." },
 ];
 
 /**
@@ -244,20 +250,22 @@ function AuctionFormFields({
 
       <section className="flex flex-col gap-4 rounded-card border border-dl-line bg-dl-card p-4 sm:p-6">
         <h2 className="font-brand text-lg font-bold text-dl-ink">Dados do lote</h2>
-        <Field id="name" label="Nome do leilão" hint="Aparece na loja. Ex.: Relógios de Coleção — Novembro" error={err("name")}>
-          <input
-            id="name"
-            className={inputClass}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={80}
-            required
-            disabled={!editable}
-            aria-invalid={!!err("name")}
-            aria-describedby={describedBy("name", err("name"), true)}
-          />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_11rem_8rem]">
+          <div className="sm:col-span-2 md:col-span-1">
+            <Field id="name" label="Nome do leilão" hint="Aparece na loja. Ex.: Relógios de Coleção — Novembro" error={err("name")}>
+              <input
+                id="name"
+                className={inputClass}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={80}
+                required
+                disabled={!editable}
+                aria-invalid={!!err("name")}
+                aria-describedby={describedBy("name", err("name"), true)}
+              />
+            </Field>
+          </div>
           <Field id="date" label="Data" error={err("starts_at")}>
             <input
               id="date"
@@ -464,6 +472,33 @@ function AuctionFormFields({
           />
         </div>
 
+        <div className="border-t border-dl-line pt-4">
+          <fieldset className="flex flex-col gap-2" disabled={!editable}>
+            <legend className="mb-2 text-sm font-medium text-dl-ink">Quem pode dar lances</legend>
+            <div className="grid gap-1 rounded-field bg-dl-page p-1 sm:grid-cols-2">
+              {BID_ACCESS.map((option) => (
+                <label key={String(option.value)} className={segmentOption}>
+                  <input
+                    type="radio"
+                    name="require_verified_email"
+                    value={option.value ? "1" : "0"}
+                    className="sr-only"
+                    checked={(settings.require_verified_email ?? false) === option.value}
+                    onChange={() => setSettings({ ...settings, require_verified_email: option.value })}
+                  />
+                  <span className="font-semibold">{option.title}</span>
+                  <span className="text-sm text-dl-ink-muted">{option.text}</span>
+                </label>
+              ))}
+            </div>
+            {err("settings.require_verified_email") ? (
+              <p role="alert" className="text-sm font-medium text-state-outbid">
+                {err("settings.require_verified_email")}
+              </p>
+            ) : null}
+          </fieldset>
+        </div>
+
         <fieldset className="flex flex-col gap-3 border-t border-dl-line pt-4" disabled={!editable}>
           <legend className="sr-only">Chat do auditório</legend>
           <label className="flex min-h-11 items-center gap-3 font-medium text-dl-ink">
@@ -511,10 +546,7 @@ function AuctionFormFields({
           <legend className="mb-2 text-sm font-medium text-dl-ink">Quem paga a taxa</legend>
           <div className="grid gap-1 rounded-field bg-dl-page p-1 sm:grid-cols-2">
             {FEE_PAYERS.map((option) => (
-              <label
-                key={option.value}
-                className="flex min-h-11 cursor-pointer flex-col justify-center rounded-field px-4 py-2.5 text-dl-ink-muted transition-colors hover:text-dl-ink has-checked:bg-dl-card has-checked:text-dl-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-dl-copper has-disabled:cursor-not-allowed"
-              >
+              <label key={option.value} className={segmentOption}>
                 <input
                   type="radio"
                   name="fee_payer"
@@ -533,7 +565,7 @@ function AuctionFormFields({
               {err("settings.fee_payer")}
             </p>
           ) : (
-            <p className="text-sm text-dl-ink-muted">Nos dois casos, a taxa é debitada no seu cartão. Ao repassar, você cobra a taxa do vencedor junto com o arremate.</p>
+            <p className="text-sm text-dl-ink-muted">Nos dois casos, a taxa é debitada no seu cartão. Ao repassar, você cobra a taxa de quem arrematou junto com o arremate.</p>
           )}
         </fieldset>
       </section>
@@ -605,6 +637,10 @@ function AuctionFormFields({
     </form>
   );
 }
+
+/** Opção de um seletor de duas escolhas (quem pode dar lances, quem paga a taxa). */
+const segmentOption =
+  "flex min-h-11 cursor-pointer flex-col justify-center rounded-field px-4 py-2.5 text-dl-ink-muted transition-colors hover:text-dl-ink has-checked:bg-dl-card has-checked:text-dl-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-dl-copper has-disabled:cursor-not-allowed";
 
 const iconButton =
   "flex size-11 items-center justify-center rounded-field text-dl-ink-muted hover:bg-dl-page hover:text-dl-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-dl-copper";

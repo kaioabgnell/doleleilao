@@ -1,0 +1,404 @@
+{
+  "home-mobile": {
+    "lcp_ms": 1196,
+    "lcp_element": "H1",
+    "cls": 0.013,
+    "fcp_ms": 1196,
+    "tbt_ms": 144,
+    "long_tasks": 3,
+    "ttfb_ms": 151,
+    "load_ms": 1764,
+    "requests": 38,
+    "transfer_kb_by_type": {
+      "link": 71,
+      "other": 10,
+      "img": 258,
+      "script": 69,
+      "css": 31,
+      "fetch": 130
+    },
+    "largest": [
+      [
+        "fetch",
+        132366,
+        "http://localhost:3000/assets/img/peeps/peeps-sprite.webp"
+      ],
+      [
+        "img",
+        74080,
+        "http://localhost:3000/assets/img/photo-f76601145-800.webp"
+      ],
+      [
+        "img",
+        53184,
+        "http://localhost:3000/assets/img/modelo-electronics.webp"
+      ],
+      [
+        "img",
+        40336,
+        "http://localhost:3000/assets/img/photo-f131189124-960.webp"
+      ],
+      [
+        "link",
+        40315,
+        "http://localhost:3000/assets/site.min.css"
+      ],
+      [
+        "css",
+        31640,
+        "ttp://localhost:3000/assets/fonts/jetbrains-mono-latin.woff2"
+      ]
+    ]
+  },
+  "loja-home-mobile": {
+    "lcp_ms": 2472,
+    "lcp_element": "IMG.aspect-[4/5].w-full http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/banners/01m6yee3s4g4v1bxjxqw8kv3p2.webp",
+    "cls": 0.0,
+    "fcp_ms": 1340,
+    "tbt_ms": 491,
+    "long_tasks": 5,
+    "ttfb_ms": 151,
+    "load_ms": 6216,
+    "requests": 31,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 812,
+      "img": 0,
+      "css": 28,
+      "fetch": 0
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ],
+      [
+        "script",
+        35475,
+        "next/static/chunks/node_modules_next_dist_1bjkg68unqmjx._.js"
+      ]
+    ]
+  },
+  "loja-leilao-mobile": {
+    "lcp_ms": 7248,
+    "lcp_element": "P.flex.items-center",
+    "cls": 0.036,
+    "fcp_ms": 1164,
+    "tbt_ms": 492,
+    "long_tasks": 5,
+    "ttfb_ms": 151,
+    "load_ms": 5804,
+    "requests": 30,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 863,
+      "img": 0,
+      "css": 28,
+      "fetch": 2
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "script",
+        51415,
+        "ost:3000/_next/static/chunks/apps_web_src_1xtzmxtvlwbrk._.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ]
+    ]
+  },
+  "loja-produto-mobile": {
+    "lcp_ms": 1888,
+    "lcp_element": "IMG.aspect-square.w-full http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/produtos/01m6y4nwdteq94x5x78naparxa-zoom.avif",
+    "cls": 0.0,
+    "fcp_ms": 1256,
+    "tbt_ms": 398,
+    "long_tasks": 3,
+    "ttfb_ms": 151,
+    "load_ms": 5679,
+    "requests": 27,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 813,
+      "img": 0,
+      "css": 28,
+      "fetch": 1
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ],
+      [
+        "script",
+        35475,
+        "next/static/chunks/node_modules_next_dist_1bjkg68unqmjx._.js"
+      ]
+    ]
+  },
+  "home-desktop": {
+    "lcp_ms": 156,
+    "lcp_element": "H1",
+    "cls": 0.301,
+    "fcp_ms": 156,
+    "tbt_ms": 0,
+    "long_tasks": 0,
+    "ttfb_ms": 6,
+    "load_ms": 140,
+    "requests": 35,
+    "transfer_kb_by_type": {
+      "link": 71,
+      "other": 10,
+      "img": 204,
+      "script": 69,
+      "css": 31,
+      "fetch": 130
+    },
+    "largest": [
+      [
+        "fetch",
+        132366,
+        "http://localhost:3000/assets/img/peeps/peeps-sprite.webp"
+      ],
+      [
+        "img",
+        74080,
+        "http://localhost:3000/assets/img/photo-f76601145-800.webp"
+      ],
+      [
+        "img",
+        53184,
+        "http://localhost:3000/assets/img/modelo-electronics.webp"
+      ],
+      [
+        "link",
+        40315,
+        "http://localhost:3000/assets/site.min.css"
+      ],
+      [
+        "css",
+        31640,
+        "ttp://localhost:3000/assets/fonts/jetbrains-mono-latin.woff2"
+      ],
+      [
+        "img",
+        29844,
+        "http://localhost:3000/assets/img/modelo-watches.webp"
+      ]
+    ]
+  },
+  "loja-home-desktop": {
+    "lcp_ms": 468,
+    "lcp_element": "IMG.aspect-[4/5].w-full http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/banners/01m6yee3yz4en3kwaaf0nr1rry.webp",
+    "cls": 0.0,
+    "fcp_ms": 416,
+    "tbt_ms": 0,
+    "long_tasks": 1,
+    "ttfb_ms": 59,
+    "load_ms": 412,
+    "requests": 31,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 812,
+      "img": 0,
+      "css": 28,
+      "fetch": 0
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ],
+      [
+        "script",
+        35475,
+        "next/static/chunks/node_modules_next_dist_1bjkg68unqmjx._.js"
+      ]
+    ]
+  },
+  "loja-leilao-desktop": {
+    "lcp_ms": 420,
+    "lcp_element": "H1.font-store-heading.text-2xl",
+    "cls": 0.001,
+    "fcp_ms": 316,
+    "tbt_ms": 0,
+    "long_tasks": 1,
+    "ttfb_ms": 50,
+    "load_ms": 352,
+    "requests": 30,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 863,
+      "css": 28,
+      "fetch": 2,
+      "img": 0
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "script",
+        51415,
+        "ost:3000/_next/static/chunks/apps_web_src_1xtzmxtvlwbrk._.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ]
+    ]
+  },
+  "loja-produto-desktop": {
+    "lcp_ms": 520,
+    "lcp_element": "IMG.aspect-square.w-full http://localhost:8000/storage/lojas/01m6y2rmw955f7yg1q71xyg5dv/produtos/01m6y4nwdteq94x5x78naparxa-zoom.avif",
+    "cls": 0.0,
+    "fcp_ms": 464,
+    "tbt_ms": 0,
+    "long_tasks": 1,
+    "ttfb_ms": 53,
+    "load_ms": 430,
+    "requests": 27,
+    "transfer_kb_by_type": {
+      "link": 106,
+      "script": 813,
+      "img": 0,
+      "css": 28,
+      "fetch": 1
+    },
+    "largest": [
+      [
+        "script",
+        254749,
+        "ules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js"
+      ],
+      [
+        "script",
+        199586,
+        "atic/chunks/node_modules_next_dist_client_1ohys4wzsw--s._.js"
+      ],
+      [
+        "script",
+        182578,
+        "_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js"
+      ],
+      [
+        "link",
+        48732,
+        "/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2"
+      ],
+      [
+        "link",
+        35808,
+        "/_next/static/media/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2"
+      ],
+      [
+        "script",
+        35475,
+        "next/static/chunks/node_modules_next_dist_1bjkg68unqmjx._.js"
+      ]
+    ]
+  }
+}

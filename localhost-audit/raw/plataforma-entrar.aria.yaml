@@ -1,0 +1,82 @@
+- banner:
+  - link "Dole Leilão, página inicial":
+    - /url: /
+    - img "Dole Leilão"
+  - link "Voltar ao site":
+    - /url: /
+- main:
+  - paragraph: Painel do leiloeiro
+  - heading "Entrar no painel" [level=1]
+  - paragraph: Cuide dos lotes, conduza o pregão ao vivo e veja as arrematações da sua loja.
+  - text: E-mail
+  - textbox "E-mail"
+  - text: Senha
+  - textbox "Senha"
+  - button "Mostrar"
+  - link "Esqueci minha senha":
+    - /url: /esqueci-senha
+  - button "Entrar no painel"
+  - paragraph:
+    - text: Ainda não tem loja?
+    - link "Criar loja grátis":
+      - /url: /cadastro
+  - paragraph: Vai dar lances? Entre pela loja do leiloeiro, no link que ele divulgou.
+- contentinfo:
+  - text: © 2026 Dole Leilão
+  - link "Privacidade":
+    - /url: /privacidade
+  - link "Créditos das fotos":
+    - /url: /credits.html
+- complementary "O pregão ao vivo, do primeiro lance à arrematação":
+  - paragraph: Pregão ao vivo
+  - button "Pausar a demonstração"
+  - heading "O pregão ao vivo, do primeiro lance à arrematação" [level=2]
+  - paragraph: Lances em tempo real, lance automático, prorrogação nos últimos segundos e o vencedor avisado na hora.
+  - 'img "Demonstração do pregão: uma participante dá lance pelo celular, o tempo do item é prorrogado, o lance automático cobre e depois é superado, o leiloeiro encerra a venda pelo painel, o celular mostra Dole 1, 2, 3 e Você é o ganhador, e o sino avisa a arrematação."':
+    - text: Painel do leiloeiro · Pregão
+    - navigation
+    - paragraph: Leilão de Sexta Ao vivo
+    - paragraph: 8 itens · 37 marcaram “Quero participar”
+    - text: Tempo real conectado Item 1 de 8 Vendido
+    - paragraph: Relógio de pulso bicolor
+    - term: Lance atual
+    - definition: R$ 2.000,00
+    - term: Tempo
+    - definition: 00:00
+    - term: Ganhando
+    - definition: marina.s
+    - paragraph: Arrematado por marina.s · 17 lances
+    - text: Pausar Encerrar agora Pular Anular último lance
+    - paragraph: Últimos lances
+    - list:
+      - listitem: marina.s R$ 2.000,00
+      - listitem: carla.m(automático) R$ 1.950,00
+      - listitem: marina.s R$ 1.900,00
+      - listitem: carla.m(automático) R$ 1.850,00
+      - listitem: joao_relogios R$ 1.800,00
+    - paragraph: Chat do leilão
+    - list:
+      - listitem: LE Leiloeiro · 20h05 Peça revisada, com caixa.
+      - listitem: MS marina.s · 20h05 Vou cobrir!
+      - listitem: LE Leiloeiro · 20h05 Parabéns, marina.s!
+    - paragraph: Encerrar e vender para marina.s?
+    - paragraph: O item é arrematado agora por R$ 2.000,00, sem esperar o tempo acabar.
+    - text: Cancelar Encerrar e vender Lance automático Superado
+    - paragraph: carla.m · até R$ 1.950,00
+    - paragraph: Máximo superado. carla.m recebeu o aviso.
+    - text: 20:05 Leilão de Sexta Ao vivo
+    - paragraph: Item 1 de 8
+    - paragraph: Relógio de pulso bicolor
+    - paragraph: Lance atual
+    - paragraph: R$ 2.000,00
+    - paragraph: 00:00
+    - paragraph: Você arrematou!
+    - list:
+      - listitem: Você R$ 2.000,00
+      - listitem: carla.m R$ 1.950,00
+      - listitem: Você R$ 1.900,00
+    - text: Dar lance R$ 2.050,00 Lance automático
+    - paragraph: Você é o ganhador!
+    - paragraph: Você arrematou o relógio por R$ 2.000,00. O leiloeiro vai entrar em contato.
+    - text: Continuar no leilão Item arrematado agora Relógio de pulso bicolor por R$ 2.000,00 para marina.s.
+- alert

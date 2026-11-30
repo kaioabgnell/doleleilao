@@ -103,15 +103,15 @@ export function PanelShell({ topbar, children }: { topbar: ReactNode; children: 
         <div className="flex h-16 items-center px-4 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
           <Link href="/painel" aria-label="Início do painel" className="rounded-field">
             <Image
-              src="/brand/logo-horizontal.svg"
+              src="/brand/dole-leilao-horizontal.svg"
               alt="Dole Leilão"
-              width={118}
+              width={138}
               height={45}
               priority
               className="lg:sidebar-collapsed:hidden"
             />
             <Image
-              src="/brand/simbolo.svg"
+              src="/brand/dole-leilao-simbolo.svg"
               alt="Dole Leilão"
               width={36}
               height={36}
@@ -151,7 +151,7 @@ export function PanelShell({ topbar, children }: { topbar: ReactNode; children: 
             className="absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col bg-dl-card shadow-xl"
           >
             <div className="flex h-16 items-center justify-between px-4">
-              <Image src="/brand/logo-horizontal.svg" alt="Dole Leilão" width={118} height={45} />
+              <Image src="/brand/dole-leilao-horizontal.svg" alt="Dole Leilão" width={138} height={45} />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
@@ -179,7 +179,7 @@ export function PanelShell({ topbar, children }: { topbar: ReactNode; children: 
             <Menu aria-hidden className="size-6" />
           </button>
           <Link href="/painel" aria-label="Início do painel" className="rounded-field focus-visible:outline-2 focus-visible:outline-dl-on-topbar lg:hidden">
-            <Image src="/brand/simbolo.svg" alt="" width={32} height={32} priority />
+            <Image src="/brand/dole-leilao-simbolo.svg" alt="" width={32} height={32} priority />
           </Link>
           <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">{topbar}</div>
         </header>

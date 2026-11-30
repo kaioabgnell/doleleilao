@@ -116,3 +116,25 @@ describe('débito no cartão por lote', function () {
             ->and(FeeCharge::forAuction(7, 9, 'Leilão X', FeePayer::Bidder, [$free], null, utc('2026-12-05 00:00:00')))->toBeNull();
     });
 });
+
+describe('taxa mostrada a quem arrematou (D-58, D-59)', function () {
+    it('usa a faixa em vigor na hora do arremate', function () {
+        $quote = d47()->quote(reais('3.100,00'), utc('2026-12-05 20:00:00'));
+
+        expect($quote?->rateBps)->toBe(250)
+            ->and($quote?->fee->cents)->toBe(7750);
+    });
+
+    it('no período gratuito, mostra a tabela que entra em vigor primeiro', function () {
+        $quote = d47()->quote(reais('1.000,00'), utc('2026-11-27 23:00:00'));
+
+        expect($quote?->rateBps)->toBe(500)
+            ->and($quote?->fee->cents)->toBe(5000)
+            // A cobrança do leiloeiro continua sem taxa no período gratuito.
+            ->and(d47()->feeFor(reais('1.000,00'), utc('2026-11-27 23:00:00')))->toBeNull();
+    });
+
+    it('sem faixa cadastrada, não há taxa', function () {
+        expect((new FeeSchedule([]))->quote(reais('100,00'), utc('2026-12-05 20:00:00')))->toBeNull();
+    });
+});

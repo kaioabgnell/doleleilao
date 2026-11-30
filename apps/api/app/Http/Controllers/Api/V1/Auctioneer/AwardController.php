@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Auctioneer;
 
+use App\Http\BidderFee;
+use App\Http\Problem;
 use App\Http\Resources\AuctionItemResource;
 use DoleLeilao\Auction\Domain\AwardStatus;
 use DoleLeilao\Auction\Domain\WinnerMessageTemplate;
@@ -11,12 +13,18 @@ use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AwardRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\WinnerMessageRecord;
 use DoleLeilao\Auction\Infrastructure\WinnerMessages;
+use DoleLeilao\Catalog\Domain\ProductStatus;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductPhotoRecord;
+use DoleLeilao\Identity\Infrastructure\BidderBans;
+use DoleLeilao\Identity\Infrastructure\BidderUser;
 use DoleLeilao\Shared\Domain\Phone;
 use DoleLeilao\Shared\Infrastructure\Media\MediaStorage;
+use DoleLeilao\Shared\Infrastructure\Scalar;
+use DoleLeilao\Storefront\Domain\StorefrontChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -27,7 +35,12 @@ final class AwardController
 {
     use ResolvesAuctioneerUser;
 
-    public function __construct(private readonly WinnerMessages $messages) {}
+    /** Motivo gravado no bloqueio quando o leiloeiro bloqueia na desistência. */
+    public const string WITHDRAWAL_BAN_REASON = 'Desistência da arrematação (não pagamento)';
+
+    use ResolvesAuctioneerUser;
+
+    public function __construct(private readonly WinnerMessages $messages, private readonly BidderFee $fees) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -35,11 +48,14 @@ final class AwardController
             'auction' => ['nullable', 'string', 'size:26'],
             'status' => ['nullable', 'string', 'in:'.implode(',', array_column(AwardStatus::cases(), 'value')).',open'],
             'q' => ['nullable', 'string', 'max:120'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
         ]);
-        $awards = $this->query($request)->with(['bidder', 'item.auction', 'item.product.photos', 'messages'])->orderByDesc('awarded_at')->limit(500)->get();
+        $awards = $this->query($request)->with(['bidder', 'item.auction', 'item.product.photos', 'messages'])->orderByDesc('awarded_at')
+            ->limit($request->integer('limit', 500))->get();
+        $banned = self::bannedAmong(array_values($awards->map(fn (AwardRecord $a): int => $a->bidder_id)->all()));
 
         return response()->json([
-            'data' => $awards->map(fn (AwardRecord $a) => $this->present($a))->values(),
+            'data' => $awards->map(fn (AwardRecord $a) => $this->present($a, $banned))->values(),
             'counts' => AwardRecord::query()
                 ->when($request->filled('auction'), fn ($q) => $this->whereAuction($q, $request->string('auction')->value()))
                 ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
@@ -50,23 +66,76 @@ final class AwardController
         ]);
     }
 
-    public function update(Request $request, string $award): JsonResponse
+    /**
+     * Status e observações. Desistência: o produto volta ao catálogo ("Disponível", pronto para outro
+     * lote) e, com `ban`, o cliente é bloqueado na loja pelo não pagamento. Desfazer a desistência
+     * devolve o produto a "Vendido", desde que ele ainda não esteja em outro lote.
+     */
+    public function update(Request $request, string $award, BidderBans $bans): JsonResponse
     {
         $request->validate([
             'status' => ['sometimes', 'string', 'in:'.implode(',', array_column(AwardStatus::cases(), 'value'))],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'ban' => ['sometimes', 'boolean'],
         ], [], ['notes' => 'as observações']);
         $record = $this->find($award);
-        if ($request->has('status')) {
-            $record->status = AwardStatus::from($request->string('status')->value());
+        $before = $record->status;
+        $after = $request->has('status') ? AwardStatus::from($request->string('status')->value()) : $before;
+
+        $productChanged = DB::transaction(function () use ($record, $request, $before, $after): bool {
+            $changed = false;
+            if ($after !== $before && $after === AwardStatus::Withdrawn) {
+                $changed = $this->releaseProduct($record);
+            } elseif ($after !== $before && $before === AwardStatus::Withdrawn) {
+                $changed = $this->reclaimProduct($record);
+            }
+            $record->status = $after;
+            if ($request->has('notes')) {
+                $notes = $request->string('notes')->trim()->value();
+                $record->notes = $notes === '' ? null : $notes;
+            }
+            $record->save();
+
+            return $changed;
+        });
+
+        if ($after === AwardStatus::Withdrawn && $request->boolean('ban')) {
+            $bans->ban($record->bidder, self::WITHDRAWAL_BAN_REASON, $this->currentUser($request)->id);
         }
-        if ($request->has('notes')) {
-            $notes = $request->string('notes')->trim()->value();
-            $record->notes = $notes === '' ? null : $notes;
+        if ($productChanged) {
+            event(new StorefrontChanged($record->auctioneer_id));
         }
-        $record->save();
 
         return response()->json($this->present($record->load(['bidder', 'item.auction', 'item.product.photos', 'messages'])));
+    }
+
+    /** Desistência: o produto vendido volta a "Disponível". Devolve se mudou. */
+    private function releaseProduct(AwardRecord $award): bool
+    {
+        $product = $award->item->product;
+        if ($product === null || $product->status !== ProductStatus::Sold) {
+            return false;
+        }
+        $product->status = ProductStatus::Available;
+        $product->save();
+
+        return true;
+    }
+
+    /** Desfazer a desistência: o produto volta a "Vendido", se ainda não entrou em outro lote. */
+    private function reclaimProduct(AwardRecord $award): bool
+    {
+        $product = $award->item->product;
+        if ($product === null || $product->status === ProductStatus::Sold) {
+            return false;
+        }
+        if ($product->status !== ProductStatus::Available) {
+            abort(Problem::make(409, 'O produto já está em outro lote. Tire-o de lá antes de desfazer a desistência.'));
+        }
+        $product->status = ProductStatus::Sold;
+        $product->save();
+
+        return true;
     }
 
     /** Texto pronto (modelo da loja preenchido) para a tela de mensagem. */
@@ -122,8 +191,9 @@ final class AwardController
                 return;
             }
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Leilão', 'Data', 'Item', 'Posição', 'Arrematante', 'Apelido', 'CPF', 'E-mail', 'Telefone', 'Valor (R$)', 'Status', 'Observações'], ';', '"', '');
+            fputcsv($out, ['Leilão', 'Data', 'Item', 'Posição', 'Arrematante', 'Apelido', 'CPF', 'E-mail', 'Telefone', 'Valor (R$)', 'Taxa de quem arrematou (R$)', 'Total com a taxa (R$)', 'Status', 'Observações'], ';', '"', '');
             foreach ($awards as $a) {
+                $fee = $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at);
                 fputcsv($out, [
                     $a->item->auction->name,
                     $a->awarded_at->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i'),
@@ -135,6 +205,8 @@ final class AwardController
                     $a->bidder->email,
                     Phone::fromString($a->bidder->phone)->formatted(),
                     number_format($a->amount / 100, 2, ',', '.'),
+                    $fee === null ? '' : number_format($fee['fee_cents'] / 100, 2, ',', '.'),
+                    number_format(($fee['total_cents'] ?? $a->amount) / 100, 2, ',', '.'),
                     $a->status->label(),
                     $a->notes ?? '',
                 ], ';', '"', '');
@@ -170,14 +242,20 @@ final class AwardController
         return AwardRecord::query()->where('public_id', $publicId)->with(['bidder', 'item.auction'])->firstOrFail();
     }
 
-    /** @return array<string, mixed> */
-    private function present(AwardRecord $a): array
+    /**
+     * @param  list<int>|null  $banned  participantes bloqueados (a listagem busca de uma vez)
+     * @return array<string, mixed>
+     */
+    private function present(AwardRecord $a, ?array $banned = null): array
     {
+        $banned ??= self::bannedAmong([$a->bidder_id]);
         $photo = $a->item->product?->photos->first(fn (ProductPhotoRecord $p) => $p->status === 'ready');
 
         return [
             'id' => $a->public_id,
             'amount_cents' => $a->amount,
+            // Taxa repassada a quem arrematou (% + valor + total); nulo se o leiloeiro assume (D-59).
+            'fee' => $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at),
             'awarded_at' => AuctionItemResource::iso($a->awarded_at),
             'status' => $a->status->value,
             'status_label' => $a->status->label(),
@@ -196,9 +274,56 @@ final class AwardController
                 'email' => $a->bidder->email,
                 'phone' => Phone::fromString($a->bidder->phone)->formatted(),
                 'cpf_masked' => $a->bidder->cpf()->masked(),
+                'email_verified' => $a->bidder->hasVerifiedEmail(),
+                'banned' => in_array($a->bidder_id, $banned, true),
             ],
+            'runner_up' => $a->status === AwardStatus::Withdrawn ? self::runnerUp($a) : null,
             'messages' => $a->messages->map(fn (WinnerMessageRecord $m) => self::message_($m))->values(),
         ];
+    }
+
+    /**
+     * Segundo colocado: quem deu o maior lance válido no item, fora o desistente (a quem oferecer o
+     * item depois da desistência).
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function runnerUp(AwardRecord $a): ?array
+    {
+        $bid = DB::table('bids')
+            ->where('auction_item_id', $a->auction_item_id)
+            ->whereNull('voided_at')
+            ->where('bidder_id', '!=', $a->bidder_id)
+            ->orderByDesc('amount')->orderByDesc('id')
+            ->first(['bidder_id', 'amount', 'placed_at']);
+        $bidder = $bid === null ? null : BidderUser::query()->whereKey(Scalar::int($bid->bidder_id))->first();
+        if ($bid === null || $bidder === null) {
+            return null;
+        }
+        $phone = Phone::fromString($bidder->phone);
+
+        return [
+            'id' => $bidder->public_id,
+            'name' => $bidder->name,
+            'nickname' => $bidder->nickname,
+            'phone' => $phone->formatted(),
+            'whatsapp_url' => 'https://wa.me/'.$phone->whatsappNumber(),
+            'email' => $bidder->email,
+            'amount_cents' => Scalar::int($bid->amount),
+            'placed_at' => AuctionItemResource::iso(new \DateTimeImmutable(Scalar::string($bid->placed_at), new \DateTimeZone('UTC'))),
+            'banned' => self::bannedAmong([$bidder->id]) !== [],
+        ];
+    }
+
+    /**
+     * @param  list<int>  $bidderIds
+     * @return list<int>
+     */
+    private static function bannedAmong(array $bidderIds): array
+    {
+        return $bidderIds === [] ? [] : array_values(array_unique(Scalar::ints(
+            DB::table('bans')->whereIn('bidder_id', $bidderIds)->whereNull('lifted_at')->pluck('bidder_id'),
+        )));
     }
 
     /** @return array{id: string, body: string, channels: list<string>, sent_at: string|null} */

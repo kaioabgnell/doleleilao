@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Radio } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, Radio } from "lucide-react";
 import { Suspense } from "react";
 import { AuctionStatusBadge, ItemStatusBadge } from "@/components/auction/status-badges";
 import { Alert } from "@/components/ui/alert";
 import { buttonClass } from "@/components/ui/button-styles";
 import type { Auction, AuctionList, BillingSettings } from "@/lib/api-types";
 import { getMe, panelApi } from "@/lib/auctioneer";
+import { FeeLine } from "@/components/auction/fee-line";
 import { formatAuctionDate } from "@/lib/auction-time";
+import { quoteFee } from "@/lib/fee";
+import { itemNumberClass, itemNumberColumn } from "@/lib/item-number";
 import { formatCents } from "@/lib/money";
 import { AuctionForm } from "../auction-form";
 import { ClosedAuctionActions } from "./closed-auction-actions";
@@ -39,6 +42,10 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
   const auction = result.data;
   const editable = auction.status === "draft" || auction.status === "scheduled";
   const storeUrl = `/${me.auctioneer.slug}/leilao/${auction.slug}`;
+  const items = auction.items ?? [];
+  const sold = items.filter((i) => i.status === "closed_sold");
+  // Arrematações deste lote, em todos os status (aguardando contato, pago, entregue…).
+  const awardsHref = `/painel/arrematacoes?${new URLSearchParams({ lote: auction.id, status: "all" })}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,22 +91,67 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
         />
       ) : (
         <section className="flex flex-col gap-3 rounded-card border border-dl-line bg-dl-card p-4 sm:p-6">
-          <h2 className="font-brand text-lg font-bold text-dl-ink">Itens</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="font-brand text-lg font-bold text-dl-ink">Itens</h2>
+            {sold.length > 0 ? (
+              <p className="text-sm text-dl-ink-muted">
+                <span className="tabular">
+                  {sold.length} de {items.length} {sold.length === 1 ? "arrematado" : "arrematados"}
+                </span>
+                {" · "}
+                <Link href={awardsHref} className="font-semibold text-dl-copper underline-offset-4 hover:underline">
+                  Ver arrematações
+                </Link>
+              </p>
+            ) : null}
+          </div>
           <p className="text-sm text-dl-ink-muted">
             {auction.status === "cancelled" ? "Este lote foi cancelado." : "Depois de iniciado, o lote só muda pelos controles do pregão."}
           </p>
           {auction.status !== "cancelled" ? (
             <p className="text-sm text-dl-ink-muted">Taxa do leilão: {auction.settings.fee_payer === "bidder" ? "repassada ao vencedor" : "assumida por você"}.</p>
           ) : null}
-          <ol className="flex flex-col divide-y divide-dl-line">
-            {(auction.items ?? []).map((item) => (
-              <li key={item.id} className="flex items-center gap-3 py-3">
-                <span className="w-6 text-center font-semibold text-dl-ink-muted tabular">{item.position}</span>
-                <span className="min-w-0 flex-1 truncate font-medium text-dl-ink">{item.title}</span>
-                <span className="text-sm font-semibold text-dl-ink tabular">{item.current_price_cents ? formatCents(item.current_price_cents) : "—"}</span>
-                <ItemStatusBadge status={item.status} />
-              </li>
-            ))}
+          <ol className="flex flex-col divide-y divide-dl-line" style={itemNumberColumn(items)}>
+            {items.map((item) => {
+              const winner = item.status === "closed_sold" ? item.leader : null;
+              const soldFee = winner ? quoteFee(item.current_price_cents ?? 0, auction.fee) : null;
+              const row = (
+                <>
+                  <span className={`${itemNumberClass} leading-6 font-semibold text-dl-ink-muted`}>{item.position}</span>
+                  {/* Celular: valor, arrematante e status embaixo do nome, para o nome não ficar espremido. */}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="min-w-0 truncate leading-6 font-medium text-dl-ink sm:flex-1">{item.title}</span>
+                    <span className="flex flex-col items-start gap-0.5 sm:items-end">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+                      <span className="text-sm text-dl-ink-muted tabular">
+                        <span className="font-semibold text-dl-ink">{item.current_price_cents ? formatCents(item.current_price_cents) : "—"}</span>
+                        {winner ? <> · {winner.nickname}</> : null}
+                      </span>
+                      <ItemStatusBadge status={item.status} />
+                    </span>
+                    {soldFee ? <FeeLine fee={soldFee} tone="panel" label="" /> : null}
+                    </span>
+                  </div>
+                </>
+              );
+              return (
+                <li key={item.id}>
+                  {/* Item arrematado: atalho para a arrematação (contato, pagamento, entrega). */}
+                  {winner ? (
+                    <Link
+                      href={awardsHref}
+                      className="-mx-2 flex items-start gap-3 rounded-field px-2 py-3 transition-colors hover:bg-dl-page focus-visible:outline-2 focus-visible:outline-dl-copper sm:items-center"
+                      aria-label={`${item.title}: arrematado por ${winner.nickname} por ${formatCents(item.current_price_cents ?? 0)}. Ver na tela de arrematações`}
+                    >
+                      {row}
+                      <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-dl-ink-muted sm:mt-0" />
+                    </Link>
+                  ) : (
+                    <div className="flex items-start gap-3 py-3 sm:items-center">{row}</div>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}
