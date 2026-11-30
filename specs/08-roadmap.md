@@ -50,7 +50,7 @@ PM/PO em paralelo: logo oficial (até F7) · textos e termos (até F7) · 2 ou 3
 - [x] Logo provisória em SVG ([`refs/logo-provisoria/`](../refs/logo-provisoria/))
 - [x] **PM/PO:** domínio `doleleilao.com.br` registrado e hospedagem contratada: Hostinger compartilhada no lugar do VPS (D-64), DNS na Hostinger
 - [x] Deploy automático da `main` (D-64, [`infra/hostinger/`](../infra/hostinger/README.md)): CI verde → API por SSH + branch `producao` → site publicado pela Hostinger. CI também no MariaDB 11.8
-- [ ] Primeira instalação no servidor (API, banco, cron, secrets do deploy) e primeiro deploy no ar
+- [x] Primeira instalação no servidor (API, banco, cron, secrets do deploy) e primeiro deploy no ar (30/11/2026: doleleilao.com.br e api.doleleilao.com.br, data center no Brasil)
 - [ ] Staging, backup diário do banco e das fotos fora do servidor
 - [ ] VPS (nginx, PHP-FPM 8.4, MySQL 8.4 LTS, Redis, Supervisor) quando a carga pedir (Fase 8); a volta é só configuração
 - [x] CI (`.github/workflows/ci.yml`): web + tokens + API (MySQL 8.4 e Redis instalados direto na máquina do GitHub, sem container)

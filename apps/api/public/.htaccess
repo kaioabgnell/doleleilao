@@ -24,6 +24,10 @@
     RewriteRule ^ %1 [L,R=301]
 
     # Send Requests To Front Controller...
+    # Só pelo subdomínio da API: na Hostinger esta pasta fica dentro da do site (public_html/api), e
+    # doleleilao.com.br/api/... são rotas do Next.js, que seguem para ele.
+    RewriteCond %{HTTP_HOST} ^api\. [NC,OR]
+    RewriteCond %{HTTP_HOST} ^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]

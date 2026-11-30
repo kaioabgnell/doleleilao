@@ -105,6 +105,8 @@ ln -s ~/apps/doleleilao/apps/api/public ~/domains/doleleilao.com.br/public_html/
 
 No servidor use sempre o PHP 8.4 (`/opt/alt/php84/usr/bin/php`): o `php` padrão do terminal é 8.3. No site da API, quem escolhe o 8.4 é o `apps/api/public/.htaccess` (`AddHandler application/x-lsphp84`, só no LiteSpeed). Sem ele, o subdomínio roda no 8.3 da conta e a API responde 500.
 
+A pasta do subdomínio (`public_html/api`) fica **dentro** da pasta do site. Sem cuidado, `doleleilao.com.br/api/...` (login, painel, CEP, revalidação: rotas do Next.js) cairia no Laravel. Por isso o `.htaccess` da API só manda para o `index.php` os pedidos do host `api.*` (e `localhost`). Os outros não acham arquivo e seguem para o Next.js.
+
 O cron do hPanel pode rodar antes das migrations da primeira instalação: o relógio registra erros de "tabela não existe" até o banco ficar pronto. Depois disso, o log fica limpo.
 
 ## Limites desta hospedagem
