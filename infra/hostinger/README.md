@@ -10,7 +10,7 @@ Decisão em [D-64](../../specs/10-decisoes.md). O Dole Leilão roda num plano **
 | API (Laravel) | `api.doleleilao.com.br` (passa pela CDN da Hostinger) | Código em `~/apps/doleleilao` (clone do repositório). A pasta do subdomínio (`~/domains/doleleilao.com.br/public_html/api`) é um link para `apps/api/public` |
 | Banco | MariaDB 11.8 da Hostinger | Banco `uXXXXXXXXX_doleleilao`, usuário `uXXXXXXXXX_userdoleleilao` |
 | WebSocket | **Pusher** (cluster `sa1`, São Paulo) | Substitui o Reverb, que precisa de processo contínuo. O cliente do site é o mesmo (protocolo Pusher) |
-| Relógio dos leilões, fila, agendador | Cron do hPanel, a cada minuto | `infra/hostinger/cron.sh`: relógio e worker rodam 60 s cada e se encadeiam (`flock`), então nunca param |
+| Relógio dos leilões, fila, agendador | `infra/hostinger/supervisor.sh`, iniciado pelo cron do hPanel | O supervisor fica sempre ligado e relança cada processo assim que ele sai. O cron só o sobe de novo se ele morrer |
 | Cache, fila, sessão | Banco (cache e fila) e arquivo (sessão) | Não há Redis na hospedagem compartilhada |
 | Presença na loja (D-60) | Cache em arquivo (`PRESENCE_STORE=file`) | Fora do banco, como pede a D-60 |
 | Fotos | `apps/api/storage/app/public`, servidas em `api.doleleilao.com.br/storage` | Ficam fora do Git e sobrevivem aos deploys |
@@ -88,6 +88,15 @@ Um só, a cada minuto:
 ```
 * * * * * /bin/bash $HOME/apps/doleleilao/infra/hostinger/cron.sh
 ```
+
+Como o cron da Hostinger se comporta (medido em 30/11/2026): ele **não dispara de novo enquanto houver processo vivo da execução anterior**, mesmo desligado com `setsid`, e não mata processos longos. Por isso não dá para revezar processos de 60 s pelo cron: sobrava ~1 minuto sem relógio a cada volta. O desenho que funciona:
+
+- `cron.sh` sobe o `supervisor.sh` com trava (`flock -n`). Com ele vivo, o cron fica quieto;
+- o `supervisor.sh` mantém três laços: relógio (`auction:clock --max-seconds=600`), fila (`queue:work --max-time=600`) e agendador (`schedule-loop.sh`, que roda o `schedule:run` na virada de cada minuto). Cada processo sai depois de 10 min e é relançado em 1 s, já com o código do último deploy;
+- o `deploy.sh` pede para o relógio e o worker saírem na hora (SIGTERM / `queue:restart`), e o supervisor relança;
+- se o supervisor morrer, o cron o sobe de novo no minuto seguinte. Mudou o `supervisor.sh`? Encerre o atual (`pkill -f '[s]upervisor.sh'`) para o cron subir a versão nova.
+
+Para ver o que está rodando: `ps -eo etimes,args | grep -E '[s]upervisor|[a]rtisan'`.
 
 ## Primeira instalação da API (uma vez, por SSH)
 

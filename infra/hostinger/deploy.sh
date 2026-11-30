@@ -20,8 +20,10 @@ echo "==> API em $(git rev-parse --short HEAD)"
 
 "$PHP" artisan migrate --force
 "$PHP" artisan optimize
-# O relógio e o worker da fila recomeçam sozinhos a cada minuto (cron.sh); este sinal só encurta a espera.
+# Código novo no relógio e na fila já: o supervisor.sh (iniciado pelo cron) relança cada um em 1 s.
+# O relógio termina a volta em andamento (SIGTERM) e o worker termina o trabalho atual.
 "$PHP" artisan queue:restart
+pkill -TERM -u "$(id -un)" -f "^$PHP artisan auction:clock" || true
 
 APP_URL="$(grep -E '^APP_URL=' .env | tail -n 1 | cut -d= -f2- | tr -d '"')"
 echo "==> Saúde: $APP_URL/api/v1/health"
