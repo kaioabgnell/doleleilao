@@ -46,7 +46,9 @@ it('com 8 processos disputando o mesmo item, nenhum lance se perde e há 1 só l
         $bidders[] = $user->id;
     }
 
-    $env = ['APP_ENV' => 'testing', 'DB_DATABASE' => 'doleleilao_test', 'BROADCAST_CONNECTION' => 'null', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'array'];
+    // O mesmo banco deste processo (local: doleleilao_test; CI: testing).
+    $database = config()->string('database.connections.'.config()->string('database.default').'.database');
+    $env = ['APP_ENV' => 'testing', 'DB_DATABASE' => $database, 'BROADCAST_CONNECTION' => 'null', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'array'];
     $start = function (int $bidder, ?string $key = null) use ($item, $auth, $env): array {
         $proc = proc_open(
             array_values(array_filter([PHP_BINARY, __DIR__.'/bid-worker.php', $item, (string) $bidder, (string) $auth['user']->auctioneer_id, $key === null ? '15' : '3', $key])),
