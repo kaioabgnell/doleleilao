@@ -1,3 +1,8 @@
+# Hostinger (LiteSpeed, infra/hostinger/README.md): a API precisa do PHP 8.4, e o padrão da conta é 8.3.
+<IfModule LiteSpeed>
+    AddHandler application/x-lsphp84 .php
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

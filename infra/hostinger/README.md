@@ -103,7 +103,9 @@ mv ~/domains/doleleilao.com.br/public_html/api ~/domains/doleleilao.com.br/publi
 ln -s ~/apps/doleleilao/apps/api/public ~/domains/doleleilao.com.br/public_html/api
 ```
 
-No servidor use sempre o PHP 8.4 (`/opt/alt/php84/usr/bin/php`): o `php` padrão do terminal é 8.3.
+No servidor use sempre o PHP 8.4 (`/opt/alt/php84/usr/bin/php`): o `php` padrão do terminal é 8.3. No site da API, quem escolhe o 8.4 é o `apps/api/public/.htaccess` (`AddHandler application/x-lsphp84`, só no LiteSpeed). Sem ele, o subdomínio roda no 8.3 da conta e a API responde 500.
+
+O cron do hPanel pode rodar antes das migrations da primeira instalação: o relógio registra erros de "tabela não existe" até o banco ficar pronto. Depois disso, o log fica limpo.
 
 ## Limites desta hospedagem
 
