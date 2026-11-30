@@ -50,8 +50,10 @@ export function ProductGallery({ photos, title, thumbs = "below", autoplayMs, ar
 
   return (
     <div className={`flex flex-col gap-3 ${thumbs === "side" ? "@5xl:flex-row-reverse" : ""}`}>
+      {/* Só cresce na largura (miniaturas ao lado). Na coluna, crescer empurraria as miniaturas para longe da foto
+          quando a galeria estica até a altura de um texto longo ao lado. */}
       <div
-        className="relative min-w-0 flex-1"
+        className={`relative min-w-0 ${thumbs === "side" ? "@5xl:flex-1" : ""}`}
         aria-roledescription={carousel ? "carrossel" : undefined}
         aria-label={carousel ? `Fotos de ${title}` : undefined}
         onMouseEnter={() => setHovering(true)}
