@@ -253,7 +253,7 @@ function ProductFormFields({ product, categories, onCreated }: { product: Produc
       <Section title="Valores" description="O lance precisa ser pelo menos o lance atual + o incremento.">
         <div className="grid gap-4 sm:grid-cols-2">
           <MoneyField id="starting_price_cents" label="Valor inicial do lance" value={starting} onChange={setStarting} error={err("starting_price_cents")} />
-          <MoneyField id="reference_price_cents" label="Valor do produto (opcional)" hint="Referência para o cliente." value={reference} onChange={setReference} error={err("reference_price_cents")} />
+          <MoneyField id="reference_price_cents" label="Valor do produto (opcional)" hint="Aparece na sua página e no leilão como valor médio de mercado." value={reference} onChange={setReference} error={err("reference_price_cents")} />
         </div>
         <MoneyField id="increment_cents" label="Incremento" hint="Quanto cada lance sobe, no mínimo. Mínimo R$ 1,00." value={increment} onChange={setIncrement} error={err("increment_cents")} />
         <div className="-mt-2 flex flex-wrap gap-2" aria-label="Sugestões de incremento">

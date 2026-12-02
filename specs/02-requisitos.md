@@ -48,7 +48,7 @@ Depois do primeiro cadastro, o topo do dashboard mostra a seção **"Comece seu 
 
 | ID | Requisito | CA principais |
 |---|---|---|
-| RF-C01 | Cadastro de produto: título, descrição, categoria, fotos (várias), link de vídeo do YouTube, **valor do produto** (referência), **valor inicial do lance**, **valor de incremento** | O **incremento é um campo livre em reais**, com máscara de moeda (ex.: R$ 100,00, R$ 200,00, R$ 500,00) e mínimo de R$ 1,00. O valor inicial precisa ser > 0 (D-24) |
+| RF-C01 | Cadastro de produto: título, descrição, categoria, fotos (várias), link de vídeo do YouTube, **valor do produto** (opcional; aparece na loja e no leilão como "valor médio de mercado", T-41), **valor inicial do lance**, **valor de incremento** | O **incremento é um campo livre em reais**, com máscara de moeda (ex.: R$ 100,00, R$ 200,00, R$ 500,00) e mínimo de R$ 1,00. O valor inicial precisa ser > 0 (D-24) |
 | RF-C02 | Upload de imagens com geração automática de tamanhos (thumb, card, zoom) em WebP/AVIF | No máximo 10 imagens por produto, com 10 MB cada |
 | RF-C03 | Vídeo do produto **somente por link do YouTube** | A plataforma armazena só fotos. Ao colar o link, o sistema valida e extrai o ID do vídeo. O player só carrega quando a pessoa toca (fachada leve) (D-26) |
 | RF-C04 | **Contagem de visualizações** por produto | Conta uma visualização por pessoa (sessão ou usuário) a cada 30 min. O número aparece no painel |

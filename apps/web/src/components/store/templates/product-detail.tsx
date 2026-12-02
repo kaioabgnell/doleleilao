@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProductGallery } from "@/components/store/product-gallery";
+import { ProductGallery, StackedGallery } from "@/components/store/product-gallery";
 import { YouTubeFacade } from "@/components/store/youtube-facade";
 import type { Product } from "@/lib/api-types";
 import { formatCents } from "@/lib/money";
@@ -34,6 +34,16 @@ function Crumbs({ slug, product }: { slug: string; product: Product }) {
         </>
       ) : null}
     </nav>
+  );
+}
+
+/** "Valor do produto" do cadastro, mostrado como valor médio de mercado só quando preenchido. */
+function MarketValue({ product, className }: { product: Product; className: string }) {
+  if (!product.reference_price_cents) return null;
+  return (
+    <span className={className}>
+      Valor médio de mercado <span className="font-medium text-store-text tabular">{formatCents(product.reference_price_cents)}</span>
+    </span>
   );
 }
 
@@ -80,8 +90,8 @@ function WatchesDetail({ slug, product, favorite, views, notice }: DetailProps) 
               <span className="text-4xl font-semibold tabular">{formatCents(product.starting_price_cents)}</span>
               <span className="text-sm text-store-text-muted">
                 Incremento <span className="text-store-text tabular">{formatCents(product.increment_cents)}</span>
-                {product.reference_price_cents ? <> · referência <span className="text-store-text tabular">{formatCents(product.reference_price_cents)}</span></> : null}
               </span>
+              <MarketValue product={product} className="text-sm text-store-text-muted" />
             </div>
             {notice}
             {product.attributes.length > 0 ? (
@@ -109,23 +119,12 @@ function WatchesDetail({ slug, product, favorite, views, notice }: DetailProps) 
 
 /* Roupa: fotos grandes empilhadas, informações fixas ao lado, ficha curta junto do título. */
 function FashionDetail({ slug, product, favorite, views, notice }: DetailProps) {
-  const photos = product.photos.filter((p) => p.status === "ready" && p.zoom.webp);
   return (
     <main className="pb-20">
       <Wrap wide className="flex flex-col gap-4 pt-2">
         <Crumbs slug={slug} product={product} />
         <div className="grid gap-8 @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @5xl:gap-12">
-          <ul aria-label="Fotos" className="-mx-4 flex snap-x snap-mandatory gap-1 overflow-x-auto [scrollbar-width:none] @3xl:mx-0 @5xl:grid @5xl:grid-cols-2 @5xl:overflow-visible">
-            {photos.length === 0 ? <li className="aspect-[4/5] w-full bg-store-surface" /> : null}
-            {photos.map((p, i) => (
-              <li key={p.id} className={`w-[85%] shrink-0 snap-start @3xl:w-[60%] @5xl:w-auto ${i === 0 && photos.length > 2 ? "@5xl:col-span-2" : ""}`}>
-                <picture>
-                  {p.zoom.avif ? <source type="image/avif" srcSet={p.zoom.avif} /> : null}
-                  <img src={p.zoom.webp!} alt={`${product.title}, foto ${i + 1} de ${photos.length}`} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} className="aspect-[4/5] w-full bg-store-surface object-cover" />
-                </picture>
-              </li>
-            ))}
-          </ul>
+          <StackedGallery photos={product.photos} title={product.title} />
           <div className="flex flex-col gap-6 @5xl:sticky @5xl:top-28 @5xl:self-start">
             <div className="flex flex-col gap-3">
               <div className="flex items-start justify-between gap-4">
@@ -144,12 +143,15 @@ function FashionDetail({ slug, product, favorite, views, notice }: DetailProps) 
               ) : null}
               <StatusTag status={product.status} className="w-fit px-3 py-1 text-xs" />
             </div>
-            <p className="flex flex-col gap-1 @xl:flex-row @xl:items-baseline @xl:gap-3">
-              <span className="text-3xl font-bold tabular">{formatCents(product.starting_price_cents)}</span>
-              <span className="text-sm text-store-text-muted">
-                lance inicial · incremento <span className="tabular">{formatCents(product.increment_cents)}</span>
-              </span>
-            </p>
+            <div className="flex flex-col gap-1">
+              <p className="flex flex-col gap-1 @xl:flex-row @xl:items-baseline @xl:gap-3">
+                <span className="text-3xl font-bold tabular">{formatCents(product.starting_price_cents)}</span>
+                <span className="text-sm text-store-text-muted">
+                  lance inicial · incremento <span className="tabular">{formatCents(product.increment_cents)}</span>
+                </span>
+              </p>
+              <MarketValue product={product} className="text-sm text-store-text-muted" />
+            </div>
             {notice}
             <Description product={product} title="Sobre a peça" />
             {product.attributes.length > 4 ? (
@@ -192,14 +194,16 @@ function ElectronicsDetail({ slug, product, favorite, views, notice }: DetailPro
                 <dt className="text-xs text-store-text-muted">Lance inicial</dt>
                 <dd className="text-3xl font-bold tabular">{formatCents(product.starting_price_cents)}</dd>
               </div>
-              <div className="rounded-field bg-store-bg p-3">
+              <div className={`rounded-field bg-store-bg p-3 ${product.reference_price_cents ? "" : "col-span-2"}`}>
                 <dt className="text-xs text-store-text-muted">Incremento</dt>
                 <dd className="font-semibold tabular">{formatCents(product.increment_cents)}</dd>
               </div>
-              <div className="rounded-field bg-store-bg p-3">
-                <dt className="text-xs text-store-text-muted">Referência</dt>
-                <dd className="font-semibold tabular">{product.reference_price_cents ? formatCents(product.reference_price_cents) : "—"}</dd>
-              </div>
+              {product.reference_price_cents ? (
+                <div className="rounded-field bg-store-bg p-3">
+                  <dt className="text-xs text-store-text-muted">Valor médio de mercado</dt>
+                  <dd className="font-semibold tabular">{formatCents(product.reference_price_cents)}</dd>
+                </div>
+              ) : null}
             </dl>
             {notice}
             {views}

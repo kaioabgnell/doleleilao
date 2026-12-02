@@ -540,6 +540,11 @@ function BeforeStart({
                   <span className="mt-auto text-sm text-store-text-muted">
                     Lance inicial <strong className="text-store-text tabular">{formatCents(item.starting_price_cents)}</strong>
                   </span>
+                  {item.product?.reference_price_cents ? (
+                    <span className="text-sm text-store-text-muted">
+                      Valor médio de mercado <strong className="text-store-text tabular">{formatCents(item.product.reference_price_cents)}</strong>
+                    </span>
+                  ) : null}
                   {item.product ? (
                     <Link href={`/${slug}/produto/${item.product.slug}`} className="text-sm font-medium text-store-link underline-offset-4 hover:underline">
                       Ver detalhes
@@ -752,6 +757,12 @@ function LiveItem({
             <dt className="text-xs text-store-text-muted">Incremento</dt>
             <dd className="font-semibold tabular">{formatCents(item.increment_cents)}</dd>
           </div>
+          {product?.reference_price_cents ? (
+            <div className="col-span-2 rounded-field border border-store-border bg-store-surface px-3 py-2.5">
+              <dt className="text-xs text-store-text-muted">Valor médio de mercado</dt>
+              <dd className="font-semibold tabular">{formatCents(product.reference_price_cents)}</dd>
+            </div>
+          ) : null}
         </dl>
         {fee ? <FeeNotice fee={fee} item={item} /> : null}
         {product?.description ? <p className="text-sm leading-relaxed whitespace-pre-line text-store-text-muted">{product.description}</p> : null}

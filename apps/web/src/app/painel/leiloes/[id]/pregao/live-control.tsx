@@ -441,6 +441,11 @@ function CurrentItem({
         </div>
         <p className="basis-full text-sm text-dl-ink-muted tabular">
           Próximo lance mínimo <strong className="text-dl-ink">{formatCents(item.next_minimum_cents)}</strong> · {item.bids_count} {item.bids_count === 1 ? "lance" : "lances"}
+          {item.product?.reference_price_cents ? (
+            <>
+              {" · "}valor médio de mercado <strong className="text-dl-ink">{formatCents(item.product.reference_price_cents)}</strong>
+            </>
+          ) : null}
         </p>
       </div>
 
