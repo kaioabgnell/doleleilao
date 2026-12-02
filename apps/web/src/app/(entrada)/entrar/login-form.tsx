@@ -43,7 +43,7 @@ export function LoginForm({ voltar }: { voltar: string }) {
         Esqueci minha senha
       </Link>
       <SubmitButton pendingLabel="Entrando…" className={submitMotion}>
-        Entrar no painel
+        Entrar
         <ArrowRight aria-hidden className="size-4 transition-transform duration-150 ease-ui group-hover:translate-x-[3px]" />
       </SubmitButton>
     </form>

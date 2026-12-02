@@ -38,8 +38,8 @@ final readonly class Notification
 
     public static function storeLive(Recipient $to, string $storeAddress): self
     {
-        return new self($to, NotificationKind::StoreLive, 'Sua loja está no ar',
-            "Compartilhe o link com seus clientes: {$storeAddress}.", '/painel', 'store_live:'.$to->key());
+        return new self($to, NotificationKind::StoreLive, 'Sua página de leilões está no ar',
+            "Compartilhe o link com seus contatos, grupos e seguidores: {$storeAddress}.", '/painel', 'store_live:'.$to->key());
     }
 
     public static function auctionTomorrow(Recipient $to, AuctionRef $auction): self

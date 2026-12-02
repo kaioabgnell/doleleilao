@@ -21,7 +21,7 @@ export function ConsignmentInbox({ items }: { items: Consignment[] }) {
       <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-dl-line bg-dl-card px-6 py-12 text-center">
         <Inbox aria-hidden className="size-8 text-dl-copper-icon" />
         <p className="font-semibold text-dl-ink">Nenhum pedido por enquanto</p>
-        <p className="max-w-sm text-sm text-dl-ink-muted">Quando alguém usar o “Quer leiloar algo seu?” da sua loja, o pedido aparece aqui e no sino.</p>
+        <p className="max-w-sm text-sm text-dl-ink-muted">Quando alguém usar o “Quer leiloar algo seu?” da sua página, o pedido aparece aqui e no sino.</p>
       </div>
     );
   }
@@ -33,7 +33,7 @@ export function ConsignmentInbox({ items }: { items: Consignment[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold text-dl-ink">{item.name}</p>
             {item.status === "new" ? <span className="rounded-full bg-dl-copper px-2 py-0.5 text-xs font-semibold text-white">Novo</span> : null}
-            {item.from_bidder ? <span className="rounded-full bg-dl-page px-2 py-0.5 text-xs text-dl-ink-muted">Participante da loja</span> : null}
+            {item.from_bidder ? <span className="rounded-full bg-dl-page px-2 py-0.5 text-xs text-dl-ink-muted">Tem conta na sua página</span> : null}
             <time dateTime={item.created_at} className="ml-auto text-xs text-dl-ink-muted">{when.format(new Date(item.created_at))}</time>
           </div>
           <p className="text-sm whitespace-pre-line text-dl-ink">{item.description}</p>

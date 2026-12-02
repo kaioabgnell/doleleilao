@@ -21,7 +21,7 @@ final readonly class StoreTheme
     public static function defaultsFor(string $template, ThemeCatalog $catalog): self
     {
         if (! $catalog->hasTemplate($template)) {
-            throw new InvalidStoreTheme('template', 'Modelo de loja inválido.');
+            throw new InvalidStoreTheme('template', 'Modelo de página inválido.');
         }
         $d = $catalog->defaultsOf($template);
 
@@ -37,7 +37,7 @@ final readonly class StoreTheme
         ThemeCatalog $catalog,
     ): self {
         if (! $catalog->hasTemplate($template)) {
-            throw new InvalidStoreTheme('template', 'Modelo de loja inválido.');
+            throw new InvalidStoreTheme('template', 'Modelo de página inválido.');
         }
         if (! $catalog->hasBackground($background)) {
             throw new InvalidStoreTheme('background', 'Fundo inválido.');
@@ -67,7 +67,7 @@ final readonly class StoreTheme
     public function switchTemplate(string $template, ThemeCatalog $catalog): self
     {
         if (! $catalog->hasTemplate($template)) {
-            throw new InvalidStoreTheme('template', 'Modelo de loja inválido.');
+            throw new InvalidStoreTheme('template', 'Modelo de página inválido.');
         }
         $background = in_array($this->background, $catalog->backgroundsOf($template), true)
             ? $this->background

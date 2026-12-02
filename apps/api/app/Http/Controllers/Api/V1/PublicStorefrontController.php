@@ -11,6 +11,7 @@ use App\Http\Resources\BannerResource;
 use App\Http\Resources\CategoryResource;
 use DoleLeilao\Shared\Domain\Clock;
 use DoleLeilao\Shared\Domain\Phone;
+use DoleLeilao\Shared\Infrastructure\Media\ImageProcessor;
 use DoleLeilao\Shared\Infrastructure\Media\MediaStorage;
 use DoleLeilao\Shared\Infrastructure\Tenancy\CurrentTenant;
 use DoleLeilao\Storefront\Infrastructure\Eloquent\BannerRecord;
@@ -19,6 +20,7 @@ use DoleLeilao\Storefront\Infrastructure\EloquentStorefrontRepository;
 use DoleLeilao\Storefront\Infrastructure\StorefrontResolver;
 use DoleLeilao\Storefront\Infrastructure\StoreTermsRepository;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 
 /**
  * GET /api/v1/storefronts/{slug}: o que a loja pública precisa (RF-E01): tema, logo, contato,
@@ -42,6 +44,26 @@ final class PublicStorefrontController
                 'missing' => null,
             },
         ]);
+    }
+
+    /**
+     * GET /api/v1/storefronts/{slug}/logo.png: a logo enviada (guardada em WebP) regravada em PNG. O site
+     * usa na prévia do link da loja no WhatsApp, porque o gerador da imagem dele não desenha WebP.
+     * Logo em SVG o site usa direto, então aqui só existe para logo de imagem.
+     */
+    public function logo(string $slug, StorefrontResolver $resolver, MediaStorage $media, ImageProcessor $images): Response
+    {
+        $resolved = $resolver->resolve($slug);
+        if ($resolved['state'] === 'moved') {
+            return response('', 301, ['Location' => "/api/v1/storefronts/{$resolved['slug']}/logo.png"]);
+        }
+        $settings = $resolved['state'] === 'live' ? $resolved['auctioneer']->storefront : null;
+        $png = $settings !== null && $settings->logo_kind === 'webp' ? $images->toPng((string) $media->read($settings->logo_path)) : null;
+        if ($png === null) {
+            return response('', 404);
+        }
+
+        return response($png, 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     /** GET /api/v1/storefronts/{slug}/terms: termos de uso da loja, com os dados da loja preenchidos. */

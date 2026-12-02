@@ -95,7 +95,7 @@ it('não deixa repetir documento, e-mail nem endereço da loja (RF-A01, RF-A02)'
 
     $this->postJson('/api/v1/auctioneers', auctioneerPayload(['email' => 'MARIA@leiloessilva.com.br']))
         ->assertUnprocessable()
-        ->assertJsonPath('errors.document.0', 'Este CNPJ já tem uma loja cadastrada.')
+        ->assertJsonPath('errors.document.0', 'Este CNPJ já tem uma conta cadastrada.')
         ->assertJsonPath('errors.email.0', 'Este e-mail já está cadastrado. Entre com ele ou recupere a senha.')
         ->assertJsonPath('errors.slug.0', 'Este endereço já está em uso. Escolha outro.');
 });
@@ -105,7 +105,7 @@ it('o mesmo documento com outra máscara continua sendo o mesmo', function () {
 
     $this->postJson('/api/v1/auctioneers', auctioneerPayload([
         'document_type' => 'cpf', 'document' => '52998224725', 'email' => 'outra@ex.com', 'slug' => 'outra-loja',
-    ]))->assertUnprocessable()->assertJsonPath('errors.document.0', 'Este CPF já tem uma loja cadastrada.');
+    ]))->assertUnprocessable()->assertJsonPath('errors.document.0', 'Este CPF já tem uma conta cadastrada.');
 });
 
 it('limita os cadastros por IP', function () {

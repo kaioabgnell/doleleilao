@@ -66,20 +66,20 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
             {auction.status !== "draft" && auction.status !== "cancelled" && auction.visible_in_store !== false ? (
               <a href={storeUrl} target="_blank" rel="noopener" className={buttonClass("secondary")}>
                 <ExternalLink aria-hidden className="size-4" />
-                Ver na loja
+                Ver na página
               </a>
             ) : null}
             {auction.status === "scheduled" || auction.status === "live" || auction.status === "finished" ? (
               <Link href={`/painel/leiloes/${auction.id}/pregao`} className={buttonClass("primary")}>
                 <Radio aria-hidden className="size-4" />
-                {auction.status === "finished" ? "Ver resultado" : "Abrir pregão"}
+                {auction.status === "finished" ? "Ver resultado" : "Conduzir ao vivo"}
               </Link>
             ) : null}
           </div>
         </div>
       </div>
 
-      {query.agendado ? <Alert tone="success" title="Lote agendado! Ele já aparece na sua loja." /> : null}
+      {query.agendado ? <Alert tone="success" title="Lote agendado! Ele já aparece na sua página." /> : null}
       {query.capa === "erro" ? <Alert tone="error" title="Lote salvo, mas a capa não subiu. Escolha a imagem de novo e salve." /> : null}
 
       {editable ? (
@@ -106,7 +106,7 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
             ) : null}
           </div>
           <p className="text-sm text-dl-ink-muted">
-            {auction.status === "cancelled" ? "Este lote foi cancelado." : "Depois de iniciado, o lote só muda pelos controles do pregão."}
+            {auction.status === "cancelled" ? "Este lote foi cancelado." : "Depois de iniciado, o lote só muda pelos controles do leilão ao vivo."}
           </p>
           {auction.status !== "cancelled" ? (
             <p className="text-sm text-dl-ink-muted">Taxa do leilão: {auction.settings.fee_payer === "bidder" ? "repassada ao vencedor" : "assumida por você"}.</p>

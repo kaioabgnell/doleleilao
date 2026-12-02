@@ -35,7 +35,7 @@ final class BannerController
     {
         $request->validate($this->rules(creating: true));
         if (BannerRecord::query()->count() >= BannerRecord::MAX_PER_STORE) {
-            return Problem::validation(['image_mobile' => ['Sua loja já tem o máximo de '.BannerRecord::MAX_PER_STORE.' banners.']]);
+            return Problem::validation(['image_mobile' => ['Você já tem o máximo de '.BannerRecord::MAX_PER_STORE.' banners.']]);
         }
         $schedule = new BannerSchedule($this->date($request, 'starts_at'), $this->date($request, 'ends_at'));
         $max = BannerRecord::query()->max('position');

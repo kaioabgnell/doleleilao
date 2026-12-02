@@ -31,7 +31,7 @@ export function LiveShowcase() {
           <div className="flex items-center justify-between gap-4">
             <p className="flex animate-rise items-center gap-2.5 font-code text-[12px] tracking-[0.14em] text-dl-on-stage-muted uppercase [animation-delay:120ms]">
               <LiveDot className="bg-dl-lime" />
-              Pregão ao vivo
+              Leilão ao vivo
             </p>
             {reduced ? null : (
               <button
@@ -48,7 +48,7 @@ export function LiveShowcase() {
             )}
           </div>
           <h2 id="palco-h" className="mt-4 max-w-[20ch] animate-rise text-[clamp(1.75rem,1.1rem+1.6vw,2.5rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance [animation-delay:180ms]">
-            O pregão ao vivo, do primeiro lance à arrematação
+            O leilão ao vivo, do primeiro lance ao vendido
           </h2>
           <p className="mt-3 max-w-[52ch] animate-rise text-[15px] leading-relaxed text-dl-on-stage-muted [animation-delay:240ms]">
             Lances em tempo real, lance automático, prorrogação nos últimos segundos e o vencedor avisado na hora.
@@ -58,7 +58,7 @@ export function LiveShowcase() {
         <div className="@container relative flex min-h-0 flex-1 flex-col px-4 pt-6 pb-6 sm:px-10 sm:pb-10">
           <div
             role="img"
-            aria-label="Demonstração do pregão: uma participante dá lance pelo celular, o tempo do item é prorrogado, o lance automático cobre e depois é superado, o leiloeiro encerra a venda pelo painel, o celular mostra Dole 1, 2, 3 e Você é o ganhador, e o sino avisa a arrematação."
+            aria-label="Demonstração do leilão: uma participante dá lance pelo celular, o tempo do item é prorrogado, o lance automático cobre e depois é superado, quem anuncia encerra a venda pelo painel, o celular mostra Dole 1, 2, 3 e Você é o ganhador, e o sino avisa a arrematação."
             className="relative aspect-[400/440] w-full transition-opacity duration-300 @min-[600px]:aspect-[760/600] lg:aspect-auto lg:min-h-[320px] lg:flex-1"
             style={{ opacity: dim ? 0.5 : 1 }}
           >

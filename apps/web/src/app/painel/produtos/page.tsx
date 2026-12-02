@@ -23,7 +23,7 @@ export default function ProductsPage(props: PageProps<"/painel/produtos">) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-brand text-2xl font-bold text-dl-ink sm:text-3xl">Produtos</h1>
-          <p className="mt-1 text-dl-ink-muted">Seu catálogo. Os disponíveis aparecem na loja e podem entrar num leilão.</p>
+          <p className="mt-1 text-dl-ink-muted">Seu catálogo. Os disponíveis aparecem na sua página e podem entrar num leilão.</p>
         </div>
         <Link href="/painel/produtos/novo" className={buttonClass("primary")}>
           <Plus aria-hidden className="size-5" />
@@ -82,7 +82,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/painel/produtos">,
           <Package aria-hidden className="size-8 text-dl-copper-icon" />
           <p className="font-semibold text-dl-ink">{q || status ? "Nenhum produto encontrado" : "Nenhum produto ainda"}</p>
           <p className="max-w-sm text-sm text-dl-ink-muted">
-            Cadastre fotos, valor inicial e incremento. Com pelo menos 1 foto, o produto pode ficar disponível na loja.
+            Cadastre fotos, valor inicial e quanto sobe cada lance. Com pelo menos 1 foto, o produto pode ficar disponível na sua página.
           </p>
           {!q && !status ? (
             <Link href="/painel/produtos/novo" className={buttonClass("primary", "mt-2")}>

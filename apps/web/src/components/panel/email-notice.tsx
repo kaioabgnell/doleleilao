@@ -11,7 +11,7 @@ export function EmailNotice({ email }: { email: string }) {
   return (
     <section className="flex flex-col gap-3 rounded-card border border-dl-line bg-dl-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="text-sm">
-        <p className="font-semibold text-dl-ink">Confirme seu e-mail para a loja entrar no ar</p>
+        <p className="font-semibold text-dl-ink">Confirme seu e-mail para sua página entrar no ar</p>
         <p className="mt-0.5 text-dl-ink-muted" aria-live="polite">
           {state.success ?? state.message ?? `Mandamos um link para ${email}.`}
         </p>

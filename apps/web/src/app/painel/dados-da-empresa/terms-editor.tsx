@@ -43,7 +43,7 @@ export function TermsEditor({ initial, slug, storeName }: { initial: StoreTermsS
     }
     setSaved(result.data);
     setText(result.data.terms);
-    setMessage({ tone: "success", text: "reset" in body ? "Texto padrão restaurado. Já está valendo na loja." : "Termos salvos. Já estão valendo na loja." });
+    setMessage({ tone: "success", text: "reset" in body ? "Texto padrão restaurado. Já está valendo na sua página." : "Termos salvos. Já estão valendo na sua página." });
   }
 
   async function restore() {
@@ -78,12 +78,12 @@ export function TermsEditor({ initial, slug, storeName }: { initial: StoreTermsS
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-dl-ink-muted">
-          {saved.is_default ? "Usando o texto padrão do Dole Leilão." : "Texto personalizado da loja."}
+          {saved.is_default ? "Usando o texto padrão do Dole Leilão." : "Usando o seu texto personalizado."}
           {saved.updated_at ? ` Última alteração em ${dateTime.format(new Date(saved.updated_at))}.` : ""}
         </p>
         <a href={`/${slug}/termos`} target="_blank" rel="noopener" className={buttonClass("secondary")}>
           <ExternalLink aria-hidden className="size-4" />
-          Ver na loja
+          Ver na página
         </a>
       </div>
 
@@ -130,7 +130,7 @@ export function TermsEditor({ initial, slug, storeName }: { initial: StoreTermsS
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-dl-ink">Inserir dado da loja</p>
+            <p className="text-sm font-medium text-dl-ink">Inserir seus dados</p>
             <div className="flex flex-wrap gap-2">
               {saved.fields.map((f) => (
                 <button key={f.key} type="button" onClick={() => insertField(f.key)} className="min-h-9 rounded-full border border-dl-line px-3 text-sm text-dl-ink hover:border-dl-copper hover:text-dl-copper focus-visible:outline-2 focus-visible:outline-dl-copper">

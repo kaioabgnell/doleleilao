@@ -27,7 +27,7 @@ final class StoreTermsController
     {
         $request->validate(
             ['reset' => ['sometimes', 'boolean'], 'terms' => ['exclude_if:reset,true', 'required', 'string']],
-            ['terms.required' => 'Escreva os termos da loja.'],
+            ['terms.required' => 'Escreva os termos da sua página.'],
         );
         $auctioneerId = $this->currentUser($request)->auctioneer_id;
         $this->terms->save($auctioneerId, $request->boolean('reset') ? null : $request->string('terms')->value());

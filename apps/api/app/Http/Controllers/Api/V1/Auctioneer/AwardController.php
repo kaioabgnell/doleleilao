@@ -191,7 +191,7 @@ final class AwardController
                 return;
             }
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Leilão', 'Data', 'Item', 'Posição', 'Arrematante', 'Apelido', 'CPF', 'E-mail', 'Telefone', 'Valor (R$)', 'Taxa de quem arrematou (R$)', 'Total com a taxa (R$)', 'Status', 'Observações'], ';', '"', '');
+            fputcsv($out, ['Leilão', 'Data', 'Item', 'Posição', 'Comprador', 'Apelido', 'CPF', 'E-mail', 'Telefone', 'Valor (R$)', 'Taxa de quem arrematou (R$)', 'Total com a taxa (R$)', 'Status', 'Observações'], ';', '"', '');
             foreach ($awards as $a) {
                 $fee = $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at);
                 fputcsv($out, [

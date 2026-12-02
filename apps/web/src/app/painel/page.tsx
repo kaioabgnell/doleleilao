@@ -224,14 +224,14 @@ function StoreCard({ storefront, emailVerified }: { storefront: Storefront; emai
   const reason = !emailVerified
     ? "Ela entra no ar quando você confirmar o e-mail."
     : !storefront.template
-      ? "Ela entra no ar quando você escolher o modelo da loja."
+      ? "Ela entra no ar quando você escolher o modelo da página."
       : null;
 
   return (
     <section aria-labelledby="store-title" className="rounded-card border border-dl-line bg-dl-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="store-title" className="font-brand text-lg font-bold text-dl-ink">
-          Sua loja
+          Sua página de leilões
         </h2>
         {storefront.is_public ? (
           <span className="flex items-center gap-2 rounded-full bg-state-winning/10 px-2.5 py-0.5 text-xs font-semibold text-state-winning">
@@ -250,8 +250,8 @@ function StoreCard({ storefront, emailVerified }: { storefront: Storefront; emai
           href={storefront.store_url}
           target="_blank"
           rel="noreferrer"
-          aria-label="Abrir a loja em uma nova aba"
-          title="Abrir a loja em uma nova aba"
+          aria-label="Abrir sua página em uma nova aba"
+          title="Abrir sua página em uma nova aba"
           className="ml-auto flex size-11 items-center justify-center rounded-field border border-dl-line text-dl-ink-muted hover:border-dl-copper hover:text-dl-copper focus-visible:outline-2 focus-visible:outline-dl-copper"
         >
           <ExternalLink aria-hidden className="size-5" />

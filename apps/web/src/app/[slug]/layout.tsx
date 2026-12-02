@@ -2,19 +2,13 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import {
-  resolveStoreTheme,
-  type BackgroundKey,
-  type StoreColorKey,
-  type StoreFontKey,
-  type TemplateKey,
-} from "@doleleilao/design-tokens";
 import { EmailConfirmBanner } from "@/components/store/email-confirm-banner";
 import { LiveAuctionBar } from "@/components/store/live-auction-bar";
 import { PresenceBeacon } from "@/components/store/presence-beacon";
 import { StoreFooter } from "@/components/store/store-footer";
 import { StoreHeader } from "@/components/store/store-header";
 import { getAuctions } from "@/lib/auctions";
+import { storeThemeVars } from "@/lib/store-theme";
 import { getStorefront } from "@/lib/storefront";
 
 export async function generateMetadata({ params }: LayoutProps<"/[slug]">): Promise<Metadata> {
@@ -25,6 +19,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[slug]">): Prom
   return {
     title: { default: `${name} · Leilões online`, template: `%s · ${name}` },
     description: `Leilões online de ${name}, com lances ao vivo.`,
+    // A imagem vem de ./opengraph-image.tsx (logo da loja ou, sem logo, a da Dole Leilão).
+    // Sem canonical aqui: as páginas filhas herdariam o endereço da home da loja.
+    openGraph: { type: "website", locale: "pt_BR", siteName: name },
   };
 }
 
@@ -51,13 +48,7 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
   const { storefront } = lookup;
   // Leilão ao vivo agora: a barra fixa no rodapé (a lista vem do cache da loja, descartado ao começar e encerrar).
   const live = (await getAuctions(storefront.slug, "upcoming")).find((a) => a.status === "live");
-  const vars = resolveStoreTheme({
-    template: storefront.theme.template as TemplateKey,
-    primary: storefront.theme.primary_color as StoreColorKey,
-    accent: storefront.theme.accent_color as StoreColorKey,
-    background: storefront.theme.background as BackgroundKey,
-    headingFont: storefront.theme.heading_font as StoreFontKey,
-  }) as CSSProperties;
+  const vars = storeThemeVars(storefront) as CSSProperties;
 
   return (
     <div style={vars} data-template={storefront.theme.template} className="@container flex flex-1 flex-col bg-store-bg text-store-text">

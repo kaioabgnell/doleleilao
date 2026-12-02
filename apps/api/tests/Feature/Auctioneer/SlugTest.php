@@ -59,7 +59,7 @@ it('permite 1 troca a cada 30 dias', function () {
     $this->travel(10)->days();
     asAuctioneer($auth)->putJson('/api/v1/auctioneer/storefront/slug', ['slug' => 'casa-silva-2'])
         ->assertUnprocessable()
-        ->assertJsonPath('errors.slug.0', 'O endereço da loja só pode ser trocado 1 vez a cada 30 dias.');
+        ->assertJsonPath('errors.slug.0', 'O endereço da sua página só pode ser trocado 1 vez a cada 30 dias.');
 
     $this->travel(21)->days();
     asAuctioneer($auth)->putJson('/api/v1/auctioneer/storefront/slug', ['slug' => 'casa-silva-2'])->assertOk();
@@ -85,7 +85,7 @@ it('recusa o endereço atual, ocupado ou reservado', function (string $slug, str
         ->assertUnprocessable()
         ->assertJsonPath('errors.slug.0', $message);
 })->with([
-    ['leiloes-silva', 'Este já é o endereço da sua loja.'],
+    ['leiloes-silva', 'Este já é o endereço da sua página.'],
     ['joao-leiloes', 'Este endereço já está em uso. Escolha outro.'],
     ['termos', 'Este endereço é reservado. Escolha outro.'],
 ]);

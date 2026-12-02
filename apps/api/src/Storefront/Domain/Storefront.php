@@ -75,7 +75,7 @@ final class Storefront
         }
 
         if ($theme === null) {
-            throw new InvalidStoreTheme('template', 'Escolha o modelo da loja primeiro.');
+            throw new InvalidStoreTheme('template', 'Escolha o modelo da sua página primeiro.');
         }
 
         $this->theme = $theme->with(

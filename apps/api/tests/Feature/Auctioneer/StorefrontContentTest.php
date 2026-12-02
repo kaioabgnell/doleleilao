@@ -102,6 +102,8 @@ describe('banners (RF-B06)', function () {
     });
 
     it('cria com período, link e as duas imagens', function () {
+        // relógio antes do período: o banner foi criado e ainda não está no ar (sem isso, o teste vence com o calendário)
+        $this->travelTo(new DateTimeImmutable('2026-11-20T12:00:00Z'));
         $auth = registerAuctioneer();
 
         asAuctioneer($auth)->post('/api/v1/auctioneer/banners', [
@@ -138,7 +140,7 @@ describe('banners (RF-B06)', function () {
         });
 
         asAuctioneer($auth)->post('/api/v1/auctioneer/banners', ['title' => 'Mais um', 'image_mobile' => UploadedFile::fake()->image('m.jpg', 100, 100)], ['Accept' => 'application/json'])
-            ->assertUnprocessable()->assertJsonPath('errors.image_mobile.0', 'Sua loja já tem o máximo de 10 banners.');
+            ->assertUnprocessable()->assertJsonPath('errors.image_mobile.0', 'Você já tem o máximo de 10 banners.');
     });
 });
 

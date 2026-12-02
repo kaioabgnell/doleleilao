@@ -175,7 +175,7 @@ final class AuctionItem
     public function open(\DateTimeImmutable $now, AuctionSettings $settings): void
     {
         if ($this->status !== ItemStatus::Queued) {
-            throw new InvalidAuction('item', 'Este item já passou pelo pregão.');
+            throw new InvalidAuction('item', 'Este item já entrou em disputa.');
         }
         $this->status = ItemStatus::Open;
         $this->openedAt = $now;
@@ -210,7 +210,7 @@ final class AuctionItem
     public function setAutoBid(int $bidderId, Money $max, \DateTimeImmutable $now, AuctionSettings $settings): void
     {
         if ($this->status !== ItemStatus::Queued && $this->status !== ItemStatus::Open) {
-            throw new BidRejected('O lance automático só pode ser cadastrado antes ou durante o pregão do item.', field: 'max_amount_cents');
+            throw new BidRejected('O lance automático só pode ser cadastrado antes ou durante a disputa do item.', field: 'max_amount_cents');
         }
         if ($this->status === ItemStatus::Open && $this->endsAt !== null && $now >= $this->endsAt) {
             throw new BidRejected('O tempo deste item acabou.', field: 'max_amount_cents');
@@ -248,7 +248,7 @@ final class AuctionItem
     public function pause(\DateTimeImmutable $now): void
     {
         if ($this->status !== ItemStatus::Open || $this->endsAt === null) {
-            throw new InvalidAuction('item', 'Só dá para pausar um item em pregão.');
+            throw new InvalidAuction('item', 'Só dá para pausar um item em disputa.');
         }
         $this->pausedRemainingMs = max(0, self::ms($this->endsAt) - self::ms($now));
         $this->status = ItemStatus::Paused;
@@ -286,7 +286,7 @@ final class AuctionItem
     public function closeNow(\DateTimeImmutable $now): void
     {
         if (! $this->status->isRunning()) {
-            throw new InvalidAuction('item', 'Só dá para encerrar um item em pregão.');
+            throw new InvalidAuction('item', 'Só dá para encerrar um item em disputa.');
         }
         $this->close($now);
     }
@@ -308,7 +308,7 @@ final class AuctionItem
     public function voidLastBid(PlacedBid $last, ?PlacedBid $previous, \DateTimeImmutable $now, AuctionSettings $settings): void
     {
         if (! $this->status->isRunning()) {
-            throw new InvalidAuction('bid', 'Só dá para anular lances de um item em pregão.');
+            throw new InvalidAuction('bid', 'Só dá para anular lances de um item em disputa.');
         }
         if ($this->currentPrice === null || $this->leadingBidderId !== $last->bidderId || ! $this->currentPrice->equals($last->amount)) {
             throw new InvalidAuction('bid', 'Só o último lance válido pode ser anulado.');
@@ -338,10 +338,10 @@ final class AuctionItem
     private function assertAcceptingBids(\DateTimeImmutable $now): void
     {
         if ($this->status === ItemStatus::Paused) {
-            throw new BidRejected('O pregão está pausado. Aguarde o leiloeiro retomar.');
+            throw new BidRejected('O leilão está pausado. Aguarde o leiloeiro retomar.');
         }
         if ($this->status !== ItemStatus::Open || $this->endsAt === null) {
-            throw new BidRejected('Este item não está em pregão.');
+            throw new BidRejected('Este item não está em disputa.');
         }
         if ($now >= $this->endsAt) {
             throw new BidRejected('O tempo deste item acabou.');
@@ -474,7 +474,7 @@ final class AuctionItem
             $errors[] = new InvalidAuction('starting_price_cents', 'O valor inicial do lance precisa ser maior que zero.');
         }
         if ($increment->cents < self::MIN_INCREMENT_CENTS) {
-            $errors[] = new InvalidAuction('increment_cents', 'O incremento mínimo é R$ 1,00.');
+            $errors[] = new InvalidAuction('increment_cents', 'Cada lance precisa subir pelo menos R$ 1,00.');
         }
         if (count($errors) === 1) {
             throw $errors[0];

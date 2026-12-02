@@ -60,7 +60,7 @@ describe('arrematações no painel (RF-E08, RF-G06)', function () {
         $lines = explode("\n", trim($csv));
 
         expect($csv)->toStartWith("\xEF\xBB\xBF")
-            ->and($lines[0])->toContain('Leilão;Data;Item;Posição;Arrematante')
+            ->and($lines[0])->toContain('Leilão;Data;Item;Posição;Comprador')
             ->and($lines[1])->toContain('Rolex Datejust 1985')
             ->and($lines[1])->toContain('1.500,00')
             ->and($lines[1])->toContain('"Aguardando contato"');

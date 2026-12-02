@@ -67,8 +67,8 @@ it('recusa valores fora das listas e cores antes do modelo', function (array $pa
 
     expect($response->json('errors')[$field][0] ?? null)->toBe($message);
 })->with([
-    [['template' => 'carros'], 'template', 'Modelo de loja inválido.'],
-    [['primary_color' => 'copper'], 'template', 'Escolha o modelo da loja primeiro.'],
+    [['template' => 'carros'], 'template', 'Modelo de página inválido.'],
+    [['primary_color' => 'copper'], 'template', 'Escolha o modelo da sua página primeiro.'],
     [['template' => 'watches', 'primary_color' => '#FF0000'], 'primary_color', 'Cor inválida.'],
     [['template' => 'electronics', 'background' => 'ebony'], 'background', 'Este fundo não está disponível neste modelo.'],
     [['template' => 'watches', 'heading_font' => 'comic-sans'], 'heading_font', 'Fonte inválida.'],

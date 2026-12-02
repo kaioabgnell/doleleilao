@@ -11,7 +11,15 @@ export const metadata: Metadata = {
     default: "Dole Leilão",
     template: "%s · Dole Leilão",
   },
-  description: "Sua loja de leilões online, com auditório ao vivo, lances em tempo real e chat.",
+  description: "Faça o leilão dos seus itens ao vivo, pelo celular, com lance automático, chat e cronômetro igual para todos.",
+  // Padrão da prévia do link (WhatsApp, redes): a loja (`[slug]/opengraph-image.tsx`) e o produto trocam a imagem.
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Dole Leilão",
+    images: [{ url: "/share.jpg", width: 1200, height: 630, alt: "Dole Leilão: leilão ao vivo pelo celular" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

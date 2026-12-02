@@ -256,7 +256,7 @@ final class AuctionController
                 $errors["items.{$i}.product_id"] = ["\"{$product->title}\" não está disponível. Deixe o produto como disponível no catálogo."];
             }
             if (($row['increment_cents'] ?? 100) < 100) {
-                $errors["items.{$i}.increment_cents"] = ['O incremento mínimo é R$ 1,00.'];
+                $errors["items.{$i}.increment_cents"] = ['Cada lance precisa subir pelo menos R$ 1,00.'];
             }
             if (($row['starting_price_cents'] ?? 1) < 1) {
                 $errors["items.{$i}.starting_price_cents"] = ['O valor inicial precisa ser maior que zero.'];

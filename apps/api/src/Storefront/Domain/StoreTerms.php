@@ -15,9 +15,9 @@ final readonly class StoreTerms
 
     /** @var array<string, string> campo => descrição para o painel */
     public const array FIELDS = [
-        'loja' => 'Nome da loja',
-        'whatsapp' => 'WhatsApp da loja',
-        'email' => 'E-mail da loja',
+        'loja' => 'Nome da sua página',
+        'whatsapp' => 'WhatsApp de contato',
+        'email' => 'E-mail de contato',
     ];
 
     private const string DEFAULT = <<<'TXT'
@@ -26,11 +26,11 @@ final readonly class StoreTerms
         ## Cadastro
         - Para dar lances, o cadastro precisa estar completo: nome, CPF, celular e e-mail confirmado.
         - Cada pessoa pode ter um único cadastro nesta loja. Os dados precisam ser verdadeiros.
-        - Seu apelido aparece para os outros participantes no auditório e no chat. Seu nome completo, CPF e contato ficam só com a loja.
+        - Seu apelido aparece para os outros participantes na sala do leilão e no chat. Seu nome completo, CPF e contato ficam só com a loja.
 
         ## Lances
         - Todo lance é um compromisso de compra. Lance dado não pode ser cancelado por quem deu.
-        - O valor mínimo de cada lance aparece na tela, de acordo com o incremento do item.
+        - O valor mínimo de cada lance aparece na tela. Ele depende de quanto sobe cada lance naquele item.
         - O lance automático cobre outros lances por você até o valor máximo que você definir.
         - Um lance nos últimos segundos prorroga o tempo do item, para que todos possam responder.
         - A loja pode anular um lance em caso de erro evidente ou suspeita de fraude. Quando isso acontece, o lance anterior volta a ser o vencedor.
@@ -76,7 +76,7 @@ final readonly class StoreTerms
     {
         $text = trim(str_replace(["\r\n", "\r"], "\n", $text));
         if ($text === '') {
-            throw InvalidStoreTerms::because('Escreva os termos da loja.');
+            throw InvalidStoreTerms::because('Escreva os termos da sua página.');
         }
         if (mb_strlen($text) > self::MAX) {
             throw InvalidStoreTerms::because('Os termos podem ter até 20.000 caracteres.');

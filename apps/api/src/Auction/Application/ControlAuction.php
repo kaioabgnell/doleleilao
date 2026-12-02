@@ -102,7 +102,7 @@ final readonly class ControlAuction
     {
         $auctionId = $this->auctionId($auctionPublicId);
         $itemId = $this->auctions->runningItemId($auctionId)
-            ?? throw new InvalidAuction('item', 'Nenhum item em pregão agora.');
+            ?? throw new InvalidAuction('item', 'Nenhum item em disputa agora.');
         $this->apply($itemId, $actor, $log, $payload, $action);
     }
 

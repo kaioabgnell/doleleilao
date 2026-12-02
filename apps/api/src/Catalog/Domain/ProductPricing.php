@@ -25,7 +25,7 @@ final readonly class ProductPricing
             $errors[] = new InvalidProduct('starting_price_cents', 'O valor inicial do lance precisa ser maior que zero.');
         }
         if ($increment->cents < self::MIN_INCREMENT_CENTS) {
-            $errors[] = new InvalidProduct('increment_cents', 'O incremento mínimo é R$ 1,00.');
+            $errors[] = new InvalidProduct('increment_cents', 'Cada lance precisa subir pelo menos R$ 1,00.');
         }
         if (count($errors) === 1) {
             throw $errors[0];

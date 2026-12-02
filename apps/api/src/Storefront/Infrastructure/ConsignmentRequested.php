@@ -30,7 +30,7 @@ final class ConsignmentRequested extends Notification implements ShouldQueue
         $c = $this->consignment;
         $message = (new MailMessage)
             ->subject("Novo pedido para leiloar: {$c->name}")
-            ->greeting('Chegou um pedido pela sua loja')
+            ->greeting('Chegou um pedido pela sua página de leilões')
             ->line("{$c->name} quer leiloar um produto com você:")
             ->line('“'.mb_strimwidth($c->description, 0, 400, '…').'”');
         if ($c->email !== null) {

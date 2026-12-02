@@ -11,6 +11,6 @@ final class DocumentAlreadyRegistered extends RuleViolation
 {
     public function __construct(TaxDocumentType $type)
     {
-        parent::__construct('document', "Este {$type->label()} já tem uma loja cadastrada.");
+        parent::__construct('document', "Este {$type->label()} já tem uma conta cadastrada.");
     }
 }

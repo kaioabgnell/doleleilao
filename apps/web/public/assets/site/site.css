@@ -77,6 +77,13 @@
 /* Dúvidas: as perguntas em duas colunas (dois grupos de quatro, uma tela cada) */
 .faq.faq--grid { row-gap: 0; }
 .faq.faq--grid > .faq__item { align-content: start; }
+/* (01/12/2026, pedido do cliente: as últimas perguntas ficavam atrás de "Faça seu primeiro leilão".) Com 12
+   perguntas a seção não cabe numa tela de computador, e a altura fixa de uma tela (a partir de 1280px) deixava as
+   últimas passarem por baixo do rodapé escuro. Aqui ela cresce com o conteúdo, com pelo menos uma tela, como já
+   acontece abaixo de 1280px. */
+@media (min-width: 1280px) {
+  main > section#duvidas { height: auto; min-height: 100vh; min-height: 100svh; }
+}
 
 /* Passos e Preços: duas telas no tablet e no celular, onde as colunas empilham */
 @media (min-width: 640px) and (max-width: 1279px) { #passos, #precos { --h: 2; } }
@@ -186,3 +193,12 @@ main > section:not(.hero), footer.closing { content-visibility: auto; contain-in
 .nav__bar .nav__logo img { height: 40px; width: auto; }
 .closing__links .nav__logo img { height: 44px; width: auto; }
 @media (max-width: 639px) { .nav__bar .nav__logo img { height: 36px; } }
+
+/* ---------- Recursos (01/12/2026, pedido do cliente: espaço grande demais entre as fileiras e embaixo) ----------
+   A seção sai do ritmo de duas telas (.g2): em vez de 2 x 100vh com as fileiras repartindo a altura (o vão entre
+   elas era o respiro de cima e de baixo somados, e os painéis de baixo esticavam até o pé), ela fica do tamanho
+   do conteúdo. As duas fileiras de cartões ficam a 48px uma da outra e os quatro painéis têm a mesma altura. */
+main > section#recursos.bg-mist { height: auto; min-height: 0; }
+main > section#recursos > .wrap { display: flex; flex-direction: column; height: auto; row-gap: var(--s-7); }
+main > section#recursos > .wrap > * { align-self: stretch; flex: 0 0 auto; margin-block: 0; }
+#recursos .card--open > .panel { flex: 0 0 auto; height: var(--p-h); }

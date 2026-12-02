@@ -10,11 +10,15 @@ use App\Http\Resources\ProductResource;
 use DoleLeilao\Auction\Domain\AuctionStatus;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionItemRecord;
 use DoleLeilao\Catalog\Domain\ProductStatus;
+use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductPhotoRecord;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductRecord;
 use DoleLeilao\Identity\Infrastructure\BidderUser;
+use DoleLeilao\Shared\Infrastructure\Media\ImageProcessor;
+use DoleLeilao\Shared\Infrastructure\Media\MediaStorage;
 use DoleLeilao\Storefront\Infrastructure\Eloquent\CategoryRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -72,6 +76,28 @@ final class CatalogController
         }
 
         return response()->json([...ProductResource::forPublic($record)->resolve($request), 'auction' => $this->auctionOf($record)]);
+    }
+
+    /**
+     * GET .../products/{product}/share.jpg?fundo=F7F4EE: a prévia do link do produto (WhatsApp, redes), servida
+     * pelo site em `/{slug}/produto/{produto}/previa.jpg`. A primeira foto pronta, inteira, num quadro de
+     * 1200 x 630 com o fundo da loja (o site manda a cor; sem ela, branco). Sem foto pronta → 404, e o site
+     * usa a prévia da loja.
+     */
+    public function share(Request $request, string $slug, string $product, MediaStorage $media, ImageProcessor $images): Response
+    {
+        $this->resolveStore($slug);
+        $record = ProductRecord::query()->with('photos')->where('slug', $product)
+            ->where('status', '!=', ProductStatus::Draft->value)->first();
+        $photo = $record?->photos->first(fn (ProductPhotoRecord $p) => $p->status === 'ready' && isset($p->variants['zoom']['webp']));
+        $background = preg_match('/^[0-9a-f]{6}$/i', (string) $request->query('fundo')) === 1 ? (string) $request->query('fundo') : 'FFFFFF';
+        $contents = $photo === null ? null : $media->read($photo->variants['zoom']['webp'] ?? null);
+        $jpeg = $contents === null ? null : $images->shareCard($contents, 1200, 630, $background);
+        if ($jpeg === null) {
+            return response('', 404);
+        }
+
+        return response($jpeg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     /** @return array{slug: string, name: string, status: string, starts_at: string|null}|null */

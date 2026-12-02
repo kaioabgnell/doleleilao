@@ -14,13 +14,24 @@ import { getProduct, getStorefront } from "@/lib/storefront";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]/produto/[produto]">): Promise<Metadata> {
   const { slug, produto } = await params;
-  const product = await getProduct(slug, produto);
+  const [product, lookup] = await Promise.all([getProduct(slug, produto), getStorefront(slug)]);
   if (!product) return { title: "Produto não encontrado" };
-  const image = product.photos.find((p) => p.status === "ready")?.card.webp;
+  // Prévia do link: a foto em JPEG de 1200 x 630 (./previa.jpg). O ?v= muda com a foto, para o WhatsApp não
+  // ficar com a antiga. Sem foto pronta, nada aqui: a página herda a prévia da loja (logo de quem anuncia).
+  const photo = product.photos.find((p) => p.status === "ready");
+  const store = lookup.kind === "found" ? lookup.storefront.display_name : undefined;
   return {
     title: product.title,
     description: product.description?.slice(0, 160) ?? `Lance inicial ${formatCents(product.starting_price_cents)}.`,
-    openGraph: image ? { images: [image] } : undefined,
+    alternates: { canonical: `/${slug}/produto/${produto}` },
+    openGraph: photo
+      ? {
+          type: "website",
+          locale: "pt_BR",
+          siteName: store,
+          images: [{ url: `/${slug}/produto/${produto}/previa.jpg?v=${photo.id}`, width: 1200, height: 630, type: "image/jpeg", alt: product.title }],
+        }
+      : undefined,
   };
 }
 

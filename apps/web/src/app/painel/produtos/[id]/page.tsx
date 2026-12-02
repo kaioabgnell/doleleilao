@@ -28,7 +28,7 @@ export default function EditProductPage(props: PageProps<"/painel/produtos/[id]"
 async function Back({ searchParams }: Pick<PageProps<"/painel/produtos/[id]">, "searchParams">) {
   const pregao = (await searchParams).pregao;
   return typeof pregao === "string" && /^[0-9a-z]{26}$/.test(pregao) ? (
-    <BackLink href={`/painel/leiloes/${pregao}/pregao`} label="Pregão" />
+    <BackLink href={`/painel/leiloes/${pregao}/pregao`} label="Leilão ao vivo" />
   ) : (
     <BackLink href="/painel/produtos" label="Produtos" />
   );

@@ -10,6 +10,6 @@ final class SlugChangeTooSoon extends RuleViolation
 {
     public function __construct(public readonly \DateTimeImmutable $allowedAt)
     {
-        parent::__construct('slug', 'O endereço da loja só pode ser trocado 1 vez a cada 30 dias.');
+        parent::__construct('slug', 'O endereço da sua página só pode ser trocado 1 vez a cada 30 dias.');
     }
 }

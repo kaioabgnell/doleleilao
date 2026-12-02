@@ -30,7 +30,7 @@ final class VerifyAuctioneerEmail extends Notification implements ShouldQueue
         return MailBrand::platform()->apply((new MailMessage)
             ->subject('Confirme seu e-mail no Dole Leilão')
             ->greeting("Olá, {$notifiable->name}!")
-            ->line('Falta pouco para sua loja ficar no ar. Confirme seu e-mail tocando no botão abaixo.')
+            ->line('Falta pouco para sua página de leilões ficar no ar. Confirme seu e-mail tocando no botão abaixo.')
             ->action('Confirmar e-mail', self::url($notifiable))
             ->line('O link vale por 24 horas. Se você não criou uma conta no Dole Leilão, ignore esta mensagem.')
             ->salutation('Equipe Dole Leilão'));

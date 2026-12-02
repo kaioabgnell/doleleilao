@@ -104,7 +104,7 @@ final class Auction
     public function changeStoreVisibility(bool $visible): void
     {
         if ($this->status !== AuctionStatus::Finished) {
-            throw new InvalidAuction('status', 'Só um lote encerrado pode ser escondido da loja. Antes disso, volte o lote para rascunho.');
+            throw new InvalidAuction('status', 'Só um lote encerrado pode ser escondido da sua página. Antes disso, volte o lote para rascunho.');
         }
         $this->visibleInStore = $visible;
     }
@@ -140,7 +140,7 @@ final class Auction
         if (! $this->status->isEditable()) {
             throw new InvalidAuction('status', $this->status === AuctionStatus::Cancelled
                 ? 'Este lote foi cancelado.'
-                : 'Este lote já começou. Use os controles do pregão.');
+                : 'Este lote já começou. Use os controles do leilão.');
         }
     }
 

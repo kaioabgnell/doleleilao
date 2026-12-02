@@ -152,7 +152,7 @@ function ProductFormFields({ product, categories, onCreated }: { product: Produc
     }
 
     setBusy(false);
-    setMessage({ tone: "success", text: status === "available" ? "Produto salvo e disponível na loja." : "Produto salvo como rascunho." });
+    setMessage({ tone: "success", text: status === "available" ? "Produto salvo e disponível na sua página." : "Produto salvo como rascunho." });
     if (product) router.refresh();
     else router.push(`/painel/produtos/${id}`);
   }
@@ -250,13 +250,13 @@ function ProductFormFields({ product, categories, onCreated }: { product: Produc
         </Field>
       </Section>
 
-      <Section title="Valores" description="O lance precisa ser pelo menos o lance atual + o incremento.">
+      <Section title="Valores" description="O próximo lance precisa ser pelo menos o lance atual mais o quanto sobe cada lance.">
         <div className="grid gap-4 sm:grid-cols-2">
           <MoneyField id="starting_price_cents" label="Valor inicial do lance" value={starting} onChange={setStarting} error={err("starting_price_cents")} />
           <MoneyField id="reference_price_cents" label="Valor do produto (opcional)" hint="Aparece na sua página e no leilão como valor médio de mercado." value={reference} onChange={setReference} error={err("reference_price_cents")} />
         </div>
-        <MoneyField id="increment_cents" label="Incremento" hint="Quanto cada lance sobe, no mínimo. Mínimo R$ 1,00." value={increment} onChange={setIncrement} error={err("increment_cents")} />
-        <div className="-mt-2 flex flex-wrap gap-2" aria-label="Sugestões de incremento">
+        <MoneyField id="increment_cents" label="Quanto sobe cada lance" hint="O aumento mínimo de um lance para o outro. A partir de R$ 1,00." value={increment} onChange={setIncrement} error={err("increment_cents")} />
+        <div className="-mt-2 flex flex-wrap gap-2" aria-label="Sugestões de quanto sobe cada lance">
           {INCREMENT_CHIPS.map((cents) => (
             <button key={cents} type="button" onClick={() => setIncrement(centsToInput(cents))} className="min-h-11 rounded-full border border-dl-line px-4 text-sm font-medium text-dl-ink hover:border-dl-copper hover:text-dl-copper">
               {formatCents(cents).replace(",00", "")}
@@ -325,7 +325,7 @@ function ProductFormFields({ product, categories, onCreated }: { product: Produc
           {(
             [
               ["draft", "Rascunho", "Só você vê. Termine o cadastro com calma."],
-              ["available", "Disponível na loja", "Aparece na loja e pode entrar num leilão. Precisa de pelo menos 1 foto."],
+              ["available", "Disponível na sua página", "Aparece na sua página e pode entrar num leilão. Precisa de pelo menos 1 foto."],
             ] as const
           ).map(([value, label, hint]) => (
             <label key={value} className="flex cursor-pointer gap-3 rounded-field border border-dl-line p-3 has-checked:border-dl-copper has-checked:bg-dl-page has-focus-visible:outline-2 has-focus-visible:outline-dl-copper">
@@ -351,7 +351,7 @@ function ProductFormFields({ product, categories, onCreated }: { product: Produc
             onClick={async () => {
               const ok = await confirm({
                 title: `Apagar “${product.title}”?`,
-                description: "O produto e as fotos dele saem do catálogo e da loja. Não dá para desfazer.",
+                description: "O produto e as fotos dele saem do catálogo e da sua página. Não dá para desfazer.",
                 confirmLabel: "Apagar produto",
                 tone: "danger",
               });

@@ -8,13 +8,13 @@ import { DismissOnboardingButton } from "./dismiss-onboarding-button";
 const copy: Record<OnboardingStepKey, { title: string; description: string; cta: string; href: string }> = {
   company: {
     title: "Complete os dados da sua empresa",
-    description: "Contato e modelo da loja. Logo, cores e fonte são opcionais.",
+    description: "Contato e modelo da página. Logo, cores e fonte são opcionais.",
     cta: "Completar dados",
     href: "/painel/dados-da-empresa",
   },
   products: {
     title: "Cadastre produtos",
-    description: "Fotos, valor inicial e incremento de cada item.",
+    description: "Fotos, valor inicial e quanto sobe cada lance, em cada item.",
     cta: "Cadastrar produto",
     href: "/painel/produtos/novo",
   },
@@ -46,7 +46,7 @@ function blockedMessage(blockedBy: OnboardingStepKey[]): string {
 const missingLabels: Record<CompanyMissing, string> = {
   email: "Confirme seu e-mail",
   contact_phone: "Informe o WhatsApp de contato",
-  template: "Escolha o modelo da loja",
+  template: "Escolha o modelo da página",
 };
 
 export function OnboardingSection({ onboarding }: { onboarding: Onboarding }) {
@@ -146,7 +146,7 @@ function Completed({ onboarding }: { onboarding: Onboarding }) {
       <h2 id="onboarding-done" className="font-brand text-xl font-bold text-dl-ink">
         Tudo pronto! Seu primeiro leilão está agendado
       </h2>
-      <p className="mt-1 text-dl-ink-muted">Compartilhe o link da sua loja com seus clientes.</p>
+      <p className="mt-1 text-dl-ink-muted">Compartilhe o link da sua página com seus contatos, grupos e seguidores.</p>
       <div className="mt-4">
         <CopyLink url={onboarding.store_url} />
       </div>

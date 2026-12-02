@@ -59,7 +59,7 @@ export function OnlineNow() {
       </span>
       <div className="min-w-52 flex-1" aria-live="polite">
         <h2 id="online-title" className="text-sm font-medium text-dl-ink-muted">
-          Na loja agora
+          Na sua página agora
         </h2>
         <p className="font-brand text-3xl leading-tight font-bold text-dl-ink tabular">
           {count === null ? (failed ? "—" : "…") : count}{" "}
@@ -68,7 +68,7 @@ export function OnlineNow() {
         <p className="text-xs text-dl-ink-muted">
           {failed && !data
             ? "Não foi possível contar agora. Tente de novo em instantes."
-            : `Quem está com a loja aberta (sinal nos últimos ${data?.window_minutes ?? 5} min)${data ? ` · atualizado às ${clock.format(new Date(data.measured_at))}` : ""}`}
+            : `Quem está com sua página aberta (sinal nos últimos ${data?.window_minutes ?? 5} min)${data ? ` · atualizado às ${clock.format(new Date(data.measured_at))}` : ""}`}
         </p>
       </div>
       <button type="button" className={buttonClass("ghost")} onClick={() => void load()} disabled={loading}>

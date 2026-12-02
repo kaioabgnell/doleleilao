@@ -246,8 +246,8 @@ function crowdHero(hero) {
     p.y = M.yBack + (M.yFront - M.yBack) * p.d;
   }
   function place(p, anywhere) {
-    // no celular as fileiras de trás somem atrás do cartão: a multidão fica mais na frente
-    p.d = M.phone ? 0.2 + 0.8 * rnd() : rnd(); p.dir = rnd() < 0.5 ? 1 : -1; p.speed = 108 / (12 + rnd() * 26);
+    // no celular, poucas pessoas e só nas fileiras da frente, abaixo do cartão: o texto, o item e o balão ficam à vista
+    p.d = M.phone ? 0.45 + 0.55 * rnd() : rnd(); p.dir = rnd() < 0.5 ? 1 : -1; p.speed = 108 / (12 + rnd() * 26);
     p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
     p.v = 1; p.state = 'walk'; p.cool = 0; p.ph = rnd() * 6.283; p.f = 1.5 + p.speed * 0.22; p.bob = 0; p.px = (p.x / 100) * M.W;
     p.band = bandOf(p.d); const pool = POOLS[p.band];
@@ -257,7 +257,7 @@ function crowdHero(hero) {
     size(p);
   }
   function addPerson() { const p = { on: true }; place(p, true); people.push(p); }
-  const headcount = () => (M.phone ? 16 : Math.round(clamp((M.W / 1440) * 24 * clamp(M.SH / 380, 1, 1.1), 14, 26)));
+  const headcount = () => (M.phone ? 6 : Math.round(clamp((M.W / 1440) * 24 * clamp(M.SH / 380, 1, 1.1), 14, 26)));
   function syncCrowd() {
     const n = headcount();
     while (people.length < n) addPerson();
@@ -335,7 +335,7 @@ function crowdHero(hero) {
     showLot(first);
     type(`Abrindo em ${brl(lot.start)}`, now);
   }
-  const maxActive = () => (M.W >= 1100 ? 3 : 2);
+  const maxActive = () => (M.W >= 1100 ? 3 : M.phone ? 1 : 2); // no celular, um balão por vez
   const hit = (a, b, m, my = m) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + my && a.b > b.t - my;
 
   function pick(spec, t) {

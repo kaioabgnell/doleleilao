@@ -69,7 +69,7 @@ async function AuctionGrid({ searchParams }: Pick<PageProps<"/painel/leiloes">, 
           <Gavel aria-hidden className="size-8 text-dl-copper-icon" />
           <p className="font-semibold text-dl-ink">{status ? "Nenhum lote aqui" : "Nenhum lote ainda"}</p>
           <p className="max-w-sm text-sm text-dl-ink-muted">
-            Escolha os produtos disponíveis, a data e a hora. Ao agendar, o leilão aparece na sua loja e os participantes podem marcar
+            Escolha os produtos disponíveis, a data e a hora. Ao agendar, o leilão aparece na sua página e os participantes podem marcar
             &ldquo;Quero participar&rdquo;.
           </p>
           {!status ? (

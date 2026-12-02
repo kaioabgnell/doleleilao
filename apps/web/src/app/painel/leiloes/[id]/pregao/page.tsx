@@ -8,7 +8,7 @@ import type { AuctionLive } from "@/lib/api-types";
 import { panelApi } from "@/lib/auctioneer";
 import { LiveControl } from "./live-control";
 
-export const metadata: Metadata = { title: "Pregão" };
+export const metadata: Metadata = { title: "Leilão ao vivo" };
 
 /** Controles do pregão ao vivo (RF-D05). */
 export default function LivePage(props: PageProps<"/painel/leiloes/[id]/pregao">) {
@@ -26,7 +26,7 @@ async function LiveContent({ params }: PageProps<"/painel/leiloes/[id]/pregao">)
   const result = await panelApi<AuctionLive>(`/auctioneer/auctions/${encodeURIComponent(id)}/live`);
   if (!result.ok) {
     if (result.status === 404) notFound();
-    throw new Error(result.problem.detail ?? "Não foi possível abrir o pregão.");
+    throw new Error(result.problem.detail ?? "Não foi possível abrir o leilão ao vivo.");
   }
 
   return (

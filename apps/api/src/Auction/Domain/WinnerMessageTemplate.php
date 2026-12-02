@@ -14,14 +14,14 @@ final readonly class WinnerMessageTemplate
 
     /** @var array<string, string> campo => descrição para o painel */
     public const array FIELDS = [
-        'nome' => 'Nome do arrematante',
+        'nome' => 'Nome do comprador',
         'apelido' => 'Apelido',
         'item' => 'Item arrematado',
         'valor' => 'Valor (com a taxa, se repassada)',
         'leilao' => 'Nome do leilão',
         'data' => 'Data do arremate',
-        'loja' => 'Nome da loja',
-        'whatsapp' => 'WhatsApp da loja',
+        'loja' => 'Nome da sua página',
+        'whatsapp' => 'WhatsApp de contato',
     ];
 
     private const string DEFAULT = "Olá, {nome}! Parabéns: você arrematou {item} no leilão {leilao} por {valor}.\n\nVamos combinar o pagamento e a entrega? Responda esta mensagem ou chame a gente no WhatsApp {whatsapp}.\n\n{loja}";

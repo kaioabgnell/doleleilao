@@ -52,7 +52,7 @@ export function PanelChat({ client, auctionId, onError, context }: { client: Rea
   async function remove(m: ChatMessage, own: boolean) {
     const ok = await confirm({
       title: own ? "Apagar esta mensagem do destaque?" : `Apagar a mensagem de ${m.author.nickname}?`,
-      description: own ? "Ela some para todos no auditório." : "Todos passam a ver “Mensagem apagada pelo leiloeiro”.",
+      description: own ? "Ela some para todos na sala do leilão." : "Todos passam a ver “Mensagem apagada pelo leiloeiro”.",
       confirmLabel: "Apagar mensagem",
       tone: "danger",
     });
@@ -136,7 +136,7 @@ function QuickMessages({ messages, onSend }: { messages: QuickMessageGroups; onS
         Mensagens prontas · um toque envia
       </p>
       {messages.live.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="Mensagens deste momento do pregão">
+        <ul className="flex flex-col gap-1.5" aria-label="Mensagens deste momento do leilão">
           {messages.live.map((text) => (
             <li key={text}>
               <button
@@ -211,8 +211,8 @@ function ModerationDialog({
       onClose={onCancel}
       tone="danger"
       icon={<Ban className="size-5" />}
-      title={`Banir ${dialog.nickname} da loja`}
-      description="Vale na hora: a pessoa sai do auditório, perde a sessão, os lances automáticos dela são desligados e ela não entra mais na conta desta loja."
+      title={`Banir ${dialog.nickname} da sua página`}
+      description="Vale na hora: a pessoa sai da sala do leilão, perde a sessão, os lances automáticos dela são desligados e ela não entra mais na conta que tem na sua página."
     >
       <form
         className="flex flex-col gap-4"

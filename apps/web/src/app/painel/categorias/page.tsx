@@ -11,7 +11,7 @@ export default function CategoriesPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-brand text-2xl font-bold text-dl-ink sm:text-3xl">Categorias</h1>
-        <p className="mt-1 text-dl-ink-muted">Organizam os produtos da sua loja. Ex.: Relógios de pulso, Bolsas, Celulares.</p>
+        <p className="mt-1 text-dl-ink-muted">Organizam os produtos da sua página. Ex.: Relógios de pulso, Bolsas, Celulares.</p>
       </div>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-card bg-dl-card" aria-busy="true" />}>
         <CategoriesData />

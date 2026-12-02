@@ -85,3 +85,4 @@ export async function getStoreTerms(slug: string): Promise<StoreTermsPage | null
   if (!response.ok) throw new Error(`API respondeu ${response.status}`);
   return (await response.json()) as StoreTermsPage;
 }
+

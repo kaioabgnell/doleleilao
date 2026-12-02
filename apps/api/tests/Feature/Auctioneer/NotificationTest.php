@@ -44,7 +44,7 @@ it('avisa "Sua loja está no ar" uma única vez, com e-mail confirmado e modelo 
     asAuctioneer($auth)->patchJson('/api/v1/auctioneer/storefront', ['template' => 'fashion'])->assertOk();
 
     $live = NotificationRecord::query()->where('kind', 'store_live')->sole();
-    expect($live->body)->toBe('Compartilhe o link com seus clientes: localhost:3000/leiloes-silva.');
+    expect($live->body)->toBe('Compartilhe o link com seus contatos, grupos e seguidores: localhost:3000/leiloes-silva.');
 })->with(['modelo antes do e-mail' => true, 'e-mail antes do modelo' => false]);
 
 it('marca uma ou todas como lidas', function () {

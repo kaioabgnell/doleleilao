@@ -111,7 +111,7 @@ export function BannersManager({ banners }: { banners: StoreBanner[] }) {
                     <IconButton
                       label="Excluir"
                       onClick={async () => {
-                        const ok = await confirm({ title: `Excluir o banner “${banner.title}”?`, description: "Ele sai da loja na hora. Não dá para desfazer.", confirmLabel: "Excluir banner", tone: "danger" });
+                        const ok = await confirm({ title: `Excluir o banner “${banner.title}”?`, description: "Ele sai da sua página na hora. Não dá para desfazer.", confirmLabel: "Excluir banner", tone: "danger" });
                         if (ok) void run(panelRequest(`banners/${banner.id}`, { method: "DELETE" }));
                       }}
                       icon={<Trash2 className="size-4" />}
@@ -214,7 +214,7 @@ function BannerForm({ banner, onDone }: { banner: StoreBanner | null; onDone: ()
       <Field id="title" label="Texto do banner" error={err("title")} hint="Descreve a imagem para quem usa leitor de tela. Ex.: Leilão de Natal, dia 20.">
         <input id="title" name="title" defaultValue={banner?.title} maxLength={120} required aria-invalid={err("title") ? true : undefined} aria-describedby={describedBy("title", err("title"), true)} className={inputClass} />
       </Field>
-      <Field id="link_url" label="Link (opcional)" error={err("link_url")} hint="Endereço com https:// ou uma página da sua loja, começando com /.">
+      <Field id="link_url" label="Link (opcional)" error={err("link_url")} hint="Endereço com https:// ou um link da sua página, começando com /.">
         <input id="link_url" name="link_url" defaultValue={banner?.link_url ?? ""} inputMode="url" placeholder="https://" aria-invalid={err("link_url") ? true : undefined} aria-describedby={describedBy("link_url", err("link_url"), true)} className={inputClass} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">

@@ -40,7 +40,7 @@ export function ClosedAuctionActions({ auction }: { auction: Auction }) {
     const ok = await confirm({
       title: "Excluir este lote?",
       description: finished
-        ? "O lote some da loja e do painel, junto com os itens, os lances, as arrematações e o chat. Não dá para desfazer."
+        ? "O lote some da sua página e do painel, junto com os itens, os lances, as arrematações e o chat. Não dá para desfazer."
         : "O lote some do painel. Não dá para desfazer.",
       confirmLabel: "Excluir lote",
       cancelLabel: "Manter lote",
@@ -70,7 +70,7 @@ export function ClosedAuctionActions({ auction }: { auction: Auction }) {
               Visível no site
             </p>
             <p id="visible-hint" className="text-sm text-dl-ink-muted">
-              {visible ? "Sim: aparece em “Leilões encerrados” na sua loja." : "Não: só você vê este lote, no painel."}
+              {visible ? "Sim: aparece entre os leilões encerrados da sua página." : "Não: só você vê este lote, no painel."}
             </p>
           </div>
           <button

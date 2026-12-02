@@ -27,6 +27,12 @@ final class MediaStorage
         return $path === null ? null : $this->disk()->url($path);
     }
 
+    /** Conteúdo do arquivo, ou null se ele não existe mais. */
+    public function read(?string $path): ?string
+    {
+        return $path === null ? null : $this->disk()->get($path);
+    }
+
     public function delete(?string $path): void
     {
         if ($path !== null) {

@@ -59,11 +59,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->where('slug', '[A-Za-z0-9-]{1,60}')->name('storefronts.status');
     Route::get('/storefronts/{slug}/terms', [PublicStorefrontController::class, 'terms'])
         ->where('slug', '[A-Za-z0-9-]{1,60}')->name('storefronts.terms');
+    Route::get('/storefronts/{slug}/logo.png', [PublicStorefrontController::class, 'logo'])
+        ->where('slug', '[A-Za-z0-9-]{1,60}')->name('storefronts.logo');
 
     // Loja pública: catálogo, participante e "quero leiloar" (Fase 2)
     Route::prefix('storefronts/{slug}')->where(['slug' => '[A-Za-z0-9-]{1,60}'])->name('storefronts.')->group(function () {
         Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
         Route::get('/products/{product}', [CatalogController::class, 'show'])->name('products.show');
+        Route::get('/products/{product}/share.jpg', [CatalogController::class, 'share'])->name('products.share');
         Route::post('/products/{product}/views', [CatalogController::class, 'view'])->middleware('throttle:120,1')->name('products.views');
         Route::post('/presence', [PresenceController::class, 'beat'])->middleware('throttle:30,1')->name('presence');
         Route::get('/auctions', [StoreAuctionController::class, 'index'])->name('auctions.index');

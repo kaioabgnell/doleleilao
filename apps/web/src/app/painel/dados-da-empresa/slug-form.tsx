@@ -21,10 +21,10 @@ export function SlugForm({ auctioneer }: { auctioneer: Auctioneer }) {
     <section aria-labelledby="slug-title" className="flex flex-col gap-4 rounded-card border border-dl-line bg-dl-card p-5 sm:p-6 lg:max-w-[calc(100%-364px)]">
       <div>
         <h2 id="slug-title" className="font-brand text-lg font-bold text-dl-ink">
-          Endereço da loja
+          Endereço da sua página
         </h2>
         <p className="mt-0.5 text-sm text-dl-ink-muted">
-          Pode ser trocado 1 vez a cada 30 dias. O endereço antigo continua levando para a sua loja por 90 dias.
+          Pode ser trocado 1 vez a cada 30 dias. O endereço antigo continua levando para a sua página por 90 dias.
         </p>
       </div>
 

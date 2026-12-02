@@ -137,7 +137,7 @@ describe('cadastro do lote no painel (RF-D01, RF-D02)', function () {
         as_($auth['token'])->postJson('/api/v1/auctioneer/auctions', [
             'name' => 'Lote', 'starts_at' => '2026-11-22T20:00:00-03:00',
             'items' => [['product_id' => $p['id'], 'increment_cents' => 50]],
-        ])->assertUnprocessable()->assertJsonPath('errors', ['items.0.increment_cents' => ['O incremento mínimo é R$ 1,00.']]);
+        ])->assertUnprocessable()->assertJsonPath('errors', ['items.0.increment_cents' => ['Cada lance precisa subir pelo menos R$ 1,00.']]);
     });
 
     it('agendar exige item, marca os produtos como em leilão e conclui o último passo', function () {
@@ -269,7 +269,7 @@ describe('pregão de ponta a ponta (regras 1 a 8)', function () {
 
         // Antes da hora: nada acontece.
         tick();
-        bid($ana['token'], $items[0]['id'], 150000)->assertUnprocessable()->assertJsonPath('detail', 'Este item não está em pregão.');
+        bid($ana['token'], $items[0]['id'], 150000)->assertUnprocessable()->assertJsonPath('detail', 'Este item não está em disputa.');
 
         // Na hora marcada: o lote começa e o primeiro item abre.
         $this->travelTo(new DateTimeImmutable('2026-11-21 23:00:00', new DateTimeZone('UTC')));
@@ -391,7 +391,7 @@ describe('controles do pregão (RF-D05)', function () {
         $this->travel(20)->seconds();
         $panel()->postJson("/api/v1/auctioneer/auctions/{$auction['id']}/pause")->assertOk()->assertJsonPath('auction.items.0.status', 'paused')
             ->assertJsonPath('auction.items.0.paused_remaining_ms', 40000);
-        bid($ana['token'], $items[0]['id'], 300000)->assertUnprocessable()->assertJsonPath('detail', 'O pregão está pausado. Aguarde o leiloeiro retomar.');
+        bid($ana['token'], $items[0]['id'], 300000)->assertUnprocessable()->assertJsonPath('detail', 'O leilão está pausado. Aguarde o leiloeiro retomar.');
 
         $this->travel(5)->minutes();
         $panel()->postJson("/api/v1/auctioneer/auctions/{$auction['id']}/resume")->assertOk()->assertJsonPath('auction.items.0.status', 'open');
@@ -422,7 +422,7 @@ describe('controles do pregão (RF-D05)', function () {
         as_($auth['token'])->postJson("/api/v1/auctioneer/auctions/{$auction['id']}/start")->assertOk();
 
         as_($auth['token'])->patchJson("/api/v1/auctioneer/auctions/{$auction['id']}", ['name' => 'Novo nome'])
-            ->assertUnprocessable()->assertJsonPath('detail', 'Este lote já começou. Use os controles do pregão.');
+            ->assertUnprocessable()->assertJsonPath('detail', 'Este lote já começou. Use os controles do leilão.');
     });
 });
 

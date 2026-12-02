@@ -11,7 +11,7 @@ export default function BannersPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-brand text-2xl font-bold text-dl-ink sm:text-3xl">Banners</h1>
-        <p className="mt-1 text-dl-ink-muted">Destaques no topo da sua loja. Até 10, na ordem que você escolher.</p>
+        <p className="mt-1 text-dl-ink-muted">Destaques no topo da sua página. Até 10, na ordem que você escolher.</p>
       </div>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-card bg-dl-card" aria-busy="true" />}>
         <BannersData />

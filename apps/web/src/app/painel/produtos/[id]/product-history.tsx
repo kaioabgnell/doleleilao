@@ -48,7 +48,7 @@ export function LockedProduct({ product, history }: { product: Product; history:
               </p>
               <dl className="grid gap-3 sm:grid-cols-3">
                 <Fact label="Valor" value={formatCents(current.award.amount_cents)} big />
-                <Fact label="Arrematante" value={`${current.award.bidder.name} (${current.award.bidder.nickname})`} />
+                <Fact label="Comprador" value={`${current.award.bidder.name} (${current.award.bidder.nickname})`} />
                 <Fact label="Situação" value={current.award.status_label} />
               </dl>
               {current.award.fee ? <FeeLine fee={current.award.fee} tone="panel" label="para quem arrematou" className="-mt-1 block" /> : null}
@@ -66,7 +66,7 @@ export function LockedProduct({ product, history }: { product: Product; history:
           )}
           <dl className="grid gap-3 border-t border-dl-line pt-3 text-sm sm:grid-cols-3">
             <Fact label="Lance inicial" value={formatCents(product.starting_price_cents)} />
-            <Fact label="Incremento" value={formatCents(product.increment_cents)} />
+            <Fact label="Quanto sobe cada lance" value={formatCents(product.increment_cents)} />
             <Fact label="Categoria" value={product.category?.name ?? "Sem categoria"} />
           </dl>
           <div className="mt-auto flex flex-wrap gap-2">
@@ -143,7 +143,7 @@ function ReturnToAuction({ productId }: { productId: string }) {
           {error ? <Alert tone="error" title={error} /> : null}
           <label className="flex flex-col gap-1.5 text-sm font-medium text-dl-ink">
             Motivo (opcional)
-            <input className={inputClass} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="Ex.: o arrematante desistiu" data-autofocus />
+            <input className={inputClass} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="Ex.: o comprador desistiu" data-autofocus />
           </label>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" className={buttonClass("secondary")} onClick={() => setOpen(false)}>
@@ -187,13 +187,13 @@ export function ProductHistory({ history }: { history: ProductHistoryEntry[] }) 
             <div className="grid gap-4 p-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
               <dl className="flex flex-col gap-2 text-sm">
                 <Row label="Lance inicial" value={formatCents(entry.item.starting_price_cents)} />
-                <Row label="Incremento" value={formatCents(entry.item.increment_cents)} />
+                <Row label="Quanto sobe cada lance" value={formatCents(entry.item.increment_cents)} />
                 <Row label="Lances" value={String(entry.item.bids_count)} />
                 {entry.award ? (
                   <>
                     <Row label="Arrematado por" value={formatCents(entry.award.amount_cents)} strong />
                     {entry.award.fee ? <Row label={`Com a taxa (${formatRate(entry.award.fee.rate_bps)})`} value={formatCents(entry.award.fee.total_cents)} strong /> : null}
-                    <Row label="Arrematante" value={entry.award.bidder.name} />
+                    <Row label="Comprador" value={entry.award.bidder.name} />
                     <Row label="Situação" value={entry.award.status_label} />
                   </>
                 ) : null}

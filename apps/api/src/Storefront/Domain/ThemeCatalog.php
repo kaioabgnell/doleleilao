@@ -48,7 +48,7 @@ final readonly class ThemeCatalog
     public function defaultsOf(string $template): array
     {
         return $this->data['templates'][$template]['defaults']
-            ?? throw new InvalidStoreTheme('template', 'Modelo de loja inválido.');
+            ?? throw new InvalidStoreTheme('template', 'Modelo de página inválido.');
     }
 
     public function hasColor(string $color): bool

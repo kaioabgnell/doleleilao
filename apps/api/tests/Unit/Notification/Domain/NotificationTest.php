@@ -37,8 +37,8 @@ it('boas-vindas ao leiloeiro com os primeiros passos (RF-N04)', function () {
 it('avisa o leiloeiro que a loja está no ar', function () {
     $n = Notification::storeLive(auctioneerRecipient(), 'doleleilao.com.br/relojoaria');
 
-    expect($n->title)->toBe('Sua loja está no ar')
-        ->and($n->body)->toBe('Compartilhe o link com seus clientes: doleleilao.com.br/relojoaria.')
+    expect($n->title)->toBe('Sua página de leilões está no ar')
+        ->and($n->body)->toBe('Compartilhe o link com seus contatos, grupos e seguidores: doleleilao.com.br/relojoaria.')
         ->and($n->dedupeKey)->toBe('store_live:auctioneer_user:10');
 });
 

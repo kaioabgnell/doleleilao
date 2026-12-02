@@ -112,7 +112,7 @@ export function PanelFrame({ frame }: { frame: Frame }) {
           <i className="size-2 rounded-full bg-dl-line" />
         </span>
         <span className="font-code text-[11px] text-dl-ink-muted">
-          Painel do leiloeiro · <b className="font-medium text-dl-ink">Pregão</b>
+          Painel · <b className="font-medium text-dl-ink">Leilão ao vivo</b>
         </span>
       </div>
 

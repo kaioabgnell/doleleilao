@@ -6,8 +6,9 @@ import { Alert } from "@/components/ui/alert";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Entrar no painel",
-  description: "Entre no painel do leiloeiro do Dole Leilão para cuidar dos lotes, conduzir o pregão ao vivo e ver as arrematações.",
+  title: "Entrar",
+  description: "Entre na sua conta do Dole Leilão para cadastrar itens, conduzir seus leilões ao vivo e ver quem arrematou.",
+  alternates: { canonical: "/entrar" },
 };
 
 const notices: Record<string, { tone: "success" | "info" | "error"; title: string; body?: string }> = {
@@ -15,19 +16,19 @@ const notices: Record<string, { tone: "success" | "info" | "error"; title: strin
   expirou: { tone: "info", title: "Sua sessão terminou.", body: "Entre de novo para continuar." },
   suspensa: { tone: "error", title: "Esta conta está suspensa.", body: "Fale com o suporte do Dole Leilão." },
   saiu: { tone: "info", title: "Você saiu da conta." },
-  verificado: { tone: "success", title: "E-mail confirmado!", body: "Entre para continuar configurando sua loja." },
+  verificado: { tone: "success", title: "E-mail confirmado!", body: "Entre para continuar configurando sua página." },
 };
 
 export default function LoginPage(props: PageProps<"/entrar">) {
   return (
     <>
-      <p className="animate-rise font-code text-[12px] tracking-[0.14em] text-dl-copper uppercase">Painel do leiloeiro</p>
+      <p className="animate-rise font-code text-[12px] tracking-[0.14em] text-dl-copper uppercase">Área de quem anuncia</p>
       {/* O título sobe por trás de uma máscara (entrada da tela, uma vez). */}
       <h1 className="mt-3 overflow-hidden pb-[0.12em] text-[clamp(2.25rem,1.7rem+1.8vw,3rem)] leading-[1.04] font-medium tracking-[-0.04em] text-dl-ink">
-        <span className="block animate-line-up">Entrar no painel</span>
+        <span className="block animate-line-up">Entrar</span>
       </h1>
       <p className="mt-2 animate-rise text-base leading-relaxed text-dl-ink-muted [animation-delay:360ms]">
-        Cuide dos lotes, conduza o pregão ao vivo e veja as arrematações da sua loja.
+        Cadastre itens, conduza seus leilões ao vivo e veja quem arrematou.
       </p>
 
       <div className="mt-8 animate-rise [animation-delay:420ms]">
@@ -38,18 +39,18 @@ export default function LoginPage(props: PageProps<"/entrar">) {
 
       <div className="mt-8 flex animate-rise flex-col gap-3 border-t border-dl-line pt-6 [animation-delay:480ms]">
         <p className="text-sm text-dl-ink-muted">
-          Ainda não tem loja?{" "}
+          Ainda não tem conta?{" "}
           <Link
             href="/cadastro"
             className="group inline-flex items-center gap-1 rounded-field font-semibold text-dl-copper underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-dl-copper"
           >
-            Criar loja grátis
+            Criar conta grátis
             <ArrowRight aria-hidden className="size-3.5 transition-transform duration-150 ease-ui group-hover:translate-x-[3px]" />
           </Link>
         </p>
         <p className="flex gap-2 text-[13px] leading-snug text-dl-ink-muted">
           <Gavel aria-hidden className="mt-px size-4 shrink-0 text-dl-copper-icon" />
-          Vai dar lances? Entre pela loja do leiloeiro, no link que ele divulgou.
+          Vai dar lances? Entre pelo link do leilão que você recebeu.
         </p>
       </div>
     </>

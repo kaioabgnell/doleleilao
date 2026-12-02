@@ -47,7 +47,7 @@ it('recusa termos vazios', function () {
     $auth = liveStore();
 
     asAuctioneer($auth)->putJson('/api/v1/auctioneer/storefront/terms', ['terms' => '   '])->assertUnprocessable()
-        ->assertJsonPath('errors.terms.0', 'Escreva os termos da loja.');
+        ->assertJsonPath('errors.terms.0', 'Escreva os termos da sua página.');
 });
 
 it('loja inexistente responde 404', function () {

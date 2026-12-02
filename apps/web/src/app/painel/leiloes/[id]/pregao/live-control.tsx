@@ -24,10 +24,10 @@ const LOG_LABELS: Record<string, string> = {
   auction_started: "Lote iniciado",
   item_opened: "Item aberto",
   item_closed: "Item encerrado pelo tempo",
-  item_closed_manually: "Item encerrado pelo leiloeiro",
+  item_closed_manually: "Item encerrado por você",
   item_skipped: "Item pulado",
-  item_paused: "Pregão pausado",
-  item_resumed: "Pregão retomado",
+  item_paused: "Disputa pausada",
+  item_resumed: "Disputa retomada",
   bid_voided: "Lance anulado",
   auction_finished: "Lote encerrado",
 };
@@ -138,7 +138,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
           {auction.status === "scheduled" ? (
             <section className={`flex flex-col items-start gap-3 p-4 sm:p-6 ${card}`}>
               <h2 className="font-brand text-lg font-bold text-dl-ink">Começa {formatRelativeStart(auction.starts_at)}</h2>
-              <p className="text-dl-ink-muted">O pregão começa sozinho na hora marcada. Se quiser, comece antes.</p>
+              <p className="text-dl-ink-muted">O leilão começa sozinho na hora marcada. Se quiser, comece antes.</p>
               <button
                 type="button"
                 className={buttonClass("primary")}
@@ -146,7 +146,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
                 onClick={() =>
                   void act("start", `auctions/${auctionId}/start`, undefined, {
                     title: "Iniciar o lote agora?",
-                    description: "O primeiro item abre em seguida e quem está no auditório já pode dar lances. O horário marcado deixa de valer.",
+                    description: "O primeiro item abre em seguida e quem está na sala do leilão já pode dar lances. O horário marcado deixa de valer.",
                     confirmLabel: "Iniciar agora",
                     icon: <Play className="size-5" />,
                   })
@@ -185,7 +185,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
               onSkip={() =>
                 void act("skip", `items/${running.id}/skip`, undefined, {
                   title: "Pular este item?",
-                  description: "Ele sai do pregão sem arrematação, mesmo que já tenha lances, e o produto volta a ficar disponível no catálogo.",
+                  description: "Ele sai do leilão sem arrematação, mesmo que já tenha lances, e o produto volta a ficar disponível no catálogo.",
                   confirmLabel: "Pular item",
                   tone: "danger",
                 })

@@ -17,7 +17,7 @@ export default function NewAuctionPage() {
           Leilões
         </Link>
         <h1 className="font-brand text-2xl font-bold text-dl-ink sm:text-3xl">Novo lote</h1>
-        <p className="mt-1 text-dl-ink-muted">Salve como rascunho e agende quando estiver pronto. Só os agendados aparecem na loja.</p>
+        <p className="mt-1 text-dl-ink-muted">Salve como rascunho e agende quando estiver pronto. Só os agendados aparecem na sua página.</p>
       </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-card bg-dl-card" aria-busy="true" />}>
         <NewAuctionForm />

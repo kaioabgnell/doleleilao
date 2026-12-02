@@ -47,7 +47,7 @@ export function StorePreview({ theme, displayName, logoUrl = null }: { theme: Th
   if (!theme || !data) {
     return (
       <div className="flex min-h-64 items-center justify-center rounded-card border border-dashed border-dl-line bg-dl-page p-6 text-center text-sm text-dl-ink-muted">
-        Escolha um modelo para ver como sua loja fica.
+        Escolha um modelo para ver como sua página fica.
       </div>
     );
   }
@@ -83,7 +83,7 @@ export function StorePreview({ theme, displayName, logoUrl = null }: { theme: Th
 
       <div
         className={`mx-auto w-full overflow-hidden border border-dl-line bg-dl-card shadow-sm ${device === "mobile" ? "max-w-[24.5rem] rounded-[1.75rem] p-1.5" : "rounded-card"}`}
-        aria-label={`Pré-visualização da loja no ${frame.label.toLowerCase()}`}
+        aria-label={`Pré-visualização da sua página no ${frame.label.toLowerCase()}`}
         role="img"
       >
         {device === "desktop" ? (
@@ -91,7 +91,7 @@ export function StorePreview({ theme, displayName, logoUrl = null }: { theme: Th
             <span className="size-2.5 rounded-full bg-dl-line" />
             <span className="size-2.5 rounded-full bg-dl-line" />
             <span className="size-2.5 rounded-full bg-dl-line" />
-            <span className="ml-3 truncate rounded-full bg-dl-page px-3 py-0.5 text-[11px] text-dl-ink-muted">doleleilao.com.br/sua-loja</span>
+            <span className="ml-3 truncate rounded-full bg-dl-page px-3 py-0.5 text-[11px] text-dl-ink-muted">doleleilao.com.br/sua-pagina</span>
           </div>
         ) : null}
         <div ref={outer} className={`relative overflow-x-hidden overflow-y-auto overscroll-contain ${device === "mobile" ? "rounded-[1.4rem]" : ""}`} style={{ height: frame.height * scale }}>

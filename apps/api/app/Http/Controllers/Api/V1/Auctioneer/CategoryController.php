@@ -34,7 +34,7 @@ final class CategoryController
             'image' => ['nullable', 'file', 'max:5120'],
         ], [], ['name' => 'o nome da categoria']);
         if (CategoryRecord::query()->count() >= CategoryRecord::MAX_PER_STORE) {
-            return Problem::validation(['name' => ['Sua loja já tem o máximo de '.CategoryRecord::MAX_PER_STORE.' categorias.']]);
+            return Problem::validation(['name' => ['Você já tem o máximo de '.CategoryRecord::MAX_PER_STORE.' categorias.']]);
         }
 
         $name = $request->string('name')->trim()->value();

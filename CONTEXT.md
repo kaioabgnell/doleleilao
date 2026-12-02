@@ -31,6 +31,22 @@ Glossário que vale para código, interface, issues e conversas. Detalhes e regr
 | Cartão do leiloeiro | `CreditCard` | Cartão de crédito em Configurações → Pagamento, exigido para agendar lotes. Guarda só bandeira, 4 últimos dígitos, nome e validade (D-54). |
 | Débito da taxa | `FeeCharge` | Cobrança no cartão do leiloeiro, uma por lote encerrado: a soma das taxas dos itens arrematados. |
 
+## Palavras na interface (D-65)
+
+Os termos acima valem para o código, as specs e as conversas. Na tela de quem anuncia (site, cadastro, login, painel e e-mails da plataforma) o texto fala com gente comum, não com "lojista":
+
+| No código e nas specs | Na tela de quem anuncia |
+|---|---|
+| Leiloeiro (falando com ele) | você / quem anuncia / vendedor |
+| Loja | sua página de leilões, ou sua página; nos botões da conta, conta ("Criar conta grátis") |
+| Pregão | leilão ao vivo (tela de condução, seção do lote); disputa (o item em pregão) |
+| Arrematante | quem arrematou (texto corrido) / comprador (rótulos curtos e colunas) |
+| Incremento | quanto sobe cada lance |
+| Auditório | sala do leilão |
+| Estoque / audiência, comunidade | seus itens / seus contatos, grupos e seguidores |
+
+A loja pública (o lado de quem dá lance) e os textos para o participante ainda usam "loja", "leiloeiro" e "pregão" nos rótulos que já existiam ("Em pregão", "Destaque do leiloeiro").
+
 ## Evite
 
 - "Lote" para um produto isolado. Use **item**.

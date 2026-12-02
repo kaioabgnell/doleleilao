@@ -193,7 +193,7 @@ export function LogoUploader({ logoUrl, displayName }: { logoUrl: string | null;
                 onClick={async () => {
                   const ok = await ask({
                     title: "Remover a logo?",
-                    description: "A loja volta a mostrar o nome de exibição no lugar da logo.",
+                    description: "Sua página volta a mostrar o nome de exibição no lugar da logo.",
                     confirmLabel: "Remover logo",
                     tone: "danger",
                   });
@@ -225,7 +225,7 @@ export function LogoUploader({ logoUrl, displayName }: { logoUrl: string | null;
           />
         </div>
       )}
-      <p className="text-xs text-dl-ink-muted">SVG, PNG, JPG ou WebP, até 2 MB. Sem logo, a loja mostra “{displayName}”.</p>
+      <p className="text-xs text-dl-ink-muted">SVG, PNG, JPG ou WebP, até 2 MB. Sem logo, sua página mostra “{displayName}”.</p>
     </div>
   );
 }

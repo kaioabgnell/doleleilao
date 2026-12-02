@@ -74,7 +74,7 @@ describe('valores (RF-C01, D-24)', function () {
             ->toThrow(fn (InvalidProduct $e) => expect($e->field)->toBe($field)->and($e->getMessage())->toBe($message));
     })->with([
         [0, 10000, 'starting_price_cents', 'O valor inicial do lance precisa ser maior que zero.'],
-        [10000, 99, 'increment_cents', 'O incremento mínimo é R$ 1,00.'],
+        [10000, 99, 'increment_cents', 'Cada lance precisa subir pelo menos R$ 1,00.'],
     ]);
 });
 

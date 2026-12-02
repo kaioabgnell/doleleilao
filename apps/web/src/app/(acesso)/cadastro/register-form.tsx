@@ -17,7 +17,7 @@ export function RegisterForm() {
   const v = state.values ?? {};
   const err = (field: string) => state.errors?.[field]?.[0];
 
-  const [documentType, setDocumentType] = useState<"cpf" | "cnpj">((v.document_type as "cpf" | "cnpj") || "cnpj");
+  const [documentType, setDocumentType] = useState<"cpf" | "cnpj">((v.document_type as "cpf" | "cnpj") || "cpf");
   const [document, setDocument] = useState(v.document ?? "");
   const [phone, setPhone] = useState(v.phone ?? "");
   const [company, setCompany] = useState(v.company_name ?? "");
@@ -26,7 +26,7 @@ export function RegisterForm() {
   const [slugTouched, setSlugTouched] = useState(Boolean(v.slug));
   const [displayTouched, setDisplayTouched] = useState(Boolean(v.display_name));
 
-  /** Ao sair do nome da empresa, sugere endereço e nome de exibição (se a pessoa ainda não mexeu neles). */
+  /** Ao sair do nome (da empresa ou de quem vende com CPF), sugere endereço e nome de exibição (se a pessoa ainda não mexeu neles). */
   async function suggest() {
     if (company.trim().length < 2 || (slugTouched && displayTouched)) return;
     try {
@@ -72,7 +72,7 @@ export function RegisterForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="phone" label="WhatsApp" error={err("phone")} hint="Com DDD. Vira o contato da sua loja (dá para mudar depois).">
+        <Field id="phone" label="WhatsApp" error={err("phone")} hint="Com DDD. É por ele que os compradores falam com você (dá para mudar depois).">
           <input
             id="phone"
             name="phone"
@@ -92,16 +92,17 @@ export function RegisterForm() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">Sua empresa</legend>
+        <legend className="mb-3 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">Como você vende</legend>
         <div className="flex flex-col gap-1.5">
-          <span id="document_type-label" className="text-sm font-medium text-dl-ink">
+          {/* O título do bloco ("Como você vende") já diz isto na tela; o rótulo fica para o leitor de tela. */}
+          <span id="document_type-label" className="sr-only">
             Você vende como
           </span>
           <div role="radiogroup" aria-labelledby="document_type-label" className="grid grid-cols-2 gap-2">
             {(
               [
-                ["cnpj", "Empresa (CNPJ)"],
                 ["cpf", "Pessoa física (CPF)"],
+                ["cnpj", "Empresa (CNPJ)"],
               ] as const
             ).map(([value, label]) => (
               <label
@@ -140,7 +141,12 @@ export function RegisterForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="company_name" label="Nome da empresa de leilão" error={err("company_name")}>
+        <Field
+          id="company_name"
+          label={documentType === "cpf" ? "Nome para os seus leilões" : "Nome da empresa"}
+          error={err("company_name")}
+          hint={documentType === "cpf" ? "Seu nome ou um apelido. Ex.: Relógios do João." : undefined}
+        >
           <input
             id="company_name"
             name="company_name"
@@ -150,14 +156,14 @@ export function RegisterForm() {
             autoComplete="organization"
             required
             aria-invalid={err("company_name") ? true : undefined}
-            aria-describedby={describedBy("company_name", err("company_name"))}
+            aria-describedby={describedBy("company_name", err("company_name"), documentType === "cpf")}
             className={inputClass}
           />
         </Field>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-3 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">Sua loja</legend>
+        <legend className="mb-3 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">Sua página</legend>
         <SlugInput
           value={slug}
           onChange={(s) => {
@@ -165,12 +171,13 @@ export function RegisterForm() {
             setSlugTouched(true);
           }}
           error={err("slug")}
+          label="Endereço da sua página"
         />
         <Field
           id="display_name"
           label="Nome de exibição"
           error={err("display_name")}
-          hint={`Aparece no lugar da logo enquanto você não enviar uma. Até 2 palavras (${displayName.length}/${DISPLAY_NAME_MAX}).`}
+          hint={`Aparece no topo da sua página. Até 2 palavras (${displayName.length}/${DISPLAY_NAME_MAX}).`}
         >
           <input
             id="display_name"
@@ -212,7 +219,7 @@ export function RegisterForm() {
         ) : null}
       </div>
 
-      <SubmitButton pendingLabel="Criando sua loja…">Criar minha loja</SubmitButton>
+      <SubmitButton pendingLabel="Criando sua conta…">Criar minha conta</SubmitButton>
     </form>
   );
 }

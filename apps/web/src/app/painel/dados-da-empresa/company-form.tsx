@@ -25,8 +25,8 @@ import { changeBackground, switchTemplate, type ThemeChoice } from "./theme";
 
 const templateHints: Record<TemplateKey, string> = {
   watches: "Vitrine de joalheria: uma peça em destaque, muito respiro e fundo escuro opcional.",
-  fashion: "Revista de moda: fotos grandes na vertical e a peça principal em destaque.",
-  electronics: "Loja técnica: busca no topo, grade compacta e ficha técnica em tabela.",
+  fashion: "Revista de moda: fotos grandes na vertical e o item principal em destaque.",
+  electronics: "Catálogo técnico: busca no topo, grade compacta e ficha técnica em tabela.",
 };
 
 const socialLabels: Record<SocialKey, string> = {
@@ -61,7 +61,7 @@ export function CompanyForm({ storefront }: { storefront: Storefront }) {
       <div className="flex flex-col gap-6">
         {state.message ? <Alert tone="error" title={state.message} /> : null}
 
-        <Section title="Dados da empresa" description="WhatsApp, e-mail e redes sociais aparecem no “fale com o leiloeiro” da loja.">
+        <Section title="Dados da empresa" description="WhatsApp, e-mail e redes sociais aparecem no rodapé da sua página.">
           {/* WhatsApp, e-mail e CEP numa linha quando cabe (a seção é um container). */}
           <div className="grid gap-4 @md:grid-cols-2 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_10rem]">
             <Field id="contact_phone" label="WhatsApp" error={err("contact_phone")} hint="Com DDD.">
@@ -96,7 +96,7 @@ export function CompanyForm({ storefront }: { storefront: Storefront }) {
               form={address}
               skin="panel"
               label="CEP de envio (opcional)"
-              hint="Não aparece na loja."
+              hint="Não aparece na sua página."
               error={err}
             />
           </div>
@@ -128,14 +128,14 @@ export function CompanyForm({ storefront }: { storefront: Storefront }) {
           </details>
         </Section>
 
-        <Section title="Logo" description="Aparece no topo da loja. Opcional.">
+        <Section title="Logo" description="Aparece no topo da sua página. Opcional.">
           <LogoUploader logoUrl={storefront.logo.url} displayName={storefront.display_name} />
         </Section>
 
-        <Section title="Modelo da loja" description="Dá para trocar depois sem perder produtos, banners e categorias.">
+        <Section title="Modelo da página" description="Dá para trocar depois sem perder produtos, banners e categorias.">
           <Choices
             name="template"
-            legend="Modelo da loja"
+            legend="Modelo da página"
             error={err("template")}
             value={theme?.template ?? ""}
             onChange={(t) => setTheme((current) => switchTemplate(current, t as TemplateKey))}
@@ -203,7 +203,7 @@ export function CompanyForm({ storefront }: { storefront: Storefront }) {
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-32">
         <div className="hidden flex-col gap-4 lg:flex">
-          <p className="text-sm font-medium text-dl-ink">Como sua loja fica</p>
+          <p className="text-sm font-medium text-dl-ink">Como sua página fica</p>
           <StorePreview theme={theme} displayName={storefront.display_name} logoUrl={storefront.logo.url} />
         </div>
         {state.success ? <Alert tone="success" title={state.success} /> : null}

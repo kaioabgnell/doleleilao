@@ -35,7 +35,7 @@ function seconds(s: number): string {
 /** Quem pode dar lances (D-56): por padrão, quem acabou de se cadastrar já participa. */
 const BID_ACCESS: { value: boolean; title: string; text: string }[] = [
   { value: false, title: "Todos com cadastro", text: "Quem acabou de se cadastrar já dá lances, mesmo antes de confirmar o e‑mail." },
-  { value: true, title: "Só com e-mail confirmado", text: "Quem não confirmou o e‑mail assiste ao pregão, mas só dá lances depois de confirmar." },
+  { value: true, title: "Só com e-mail confirmado", text: "Quem não confirmou o e‑mail assiste ao leilão, mas só dá lances depois de confirmar." },
 ];
 
 const FEE_PAYERS: { value: FeePayer; title: string; text: string }[] = [
@@ -200,7 +200,7 @@ function AuctionFormFields({
     }
     if (!auction) router.push(`/painel/leiloes/${saved.id}?agendado=1`);
     else {
-      setMessage({ tone: "success", text: "Lote agendado! Ele já aparece na sua loja." });
+      setMessage({ tone: "success", text: "Lote agendado! Ele já aparece na sua página." });
       router.refresh();
     }
   }
@@ -210,12 +210,12 @@ function AuctionFormFields({
     const ask = {
       unschedule: {
         title: "Voltar o lote para rascunho?",
-        description: "Ele sai da loja até você agendar de novo. Os produtos voltam a ficar disponíveis no catálogo.",
+        description: "Ele sai da sua página até você agendar de novo. Os produtos voltam a ficar disponíveis no catálogo.",
         confirmLabel: "Voltar para rascunho",
       },
       cancel: {
         title: "Cancelar este lote?",
-        description: "Ele sai da loja e os produtos voltam a ficar disponíveis. Quem marcou “Quero participar” deixa de receber os avisos.",
+        description: "Ele sai da sua página e os produtos voltam a ficar disponíveis. Quem marcou “Quero participar” deixa de receber os avisos.",
         confirmLabel: "Cancelar lote",
         cancelLabel: "Manter lote",
         tone: "danger" as const,
@@ -252,7 +252,7 @@ function AuctionFormFields({
         <h2 className="font-brand text-lg font-bold text-dl-ink">Dados do lote</h2>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_11rem_8rem]">
           <div className="sm:col-span-2 md:col-span-1">
-            <Field id="name" label="Nome do leilão" hint="Aparece na loja. Ex.: Relógios de Coleção — Novembro" error={err("name")}>
+            <Field id="name" label="Nome do leilão" hint="Aparece na sua página. Ex.: Relógios de Coleção — Novembro" error={err("name")}>
               <input
                 id="name"
                 className={inputClass}
@@ -295,7 +295,7 @@ function AuctionFormFields({
               ) : (
                 <span className="flex size-full flex-col items-center justify-center gap-1 px-4 text-center text-sm text-dl-ink-muted">
                   <ImageOff aria-hidden className="size-6" />
-                  Sem capa, a loja usa a foto do 1º item.
+                  Sem capa, sua página usa a foto do 1º item.
                 </span>
               )}
               {coverFile ? <span className="absolute top-2 left-2 rounded-full bg-dl-copper px-2 py-0.5 text-[11px] font-semibold text-white">Nova</span> : null}
@@ -357,7 +357,7 @@ function AuctionFormFields({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-brand text-lg font-bold text-dl-ink">Itens</h2>
-            <p className="text-sm text-dl-ink-muted">Vão a pregão nesta ordem, um de cada vez. Os valores vêm do produto e podem ser ajustados aqui.</p>
+            <p className="text-sm text-dl-ink-muted">Vão a leilão nesta ordem, um de cada vez. Os valores vêm do produto e podem ser ajustados aqui.</p>
           </div>
           {editable ? (
             <button type="button" className={buttonClass("secondary")} onClick={() => setPicking(true)}>
@@ -401,7 +401,7 @@ function AuctionFormFields({
                   <span className="line-clamp-2 min-w-0 font-medium text-dl-ink">{row.title}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:w-72">
-                  <label className="flex flex-col gap-1 text-xs font-medium text-dl-ink-muted">
+                  <label className="flex flex-col justify-between gap-1 text-xs font-medium text-dl-ink-muted">
                     Lance inicial (R$)
                     <input
                       inputMode="numeric"
@@ -412,8 +412,8 @@ function AuctionFormFields({
                       onChange={(e) => setItems((rows) => rows.map((r, i) => (i === index ? { ...r, starting: maskMoney(e.target.value) } : r)))}
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-dl-ink-muted">
-                    Incremento (R$)
+                  <label className="flex flex-col justify-between gap-1 text-xs font-medium text-dl-ink-muted">
+                    Quanto sobe cada lance (R$)
                     <input
                       inputMode="numeric"
                       className={`${inputClass} tabular`}
@@ -445,7 +445,7 @@ function AuctionFormFields({
 
       <section className="flex flex-col gap-4 rounded-card border border-dl-line bg-dl-card p-4 sm:p-6">
         <div>
-          <h2 className="font-brand text-lg font-bold text-dl-ink">Pregão</h2>
+          <h2 className="font-brand text-lg font-bold text-dl-ink">Leilão ao vivo</h2>
           <p className="text-sm text-dl-ink-muted">Os valores sugeridos funcionam bem para a maioria dos leilões.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -500,10 +500,10 @@ function AuctionFormFields({
         </div>
 
         <fieldset className="flex flex-col gap-3 border-t border-dl-line pt-4" disabled={!editable}>
-          <legend className="sr-only">Chat do auditório</legend>
+          <legend className="sr-only">Chat da sala do leilão</legend>
           <label className="flex min-h-11 items-center gap-3 font-medium text-dl-ink">
             <input type="checkbox" className="size-5 accent-dl-copper" checked={settings.chat_enabled} onChange={(e) => setSettings({ ...settings, chat_enabled: e.target.checked })} />
-            Chat ligado no auditório
+            Chat ligado na sala do leilão
           </label>
           {settings.chat_enabled ? (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -765,7 +765,7 @@ function ProductPicker({ auctionId, exclude, onAdd, onClose }: { auctionId: stri
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-1 font-medium text-dl-ink">{p.title}</span>
                       <span className="text-sm text-dl-ink-muted tabular">
-                        {formatCents(p.starting_price_cents)} · incremento {formatCents(p.increment_cents)}
+                        {formatCents(p.starting_price_cents)} · sobe {formatCents(p.increment_cents)} por lance
                       </span>
                     </span>
                   </label>

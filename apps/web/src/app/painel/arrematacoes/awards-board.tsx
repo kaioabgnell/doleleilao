@@ -63,7 +63,7 @@ export function AwardsBoard({ list, template, filters }: { list: AwardList; temp
             {filters.status !== "open" ? <input type="hidden" name="status" value={filters.status} /> : null}
             <span className="relative">
               <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-dl-ink-muted" />
-              <input id="q" name="q" type="search" defaultValue={filters.q} placeholder="Item ou arrematante" className={`${inputClass} pl-9`} />
+              <input id="q" name="q" type="search" defaultValue={filters.q} placeholder="Item ou comprador" className={`${inputClass} pl-9`} />
             </span>
           </form>
         </div>
@@ -198,7 +198,7 @@ function AwardCard({
               {award.bidder.banned ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-state-outbid/10 px-2 py-0.5 text-xs font-semibold text-state-outbid">
                   <Ban aria-hidden className="size-3" />
-                  Bloqueado na loja
+                  Bloqueado na sua página
                 </span>
               ) : null}
             </p>
@@ -337,7 +337,7 @@ function WithdrawModal({ award, onClose }: { award: Award; onClose: (done: boole
         description={
           <>
             {award.item.title} voltou ao catálogo e já pode entrar em outro leilão.
-            {result.bidder.banned ? ` ${who} foi bloqueado na loja.` : ""}
+            {result.bidder.banned ? ` ${who} foi bloqueado na sua página.` : ""}
           </>
         }
         footer={
@@ -357,10 +357,10 @@ function WithdrawModal({ award, onClose }: { award: Award; onClose: (done: boole
       onClose={() => onClose(false)}
       tone="danger"
       icon={<Ban aria-hidden className="size-5" />}
-      title={`Bloquear ${who} na loja?`}
+      title={`Bloquear ${who} na sua página?`}
       description={
         <>
-          {award.bidder.name} desistiu de {award.item.title} ({formatCents(award.amount_cents)}). Bloquear por não pagamento tira a sessão dele, desliga os lances automáticos e impede que ele entre na conta e dê lances nesta loja.
+          {award.bidder.name} desistiu de {award.item.title} ({formatCents(award.amount_cents)}). Bloquear por não pagamento tira a sessão dele, desliga os lances automáticos e impede que ele entre na conta e dê lances na sua página.
         </>
       }
       footer={
@@ -403,7 +403,7 @@ function RunnerUp({ runnerUp }: { runnerUp: AwardRunnerUp | null }) {
           <p className="text-dl-ink-muted">
             Lance de <strong className="text-dl-ink tabular">{formatCents(runnerUp.amount_cents)}</strong> · <span className="tabular">{dateTime.format(new Date(runnerUp.placed_at))}</span>
           </p>
-          {runnerUp.banned ? <p className="mt-1 font-medium text-state-outbid">Esta pessoa também está bloqueada na loja.</p> : null}
+          {runnerUp.banned ? <p className="mt-1 font-medium text-state-outbid">Esta pessoa também está bloqueada na sua página.</p> : null}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -451,7 +451,7 @@ function MessageModal({ award, onClose, onSent }: { award: Award; onClose: () =>
       return;
     }
     if (popup) popup.location.href = result.data.whatsapp_url;
-    onSent(channel === "email" ? `Mensagem enviada por e-mail para ${award.bidder.nickname}.` : "WhatsApp aberto com a mensagem pronta. Ela também ficou na conta do arrematante.");
+    onSent(channel === "email" ? `Mensagem enviada por e-mail para ${award.bidder.nickname}.` : "WhatsApp aberto com a mensagem pronta. Ela também ficou na conta de quem arrematou.");
   }
 
   return (
@@ -461,7 +461,7 @@ function MessageModal({ award, onClose, onSent }: { award: Award; onClose: () =>
       onClose={onClose}
       icon={<MessageCircle className="size-5" />}
       title={`Mensagem para ${award.bidder.name}`}
-      description={`${award.item.title} · ${formatCents(award.amount_cents)}${award.fee ? ` + taxa de ${formatRate(award.fee.rate_bps)} = ${formatCents(award.fee.total_cents)}` : ""}. A mensagem também aparece em “Minha conta” e no sino do arrematante.`}
+      description={`${award.item.title} · ${formatCents(award.amount_cents)}${award.fee ? ` + taxa de ${formatRate(award.fee.rate_bps)} = ${formatCents(award.fee.total_cents)}` : ""}. A mensagem também aparece em “Minha conta” e no sino de quem arrematou.`}
     >
       {error ? <Alert tone="error" title={error} /> : null}
       <label className="flex flex-col gap-1.5 text-sm font-medium text-dl-ink">
@@ -496,7 +496,7 @@ const SAMPLE: Record<string, string> = {
   valor: "R$ 17.000,00",
   leilao: "Relógios de Coleção",
   data: "21/11/2026",
-  loja: "Sua loja",
+  loja: "Nome da sua página",
   whatsapp: "(11) 98765-4321",
 };
 

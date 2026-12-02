@@ -39,7 +39,7 @@ final class AuctionStartingSoonMail extends Notification implements ShouldQueue
             ->greeting("Olá, {$notifiable->nickname}!")
             ->line("O leilão {$this->auctionName} começa às {$this->startsAtLocal} (horário de Brasília), com {$this->itemsCount} ".($this->itemsCount === 1 ? 'item' : 'itens').'.')
             ->line('Entre alguns minutos antes para não perder o primeiro item.')
-            ->action('Entrar no auditório', $this->url)
+            ->action('Entrar na sala do leilão', $this->url)
             ->line('Você recebe este aviso porque marcou "Quero participar" ou favoritou um item deste leilão. Dá para mudar em "Minha conta".')
             ->salutation($store));
     }

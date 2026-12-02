@@ -46,7 +46,7 @@ describe('produtos no painel (RF-C01 a RF-C06)', function () {
             'youtube_url' => 'https://vimeo.com/1', 'attributes' => [['name' => 'Cor', 'value' => '']],
         ])->assertUnprocessable()
             ->assertJsonPath('errors.starting_price_cents.0', 'O valor inicial do lance precisa ser maior que zero.')
-            ->assertJsonPath('errors.increment_cents.0', 'O incremento mínimo é R$ 1,00.')
+            ->assertJsonPath('errors.increment_cents.0', 'Cada lance precisa subir pelo menos R$ 1,00.')
             ->assertJsonPath('errors.youtube_url.0', 'Cole o link de um vídeo do YouTube.')
             ->assertJsonPath('errors.attributes.0', 'Preencha o valor de “Cor”.');
     });

@@ -34,7 +34,7 @@ it('usa os padrões do modelo', function () {
 
 it('recusa modelo desconhecido', function () {
     StoreTheme::defaultsFor('cars', $this->catalog);
-})->throws(InvalidStoreTheme::class, 'Modelo de loja inválido.');
+})->throws(InvalidStoreTheme::class, 'Modelo de página inválido.');
 
 it('aceita uma combinação permitida', function () {
     $theme = StoreTheme::create('watches', 'dark-gold', 'copper', 'ebony', 'inter', $this->catalog);

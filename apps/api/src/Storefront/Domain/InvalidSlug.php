@@ -20,7 +20,7 @@ final class InvalidSlug extends RuleViolation
 
     public static function unchanged(): self
     {
-        return new self('slug', 'Este já é o endereço da sua loja.');
+        return new self('slug', 'Este já é o endereço da sua página.');
     }
 
     public static function taken(): self

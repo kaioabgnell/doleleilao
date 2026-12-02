@@ -59,7 +59,7 @@ export async function changeSlug(_: PanelFormState, form: FormData): Promise<Pan
   }
 
   refresh();
-  return { success: `Pronto! Sua loja agora está em ${result.data.store_url.replace(/^https?:\/\//, "")}.` };
+  return { success: `Pronto! Sua página agora está em${result.data.store_url.replace(/^https?:\/\//, "")}.` };
 }
 
 export async function resendVerification(): Promise<PanelFormState> {

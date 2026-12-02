@@ -46,6 +46,65 @@ final class ImageProcessor
         return new ProcessedImage($this->encode($target, 'webp', $quality), imagesx($target), imagesy($target));
     }
 
+    /**
+     * Regrava em PNG, com a transparência, uma imagem que nós mesmos já gravamos (ex.: a logo em WebP),
+     * para quem não lê WebP (o gerador da prévia do link no site). Null se os bytes não forem imagem.
+     */
+    public function toPng(string $contents): ?string
+    {
+        $image = @imagecreatefromstring($contents);
+        if ($image === false) {
+            return null;
+        }
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+
+        ob_start();
+        imagepng($image, null, 9);
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Prévia de link (WhatsApp, redes): a imagem inteira, centralizada num quadro do tamanho pedido com o fundo
+     * em hexadecimal (ex.: "F7F4EE"), em JPEG. Foto em JPEG fica leve; o WhatsApp costuma descartar prévias
+     * acima de ~300 KB. Null se os bytes não forem imagem.
+     *
+     * @param  int<1, max>  $width
+     * @param  int<1, max>  $height
+     */
+    public function shareCard(string $contents, int $width, int $height, string $background): ?string
+    {
+        $source = @imagecreatefromstring($contents);
+        $canvas = imagecreatetruecolor($width, $height);
+        if ($source === false || $canvas === false) {
+            return null;
+        }
+        $color = imagecolorallocate($canvas, self::channel($background, 0), self::channel($background, 2), self::channel($background, 4));
+        imagefill($canvas, 0, 0, (int) $color);
+
+        [$w, $h] = [imagesx($source), imagesy($source)];
+        $scale = min($width / $w, $height / $h);
+        [$tw, $th] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+        imagealphablending($canvas, true); // foto com transparência pousa sobre o fundo
+        imagecopyresampled($canvas, $source, intdiv($width - $tw, 2), intdiv($height - $th, 2), 0, 0, $tw, $th, $w, $h);
+
+        ob_start();
+        imagejpeg($canvas, null, 82);
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Um canal (vermelho, verde ou azul) de uma cor em hexadecimal; o que não for hexadecimal vira 0.
+     *
+     * @return int<0, 255>
+     */
+    private static function channel(string $hex, int $at): int
+    {
+        return max(0, min(255, intval(substr($hex, $at, 2), 16)));
+    }
+
     private function load(string $path, string $field): \GdImage
     {
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
