@@ -1,0 +1,12 @@
+{
+  "name": "Noite dos Automáticos",
+  "starts_at": "2026-12-19T19:00:00-03:00",
+  "capa": "assets/leilao/capa-noite-dos-automaticos.jpg",
+  "settings": {
+    "item_duration_s": 180,
+    "gap_s": 60,
+    "extend_by_s": 30
+  },
+  "lotes_do_catalogo": [2, 4, 8, 9, 12, 10, 17, 18, 19, 20],
+  "description": "Dez relógios automáticos, um de cada vez, ao vivo. Seiko, Hamilton, Tissot e Mido escolhidos peça a peça, do esportivo ao social.\n\nComo funciona\n• Cada relógio fica 3 minutos em disputa, com 1 minuto de intervalo até o próximo.\n• Cada lance sobe no mínimo R$ 100.\n• Lance nos últimos 15 segundos leva o cronômetro de volta para 30 segundos. Ninguém perde a peça no último instante.\n• Quem tiver o maior lance quando o tempo acabar leva o relógio.\n\nDestaques da noite\n• Seiko 5 Sports GMT Dr Pepper, edição limitada a 5.500 unidades\n• Tissot PRX 35 mm com mostrador de madrepérola\n• Mido Ocean Star 39 Bruce Wayne, mergulhador suíço de 200 metros\n• Kit Hamilton Khaki Field Murph 42 mm, com bracelete extra e ferramenta, fechando a noite\n\nPara dar lances, crie sua conta grátis na loja. Toque em “Quero participar” para receber o aviso na véspera e no dia do leilão."
+}

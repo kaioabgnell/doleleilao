@@ -72,7 +72,7 @@ function Description({ product, title = "Descrição" }: { product: Product; tit
 /* Relógios: uma peça, muito ar, ficha em lista elegante e espaçada. */
 function WatchesDetail({ slug, product, favorite, views, notice }: DetailProps) {
   return (
-    <main className="pb-20">
+    <main className="sf-product-page pb-20">
       <Wrap className="flex flex-col gap-6 pt-4">
         <Crumbs slug={slug} product={product} />
         <div className="grid gap-10 @5xl:grid-cols-[1.1fr_1fr] @5xl:gap-16">
@@ -120,7 +120,7 @@ function WatchesDetail({ slug, product, favorite, views, notice }: DetailProps) 
 /* Roupa: fotos grandes empilhadas, informações fixas ao lado, ficha curta junto do título. */
 function FashionDetail({ slug, product, favorite, views, notice }: DetailProps) {
   return (
-    <main className="pb-20">
+    <main className="sf-product-page pb-20">
       <Wrap wide className="flex flex-col gap-4 pt-2">
         <Crumbs slug={slug} product={product} />
         <div className="grid gap-8 @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @5xl:gap-12">
@@ -176,7 +176,7 @@ function FashionDetail({ slug, product, favorite, views, notice }: DetailProps) 
 /* Eletrônicos: galeria com miniaturas laterais, caixa de valores e ficha técnica em tabela. */
 function ElectronicsDetail({ slug, product, favorite, views, notice }: DetailProps) {
   return (
-    <main className="pb-16">
+    <main className="sf-product-page pb-16">
       <Wrap wide className="flex flex-col gap-6 pt-2">
         <Crumbs slug={slug} product={product} />
         <div className="grid gap-6 @5xl:grid-cols-[minmax(0,1fr)_24rem] @5xl:gap-8">

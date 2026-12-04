@@ -9,6 +9,7 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
 const ALLOWED = [
   /^storefront\/logo$/,
   /^storefront\/terms$/,
+  /^storefront\/custom-css$/,
   /^banners$/,
   /^banners\/order$/,
   /^banners\/[0-9a-z]{26}$/,

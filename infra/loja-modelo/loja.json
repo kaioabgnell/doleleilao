@@ -1,0 +1,52 @@
+{
+  "cadastro": {
+    "name": "Equipe TickSpark",
+    "email": "loja_modelo@doleleilao.com.br",
+    "phone": "62900000000",
+    "document_type": "cnpj",
+    "document": "74115914000134",
+    "company_name": "TickSpark Relógios",
+    "display_name": "TickSpark",
+    "slug": "tickspark"
+  },
+  "loja": {
+    "template": "watches",
+    "primary_color": "emerald",
+    "accent_color": "dark-gold",
+    "background": "ivory",
+    "heading_font": "dm-sans",
+    "contact_phone": "62900000000",
+    "contact_email": "loja_modelo@doleleilao.com.br",
+    "address": {
+      "postal_code": "74115-914",
+      "street": "Avenida Mutirão",
+      "number": "S/N",
+      "complement": "",
+      "district": "Setor Marista",
+      "city": "Goiânia",
+      "state": "GO"
+    }
+  },
+  "logo": "assets/logo/tickspark-logo.png",
+  "banners": [
+    {
+      "title": "Seu próximo relógio está a um lance",
+      "mobile": "assets/banners/banner-1-colecao-mobile.jpg",
+      "desktop": "assets/banners/banner-1-colecao-desktop.jpg",
+      "link": "/{slug}#colecao"
+    },
+    {
+      "title": "Seiko 5 Sports GMT Dr Pepper, edição limitada",
+      "mobile": "assets/banners/banner-2-colecionador-mobile.jpg",
+      "desktop": "assets/banners/banner-2-colecionador-desktop.jpg",
+      "link": "/{slug}/produto/{produto:10}"
+    },
+    {
+      "title": "Dê seu lance ao vivo, de onde estiver",
+      "mobile": "assets/banners/banner-3-como-funciona-mobile.jpg",
+      "desktop": "assets/banners/banner-3-como-funciona-desktop.jpg",
+      "link": "/{slug}/cadastro"
+    }
+  ],
+  "css": "tickspark.css"
+}

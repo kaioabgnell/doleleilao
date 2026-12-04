@@ -168,6 +168,8 @@ export interface PublicStorefront {
   };
   banners: StoreBanner[];
   categories: StoreCategory[];
+  /** CSS customizado do leiloeiro (D-66), já validado pela API. Nulo: sem CSS. */
+  custom_css: string | null;
 }
 
 export type ProductStatus = "draft" | "available" | "in_auction" | "sold" | "unsold";
@@ -506,6 +508,13 @@ export interface StoreTermsSettings {
   updated_at: string | null;
   max: number;
   fields: { key: string; label: string }[];
+}
+
+/** Configurações → CSS customizado (D-66). `css` vazio: a loja sem CSS próprio. */
+export interface CustomCssSettings {
+  css: string;
+  updated_at: string | null;
+  max: number;
 }
 
 /* ---------- Cobrança: Configurações → Pagamento (D-47, D-54) ---------- */

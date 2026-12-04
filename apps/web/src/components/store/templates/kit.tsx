@@ -44,7 +44,7 @@ export function ProductFrame({
   const pad = fit === "contain" ? "p-[8%]" : "";
 
   return (
-    <span className={`relative block overflow-hidden ${ground === "bg" ? "bg-store-bg" : "bg-store-surface"} ${aspect} ${className}`}>
+    <span className={`sf-photo relative block overflow-hidden ${ground === "bg" ? "bg-store-bg" : "bg-store-surface"} ${aspect} ${className}`}>
       {art ? (
         <span aria-hidden className={`absolute inset-0 block ${fit === "contain" ? "p-[12%]" : "p-[6%]"}`}>
           {art(product.id)}
@@ -77,7 +77,7 @@ export function StatusTag({ status, className = "" }: { status: ProductStatus; c
   const text = statusText[status];
   if (!text) return null;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${status === "sold" ? "bg-state-closed" : "bg-state-live"} ${className}`}>
+    <span className={`sf-status rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${status === "sold" ? "bg-state-closed" : "bg-state-live"} ${className}`}>
       {text}
     </span>
   );
@@ -85,5 +85,5 @@ export function StatusTag({ status, className = "" }: { status: ProductStatus; c
 
 /** Container da loja: largura máxima e respiro lateral iguais dos dois lados. */
 export function Wrap({ children, wide = false, className = "" }: { children: ReactNode; wide?: boolean; className?: string }) {
-  return <div className={`mx-auto w-full px-4 @3xl:px-6 ${wide ? "max-w-[80rem]" : "max-w-[72rem]"} ${className}`}>{children}</div>;
+  return <div className={`sf-wrap mx-auto w-full px-4 @3xl:px-6 ${wide ? "max-w-[80rem]" : "max-w-[72rem]"} ${className}`}>{children}</div>;
 }

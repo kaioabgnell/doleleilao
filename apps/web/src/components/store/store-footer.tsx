@@ -15,7 +15,7 @@ export function StoreFooter({ storefront }: { storefront: PublicStorefront }) {
   const socials = (Object.keys(socialLabels) as SocialKey[]).filter((key) => contact.socials[key]);
 
   return (
-    <footer className="mt-8 border-t border-store-border bg-store-surface">
+    <footer className="sf-footer mt-8 border-t border-store-border bg-store-surface">
       <div className={`mx-auto flex w-full flex-col gap-4 px-4 py-6 text-sm @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:px-6 ${storefront.theme.template === "watches" ? "max-w-[72rem]" : "max-w-[80rem]"}`}>
         <nav aria-label="Loja" className="flex flex-col gap-1 sm:order-last">
           <a href={`/${storefront.slug}/leiloes`} className="flex min-h-11 items-center text-store-link underline-offset-4 hover:underline sm:min-h-0">Leilões</a>
@@ -49,7 +49,7 @@ export function StoreFooter({ storefront }: { storefront: PublicStorefront }) {
           </ul>
         ) : null}
       </div>
-      <p className="border-t border-store-border px-4 py-3 text-center text-xs text-store-text-muted">
+      <p className="sf-credit border-t border-store-border px-4 py-3 text-center text-xs text-store-text-muted">
         desenvolvido por{" "}
         <a
           href={`https://doleleilao.com.br/?utm_source=${encodeURIComponent(storefront.slug)}&utm_medium=footer`}

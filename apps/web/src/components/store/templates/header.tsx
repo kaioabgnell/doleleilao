@@ -19,7 +19,7 @@ export interface HeaderProps {
 
 function Brand({ name, logoUrl, href, size }: { name: string; logoUrl: string | null; href: string; size: "md" | "lg" }) {
   return (
-    <Link href={href} className="flex min-h-11 min-w-0 items-center rounded-field focus-visible:outline-2 focus-visible:outline-store-primary">
+    <Link href={href} className="sf-logo flex min-h-11 min-w-0 items-center rounded-field focus-visible:outline-2 focus-visible:outline-store-primary">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- logo já processada pela API
         <img src={logoUrl} alt={name} className={`w-auto object-contain ${size === "lg" ? "max-h-12 max-w-56" : "max-h-10 max-w-44"}`} />
@@ -30,7 +30,7 @@ function Brand({ name, logoUrl, href, size }: { name: string; logoUrl: string | 
   );
 }
 
-const navLink = "flex min-h-11 shrink-0 items-center px-3 transition-colors hover:text-store-link focus-visible:outline-2 focus-visible:outline-store-primary";
+const navLink = "sf-nav-link flex min-h-11 shrink-0 items-center px-3 transition-colors hover:text-store-link focus-visible:outline-2 focus-visible:outline-store-primary";
 
 /** Topo da loja, um por modelo (D-07). */
 export function StoreHeaderLayout(props: HeaderProps) {
@@ -49,7 +49,7 @@ export function StoreHeaderLayout(props: HeaderProps) {
 function WatchesHeader({ slug, name, logoUrl, account }: HeaderProps) {
   const base = `/${slug}`;
   return (
-    <header data-store-header className="sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-bg/95 backdrop-blur-sm">
+    <header data-store-header className="sf-header sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-bg/95 backdrop-blur-sm">
       <Wrap className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 @3xl:h-20">
         <nav aria-label="Loja" className="flex items-center text-[13px] font-medium tracking-[0.08em] uppercase">
           <Link href={`${base}/leiloes`} className={`${navLink} -ml-3`} aria-label="Leilões">
@@ -73,7 +73,7 @@ function FashionHeader({ slug, name, logoUrl, categories, account }: HeaderProps
   const base = `/${slug}`;
   const links = [{ href: `${base}/leiloes`, label: "Leilões" }, ...categories.slice(0, 6).map((c) => ({ href: `${base}/categoria/${c.slug}`, label: c.name }))];
   return (
-    <header data-store-header className="sticky top-0 z-30 transform-gpu bg-store-bg">
+    <header data-store-header className="sf-header sticky top-0 z-30 transform-gpu bg-store-bg">
       <Wrap wide className="flex h-16 items-center justify-between gap-4 @3xl:h-[4.5rem]">
         <div className="flex min-w-0 items-center gap-6">
           <Brand name={name} logoUrl={logoUrl} href={base} size="md" />
@@ -114,7 +114,7 @@ function ElectronicsHeader({ slug, name, logoUrl, categories, account, q = "", p
     </form>
   );
   return (
-    <header data-store-header className="sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-surface">
+    <header data-store-header className="sf-header sticky top-0 z-30 transform-gpu border-b border-store-border bg-store-surface">
       <Wrap wide className="flex h-16 items-center gap-4">
         <Brand name={name} logoUrl={logoUrl} href={base} size="md" />
         <div className="hidden max-w-xl flex-1 @3xl:block">{search}</div>

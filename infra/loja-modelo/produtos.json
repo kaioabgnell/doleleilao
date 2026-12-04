@@ -1,0 +1,378 @@
+{
+  "regras": {
+    "incremento_centavos": 10000,
+    "valor_do_produto": "lance inicial + R$ 1.200,00",
+    "acrescimo_valor_do_produto_centavos": 120000,
+    "status": "available"
+  },
+  "categorias": [
+    { "nome": "GMT e viagem", "foto": "lote-02.jpg" },
+    { "nome": "Esportivos e mergulho", "foto": "lote-08.jpg" },
+    { "nome": "Campo e aventura", "foto": "lote-16.jpg" },
+    { "nome": "Clássicos", "foto": "lote-04.jpg" },
+    { "nome": "Femininos", "foto": "lote-06.jpg" }
+  ],
+  "produtos": [
+    {
+      "lote": 1,
+      "titulo": "Seiko 5 Sports SKX HDB004",
+      "categoria": "Esportivos e mergulho",
+      "lance_inicial_reais": 2300,
+      "descricao": "Mostrador branco e detalhes dourados em uma leitura marcante da linha SKX. Movimento automático e bracelete em aço para acompanhar o dia a dia.\n\nUm esportivo de visual limpo, que vai bem do trabalho ao fim de semana.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "HDB004"],
+        ["Caixa", "42,5 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre 4R36"],
+        ["Vidro", "Hardlex curvo"],
+        ["Mostrador", "Branco com detalhes dourados"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 2,
+      "titulo": "Seiko 5 Sports GMT Batman SSK003",
+      "categoria": "GMT e viagem",
+      "lance_inicial_reais": 2800,
+      "descricao": "O contraste azul e preto que consagrou o apelido Batman. A função GMT acompanha um segundo fuso horário, com a presença esportiva da linha SKX.\n\nPara quem viaja ou fala com gente de outro fuso: dois horários num olhar.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SSK003"],
+        ["Caixa", "42,5 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre 4R34 (GMT)"],
+        ["Vidro", "Hardlex com lupa de data"],
+        ["Mostrador", "Azul; bisel azul e preto"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 3,
+      "titulo": "Seiko 5 Sports GMT Starbucks SSK035",
+      "categoria": "GMT e viagem",
+      "lance_inicial_reais": 2800,
+      "descricao": "Bisel verde e preto, mostrador de leitura clara e função GMT. Uma combinação de personalidade e versatilidade na família Seiko 5 Sports.\n\nO verde do bisel é o que deu o apelido Starbucks a este modelo.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SSK035"],
+        ["Caixa", "42,5 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre 4R34 (GMT)"],
+        ["Vidro", "Hardlex com lupa de data"],
+        ["Mostrador", "Verde-escuro; bisel verde e preto"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 4,
+      "titulo": "Seiko Presage Cocktail Time Negroni SRPE41",
+      "categoria": "Clássicos",
+      "lance_inicial_reais": 3000,
+      "descricao": "Inspirado no universo da coquetelaria, o Negroni combina um mostrador vermelho texturizado e proporções clássicas. Elegância com movimento automático.\n\nA pulseira de couro e a caixa de 38,5 mm deixam o relógio discreto no pulso e marcante de perto.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SRPE41"],
+        ["Caixa", "38,5 mm, aço inoxidável"],
+        ["Resistência à água", "50 m"],
+        ["Movimento", "Automático, calibre 4R35"],
+        ["Vidro", "Hardlex box"],
+        ["Mostrador", "Vermelho com textura radial"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Couro"]
+      ]
+    },
+    {
+      "lote": 5,
+      "titulo": "Seiko Essentials Chronograph SSB477",
+      "categoria": "Esportivos e mergulho",
+      "lance_inicial_reais": 2500,
+      "descricao": "Cronógrafo compacto com contraste entre mostrador e submostradores. O calibre a quartzo oferece praticidade, com indicação de data e escala taquimétrica.\n\nNão precisa dar corda nem usar todo dia: a bateria dura cerca de 3 anos.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SSB477"],
+        ["Caixa", "38,7 mm, aço inoxidável"],
+        ["Resistência à água", "50 m"],
+        ["Movimento", "Quartzo, calibre 8T63 (cronógrafo)"],
+        ["Vidro", "Hardlex box"],
+        ["Mostrador", "Azul com submostradores brancos"],
+        ["Bateria", "Aprox. 3 anos"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 6,
+      "titulo": "Seiko Essentials Feminino SWR078",
+      "categoria": "Femininos",
+      "lance_inicial_reais": 2500,
+      "descricao": "Linhas clássicas, acabamento dourado e numerais romanos. Uma peça delicada que combina presença elegante e a praticidade do movimento a quartzo.\n\nCaixa de 26 mm em tom dourado, do dia a dia às ocasiões especiais.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SWR078"],
+        ["Caixa", "26 mm, aço inoxidável"],
+        ["Resistência à água", "50 m"],
+        ["Movimento", "Quartzo, calibre 4N30"],
+        ["Vidro", "Hardlex"],
+        ["Mostrador", "Claro com numerais romanos"],
+        ["Bateria", "Aprox. 3 anos"],
+        ["Pulseira", "Bracelete em aço, tom dourado"]
+      ]
+    },
+    {
+      "lote": 7,
+      "titulo": "Seiko Essentials Feminino SWR083",
+      "categoria": "Femininos",
+      "lance_inicial_reais": 2500,
+      "descricao": "Caixa retangular e numerais romanos em uma composição atemporal. O bracelete em aço acompanha a proposta de um relógio elegante para todos os dias.\n\nUm desenho clássico, em versão prateada e compacta.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SWR083"],
+        ["Caixa", "22,2 mm, aço inoxidável"],
+        ["Resistência à água", "50 m"],
+        ["Movimento", "Quartzo, calibre 4N30"],
+        ["Vidro", "Hardlex"],
+        ["Mostrador", "Claro com numerais romanos"],
+        ["Bateria", "Aprox. 3 anos"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 8,
+      "titulo": "Seiko Prospex Samurai Shogu-Rai SRPL51",
+      "categoria": "Esportivos e mergulho",
+      "lance_inicial_reais": 4000,
+      "descricao": "Linhas angulares e mostrador azul dão personalidade a este Prospex. Bisel unidirecional, coroa rosqueada e resistência à água de 200 metros.\n\nUm relógio de mergulho de verdade, com presença no pulso.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SRPL51"],
+        ["Caixa", "41,7 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, calibre 4R35"],
+        ["Vidro", "Hardlex"],
+        ["Mostrador", "Azul"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 9,
+      "titulo": "Hamilton Khaki Field Automatic 38 mm H70455133",
+      "categoria": "Campo e aventura",
+      "lance_inicial_reais": 4500,
+      "descricao": "Herança militar em proporções compactas. Mostrador preto, bracelete em aço e movimento automático H-10 com até 80 horas de reserva de marcha.\n\nTirou na sexta, coloca na segunda e ele ainda está funcionando.",
+      "ficha": [
+        ["Marca", "Hamilton"],
+        ["Referência", "H70455133"],
+        ["Caixa", "38 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre H-10"],
+        ["Vidro", "Safira"],
+        ["Mostrador", "Preto"],
+        ["Reserva de marcha", "Até 80 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 10,
+      "titulo": "Seiko 5 Sports GMT Dr Pepper HDB016",
+      "categoria": "GMT e viagem",
+      "lance_inicial_reais": 5500,
+      "descricao": "Uma peça de colecionador, em edição limitada a 5.500 unidades. Tons de bordô, vermelho e marrom, função GMT e bracelete de cinco fileiras dão personalidade ao Dr Pepper.\n\nPeças de edição limitada estão entre as mais disputadas pelos colecionadores.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "HDB016"],
+        ["Edição", "Limitada a 5.500 unidades"],
+        ["Caixa", "42,5 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre 4R34 (GMT)"],
+        ["Vidro", "Hardlex"],
+        ["Mostrador", "Bordô; bisel marrom e vermelho"],
+        ["Reserva de marcha", "Aprox. 41 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável, cinco fileiras"]
+      ]
+    },
+    {
+      "lote": 11,
+      "titulo": "Hamilton Khaki Field Automatic 42 mm H70515137",
+      "categoria": "Campo e aventura",
+      "lance_inicial_reais": 4500,
+      "descricao": "A leitura militar do Khaki Field em uma caixa de 42 mm. Um automático versátil, com mostrador preto, safira e até 80 horas de reserva de marcha.\n\nA mesma receita do 38 mm, para quem prefere um relógio maior.",
+      "ficha": [
+        ["Marca", "Hamilton"],
+        ["Referência", "H70515137"],
+        ["Caixa", "42 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre H-10"],
+        ["Vidro", "Safira"],
+        ["Mostrador", "Preto"],
+        ["Reserva de marcha", "Até 80 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 12,
+      "titulo": "Tissot PRX 35 mm Madrepérola",
+      "categoria": "Clássicos",
+      "lance_inicial_reais": 4800,
+      "descricao": "A arquitetura integrada do PRX encontra a luminosidade da madrepérola. Caixa de 35 mm e movimento Powermatic 80 em uma combinação refinada e versátil.\n\nO mostrador muda de brilho conforme a luz: cada olhar é diferente.",
+      "ficha": [
+        ["Marca", "Tissot"],
+        ["Referência", "T137.207.11.111.00"],
+        ["Caixa", "35 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, Powermatic 80"],
+        ["Vidro", "Safira antirreflexo"],
+        ["Mostrador", "Madrepérola branca"],
+        ["Reserva de marcha", "Até 80 horas"],
+        ["Pulseira", "Bracelete integrado em aço"]
+      ]
+    },
+    {
+      "lote": 13,
+      "titulo": "Seiko Presage Classic Series HCC002",
+      "categoria": "Clássicos",
+      "lance_inicial_reais": 6000,
+      "descricao": "Textura delicada e proporções de 38 mm na linha Presage Classic. O calibre 6R51 oferece três dias de reserva de marcha em uma apresentação elegante.\n\nUm social de verdade, com mostrador verde-claro e vidro de safira.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "HCC002"],
+        ["Caixa", "38 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre 6R51"],
+        ["Vidro", "Safira de dupla curvatura"],
+        ["Mostrador", "Verde-claro texturizado"],
+        ["Reserva de marcha", "Aprox. 72 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 14,
+      "titulo": "Seiko Prospex Luxe Alpinist GMT SPB379",
+      "categoria": "GMT e viagem",
+      "lance_inicial_reais": 6000,
+      "descricao": "O espírito aventureiro do Alpinist com a utilidade de um segundo fuso horário. Bússola interna, safira e três dias de reserva de marcha.\n\nMostrador preto e pulseira de couro: a versão mais sóbria da família.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SPB379"],
+        ["Caixa", "39,5 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, calibre 6R54 (GMT)"],
+        ["Vidro", "Safira curva antirreflexo"],
+        ["Mostrador", "Preto"],
+        ["Reserva de marcha", "Aprox. 72 horas"],
+        ["Pulseira", "Couro"]
+      ]
+    },
+    {
+      "lote": 15,
+      "titulo": "Seiko Prospex Luxe Alpinist GMT SPB377",
+      "categoria": "GMT e viagem",
+      "lance_inicial_reais": 6000,
+      "descricao": "Mostrador azul e pulseira de couro na versão GMT do Alpinist. Um companheiro de viagem com bússola interna e resistência à água de 200 metros.\n\nO azul profundo do mostrador aparece ainda mais ao vivo.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SPB377"],
+        ["Caixa", "39,5 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, calibre 6R54 (GMT)"],
+        ["Vidro", "Safira curva antirreflexo"],
+        ["Mostrador", "Azul"],
+        ["Reserva de marcha", "Aprox. 72 horas"],
+        ["Pulseira", "Couro"]
+      ]
+    },
+    {
+      "lote": 16,
+      "titulo": "Hamilton Khaki Field Murph 38 mm H70405130",
+      "categoria": "Campo e aventura",
+      "lance_inicial_reais": 6200,
+      "descricao": "O desenho icônico do Murph em uma caixa de 38 mm, com ponteiros catedral e numerais de inspiração vintage. Nesta versão, acompanhado por bracelete em aço.\n\nUm dos desenhos mais conhecidos da Hamilton, em tamanho mais versátil.",
+      "ficha": [
+        ["Marca", "Hamilton"],
+        ["Referência", "H70405130"],
+        ["Caixa", "38 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre H-10"],
+        ["Vidro", "Safira"],
+        ["Mostrador", "Preto"],
+        ["Reserva de marcha", "Até 80 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 17,
+      "titulo": "Seiko Prospex Luxe Alpinist SPB503",
+      "categoria": "Campo e aventura",
+      "lance_inicial_reais": 6000,
+      "descricao": "O mostrador azul-petróleo dá um novo tom ao clássico Alpinist. Bússola interna, bracelete em aço e calibre 6R55 com três dias de reserva de marcha.\n\nFeito para trilha e cidade, com 200 metros de resistência à água.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "SPB503"],
+        ["Caixa", "39,5 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, calibre 6R55"],
+        ["Vidro", "Safira com lupa de data"],
+        ["Mostrador", "Azul-petróleo"],
+        ["Reserva de marcha", "Aprox. 72 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 18,
+      "titulo": "Seiko Prospex Speedtimer Mechanical HBC003",
+      "categoria": "Esportivos e mergulho",
+      "lance_inicial_reais": 6200,
+      "descricao": "Inspiração no automobilismo em um Speedtimer mecânico de três ponteiros. O anel interno de contagem regressiva acrescenta funcionalidade ao desenho esportivo.\n\nMostrador azul-claro com detalhes em laranja, fácil de ler em qualquer luz.",
+      "ficha": [
+        ["Marca", "Seiko"],
+        ["Referência", "HBC003"],
+        ["Caixa", "39,5 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, calibre 6R55"],
+        ["Vidro", "Safira curva antirreflexo"],
+        ["Mostrador", "Azul-claro com detalhes em laranja"],
+        ["Reserva de marcha", "Aprox. 72 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 19,
+      "titulo": "Mido Ocean Star 39 Bruce Wayne",
+      "categoria": "Esportivos e mergulho",
+      "lance_inicial_reais": 6800,
+      "descricao": "Mostrador em degradê e relevo inspirado nas correntes sobre a areia. Com 39 mm e 200 metros de resistência à água, o Ocean Star une elegância e vocação esportiva.\n\nUm mergulhador suíço que também cai bem com roupa social.",
+      "ficha": [
+        ["Marca", "Mido"],
+        ["Referência", "M026.907.11.061.00"],
+        ["Caixa", "39 mm, aço inoxidável"],
+        ["Resistência à água", "200 m"],
+        ["Movimento", "Automático, Mido Calibre 72"],
+        ["Vidro", "Safira com duplo antirreflexo"],
+        ["Mostrador", "Cinza degradê com relevo"],
+        ["Reserva de marcha", "Até 72 horas"],
+        ["Pulseira", "Bracelete em aço inoxidável"]
+      ]
+    },
+    {
+      "lote": 20,
+      "titulo": "Kit Hamilton Khaki Field Murph 42 mm",
+      "categoria": "Campo e aventura",
+      "lance_inicial_reais": 7700,
+      "descricao": "O Murph de 42 mm em um kit especial: relógio com pulseira de couro, bracelete adicional em aço e ferramenta, apresentados na caixa Hamilton da foto.\n\nDuas pulseiras, dois estilos: troque em minutos com a ferramenta do kit.",
+      "ficha": [
+        ["Marca", "Hamilton"],
+        ["Itens do kit", "Relógio, bracelete adicional em aço, ferramenta e caixa"],
+        ["Caixa", "42 mm, aço inoxidável"],
+        ["Resistência à água", "100 m"],
+        ["Movimento", "Automático, calibre H-10"],
+        ["Vidro", "Safira"],
+        ["Mostrador", "Preto"],
+        ["Reserva de marcha", "Até 80 horas"],
+        ["Pulseira", "Couro + bracelete adicional em aço"]
+      ]
+    }
+  ]
+}

@@ -32,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $address_district
  * @property string|null $address_city
  * @property string|null $address_state
+ * @property string|null $custom_css
+ * @property Carbon|null $custom_css_updated_at
  * @property-read AuctioneerRecord $auctioneer
  */
 final class StorefrontSettingsRecord extends Model
@@ -44,7 +46,7 @@ final class StorefrontSettingsRecord extends Model
 
     protected function casts(): array
     {
-        return ['socials' => 'array', 'published_at' => 'datetime', 'terms_updated_at' => 'datetime'];
+        return ['socials' => 'array', 'published_at' => 'datetime', 'terms_updated_at' => 'datetime', 'custom_css_updated_at' => 'datetime'];
     }
 
     /** @return BelongsTo<AuctioneerRecord, $this> */

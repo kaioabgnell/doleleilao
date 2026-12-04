@@ -43,6 +43,7 @@ Depois do primeiro cadastro, o topo do dashboard mostra a seção **"Comece seu 
 | RF-B07 | Cadastro de **categorias** (nome, slug, ordem, imagem opcional) | |
 | RF-B08 | Contato do leiloeiro (WhatsApp, e-mail, redes sociais) e CEP para envio de produtos (opcional) | O contato é usado no "fale com o leiloeiro" (RF-E09). Ao completar o CEP, o endereço aparece preenchido para conferir; ele não é mostrado na loja (T-36) |
 | RF-B09 | Pré-visualizar a loja antes de publicar as mudanças de personalização | |
+| RF-B10 | **CSS customizado** da loja, em Configurações | Vale para todas as páginas da loja. Sem endereços de outros sites (`url()`, `@import`) e até 50.000 caracteres. Prévia ao vivo antes de salvar e classes fixas `sf-*` documentadas na tela (D-66) |
 
 ### C. Catálogo de produtos (painel)
 

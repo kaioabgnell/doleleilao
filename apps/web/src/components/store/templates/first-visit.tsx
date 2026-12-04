@@ -16,8 +16,8 @@ const steps: { title: string; text: string }[] = [
 ];
 
 const primaryButton =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-field bg-store-primary px-6 font-semibold text-store-on-primary transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-store-primary-hover active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-primary motion-reduce:transition-none";
-const textLink = "inline-flex min-h-11 items-center font-semibold text-store-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-store-primary";
+  "sf-button inline-flex min-h-12 items-center justify-center gap-2 rounded-field bg-store-primary px-6 font-semibold text-store-on-primary transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-store-primary-hover active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-primary motion-reduce:transition-none";
+const textLink = "sf-link inline-flex min-h-11 items-center font-semibold text-store-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-store-primary";
 
 /**
  * "Primeira vez aqui?": sempre na home da loja, o que é preciso para começar a dar lances. Usa só
@@ -25,7 +25,7 @@ const textLink = "inline-flex min-h-11 items-center font-semibold text-store-lin
  */
 export function FirstVisit({ slug, name, loggedIn = false, wide = false }: { slug: string; name: string; loggedIn?: boolean; wide?: boolean }) {
   return (
-    <section aria-labelledby="primeira-vez" className="border-y border-store-border bg-store-surface py-14 @3xl:py-20">
+    <section aria-labelledby="primeira-vez" className="sf-first-visit border-y border-store-border bg-store-surface py-14 @3xl:py-20">
       <Wrap wide={wide} className="grid gap-12 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @5xl:gap-20">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-4">

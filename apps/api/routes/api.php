@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Auctioneer\BillingController;
 use App\Http\Controllers\Api\V1\Auctioneer\CategoryController;
 use App\Http\Controllers\Api\V1\Auctioneer\ChatModerationController;
 use App\Http\Controllers\Api\V1\Auctioneer\ConsignmentInboxController;
+use App\Http\Controllers\Api\V1\Auctioneer\CustomCssController;
 use App\Http\Controllers\Api\V1\Auctioneer\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auctioneer\LogoController;
 use App\Http\Controllers\Api\V1\Auctioneer\MeController;
@@ -152,6 +153,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::delete('/storefront/logo', [LogoController::class, 'destroy'])->name('storefront.logo.destroy');
             Route::get('/storefront/terms', [StoreTermsController::class, 'show'])->name('storefront.terms.show');
             Route::put('/storefront/terms', [StoreTermsController::class, 'update'])->name('storefront.terms.update');
+            Route::get('/storefront/custom-css', [CustomCssController::class, 'show'])->name('storefront.custom-css.show');
+            Route::put('/storefront/custom-css', [CustomCssController::class, 'update'])->name('storefront.custom-css.update');
 
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
             Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');

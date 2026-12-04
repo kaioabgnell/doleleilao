@@ -51,12 +51,12 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
   const vars = storeThemeVars(storefront) as CSSProperties;
 
   return (
-    <div style={vars} data-template={storefront.theme.template} className="@container flex flex-1 flex-col bg-store-bg text-store-text">
+    <div style={vars} data-template={storefront.theme.template} className="sf-store @container flex flex-1 flex-col bg-store-bg text-store-text">
       <StoreHeader storefront={storefront} />
       <Suspense fallback={null}>
         <EmailConfirmBanner />
       </Suspense>
-      <div className="flex-1">{children}</div>
+      <div className="sf-content flex-1">{children}</div>
       <StoreFooter storefront={storefront} />
       {/* "Na loja agora" do painel: sinal leve a cada 5 min (D-60). */}
       <PresenceBeacon slug={storefront.slug} />
@@ -67,6 +67,17 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
           auction={{ id: live.id, slug: live.slug, name: live.name, items_count: live.items_count, cover: live.cover }}
         />
       ) : null}
+      {storefront.custom_css ? <CustomCss css={storefront.custom_css} /> : null}
     </div>
   );
+}
+
+/**
+ * CSS customizado do leiloeiro (D-66), validado pela API ao salvar (sem url externa, sem @import,
+ * sem "</"). Vem depois do CSS do site e fora das camadas do Tailwind, então vence as classes sem
+ * `!important`; só as variáveis --store-* (no `style` acima) pedem `!important`. O "</" é escapado
+ * de novo aqui por garantia: é o que fecharia a tag.
+ */
+function CustomCss({ css }: { css: string }) {
+  return <style data-custom-css dangerouslySetInnerHTML={{ __html: css.replaceAll("</", "<\\/") }} />;
 }

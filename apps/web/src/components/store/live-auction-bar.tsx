@@ -112,7 +112,7 @@ export function LiveAuctionBar({ slug, auction }: { slug: string; auction: LiveB
       <aside
         aria-label="Leilão ao vivo"
         style={gradient}
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/15 pb-[env(safe-area-inset-bottom)] text-store-on-primary shadow-[0_-16px_40px_-20px_rgb(0_0_0/0.55)] transition-[translate] starting:translate-y-full motion-reduce:transition-none ${height} ${leaving ? "translate-y-full duration-300 ease-in" : "translate-y-0 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
+        className={`sf-live-bar fixed inset-x-0 bottom-0 z-40 border-t border-white/15 pb-[env(safe-area-inset-bottom)] text-store-on-primary shadow-[0_-16px_40px_-20px_rgb(0_0_0/0.55)] transition-[translate] starting:translate-y-full motion-reduce:transition-none ${height} ${leaving ? "translate-y-full duration-300 ease-in" : "translate-y-0 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
       >
         <div className="mx-auto grid h-full w-full max-w-[80rem] grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-3 px-4 @3xl:grid-cols-[auto_minmax(0,1fr)_auto_auto] @3xl:gap-x-6 @3xl:px-6">
           <Link href={href} tabIndex={-1} aria-hidden className="group relative block size-16 shrink-0 overflow-hidden rounded-field bg-white/10 ring-1 ring-white/25 @3xl:aspect-[16/10] @3xl:h-[130px] @3xl:w-auto @3xl:rounded-card">

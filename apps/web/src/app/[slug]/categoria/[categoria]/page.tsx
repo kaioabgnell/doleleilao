@@ -31,7 +31,7 @@ async function Category({ params, searchParams }: PageProps<"/[slug]/categoria/[
   const template = lookup.storefront.theme.template;
 
   return (
-    <main className={`mx-auto flex w-full flex-col gap-6 px-4 py-6 @3xl:px-6 @3xl:py-10 ${template === "watches" ? "max-w-[72rem]" : "max-w-[80rem]"}`}>
+    <main className={`sf-category-page mx-auto flex w-full flex-col gap-6 px-4 py-6 @3xl:px-6 @3xl:py-10 ${template === "watches" ? "max-w-[72rem]" : "max-w-[80rem]"}`}>
       <nav aria-label="Você está em" className="text-sm text-store-text-muted">
         <Link href={`/${slug}`} className="hover:text-store-link">Início</Link> <span aria-hidden>/</span> {products.category.name}
       </nav>

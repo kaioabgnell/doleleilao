@@ -24,7 +24,7 @@ use Illuminate\Http\Response;
 
 /**
  * GET /api/v1/storefronts/{slug}: o que a loja pública precisa (RF-E01): tema, logo, contato,
- * banners no ar e categorias. Endereço antigo (RF-A06) → 301 com o novo slug. Loja fora do ar → 404.
+ * banners no ar, categorias e o CSS customizado. Endereço antigo (RF-A06) → 301 com o novo slug. Loja fora do ar → 404.
  */
 final class PublicStorefrontController
 {
@@ -132,6 +132,8 @@ final class PublicStorefrontController
             ],
             'banners' => BannerResource::collection(BannerRecord::query()->showingAt($clock->now())->get()),
             'categories' => CategoryResource::collection(CategoryRecord::query()->orderBy('position')->orderBy('id')->get()),
+            // CSS customizado do leiloeiro (D-66), já validado ao salvar; nulo = sem CSS.
+            'custom_css' => $settings->custom_css,
         ]);
     }
 }

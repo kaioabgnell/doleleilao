@@ -22,7 +22,7 @@ Formato JSON (campos em snake_case, sem envelope `data` nos objetos). Erros no p
 
 ### Público (por loja)
 ```
-GET    /storefronts/{slug}                         # tema, modelo, contato, banners no ar, categorias. Endereço antigo → 301 { redirect_to }
+GET    /storefronts/{slug}                         # tema, modelo, contato, banners no ar, categorias, custom_css (D-66). Endereço antigo → 301 { redirect_to }
 GET    /storefronts/{slug}/status                  # { state: live|moved|missing, slug }: consulta leve do proxy do site (301/404 reais)
 GET    /storefronts/{slug}/products?category=&q=
 GET    /storefronts/{slug}/products/{product}          # {product} = slug do produto
@@ -80,6 +80,7 @@ POST   /auctioneer/onboarding/dismiss     # ocultar a seção (só depois de con
 GET|PATCH  /auctioneer/storefront         # modelo, cores, fundo, fonte, contato, address (T-36)
 PUT    /auctioneer/storefront/slug        # troca de endereço (1 a cada 30 dias)
 POST|DELETE /auctioneer/storefront/logo      # multipart `logo`: SVG (sanitizado) ou imagem (vira WebP)
+GET|PUT /auctioneer/storefront/custom-css   # { css, updated_at, max }; PUT { css } (vazio tira o CSS). Erro 422 em `errors.css` (D-66)
 GET|POST /auctioneer/banners   POST|DELETE /auctioneer/banners/{id}   PUT /auctioneer/banners/order        # multipart; editar usa POST
 GET|POST /auctioneer/categories   POST|DELETE /auctioneer/categories/{id}   PUT /auctioneer/categories/order
 GET|POST /auctioneer/products   GET|PATCH|DELETE /auctioneer/products/{p}   # valores em *_cents

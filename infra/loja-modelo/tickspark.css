@@ -1,0 +1,561 @@
+/*
+ * TickSpark · CSS customizado da loja (Configurações → CSS customizado, D-66)
+ *
+ * Relojoaria limpa, no padrão das lojas de relógios do mercado:
+ * - uma fonte só (DM Sans, a que a loja já usa nos títulos), sem caixa-alta espaçada;
+ * - títulos leves e próximos, preços em destaque, fotos ocupando o quadro inteiro;
+ * - um estilo de botão (com seta nas chamadas), um de link (sublinhado fino), um de card;
+ * - as mesmas margens em todas as páginas (1.280 px), do topo ao rodapé;
+ * - respostas discretas ao mouse: card sobe 2 px, foto aproxima 3%, botão sobe 1 px e afunda ao clicar.
+ *
+ * Usa só as classes fixas sf-* da loja e as variáveis do tema (--store-*).
+ * Cores do tema (esmeralda, ouro escuro, marfim) continuam vindo de "Dados da empresa".
+ */
+
+/* ---------- 1. Base ---------- */
+
+.sf-store {
+  --tk-ink: var(--store-text);
+  --tk-muted: var(--store-text-muted);
+  --tk-line: color-mix(in oklab, var(--store-text) 11%, transparent);
+  --tk-line-strong: color-mix(in oklab, var(--store-text) 24%, transparent);
+  --tk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tk-gutter: 16px;
+  --tk-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6h8.5M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* raios: fotos e cards 20, botões e campos 8 */
+  --radius-card: 20px;
+  --radius-field: 8px;
+
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tudo na mesma família (inclusive o que vinha em Inter). */
+.sf-store :where(*) {
+  font-family: inherit;
+}
+
+/* Títulos: próximos e sem negrito pesado; os grandes (destaque, produto, seções) ficam em 400 mais abaixo. */
+.sf-store :is(h1, h2, h3) {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.sf-store p {
+  text-wrap: pretty;
+}
+
+/*
+ * Regras gerais com :where(), de força baixa: qualquer regra mais abaixo, com classe sf-*, vence.
+ * Sem negrito 700 e sem 600 em texto corrido (500 marca o que importa); rótulos em frase normal,
+ * sem caixa-alta espaçada; nada abaixo de 13 px; números de preço e de tempo alinhados.
+ */
+.sf-store :where([class~="font-bold"]) {
+  font-weight: 600;
+}
+.sf-store :where([class~="font-semibold"]) {
+  font-weight: 500;
+}
+.sf-store :where([class~="uppercase"]) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sf-store :where([class~="text-xs"], [class~="text-[11px]"], [class~="text-[12px]"]) {
+  font-size: 13px;
+}
+.sf-store :where([class~="tabular"]) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Foco: um anel na cor da loja, igual em tudo. */
+.sf-store :is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--store-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 2. Margens iguais em todas as páginas ---------- */
+
+.sf-wrap,
+.sf-footer > div:first-child,
+.sf-category-page,
+.sf-auctions-page,
+.sf-auction-page {
+  max-width: 80rem;
+  padding-inline: var(--tk-gutter);
+}
+@media (min-width: 768px) {
+  .sf-store {
+    --tk-gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .sf-store {
+    --tk-gutter: 40px;
+  }
+}
+
+/* ---------- 3. Topo ---------- */
+
+.sf-header {
+  background: var(--store-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--tk-line);
+}
+.sf-nav-link {
+  position: relative;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tk-ink);
+}
+.sf-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 120ms var(--tk-ease);
+}
+.sf-nav-link:hover {
+  color: var(--tk-ink);
+}
+.sf-nav-link:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left;
+  transition-duration: 150ms;
+}
+/* No celular o link "Leilões" é só o ícone: sem traço embaixo. */
+.sf-nav-link:has(> svg:not([class~="hidden"]))::after {
+  content: none;
+}
+@media (min-width: 768px) {
+  .sf-nav-link:has(> svg:not([class~="hidden"]))::after {
+    content: "";
+  }
+}
+
+/* "Entrar" e "Cadastre-se" no topo, no mesmo desenho dos botões. */
+.sf-header a[href$="/cadastro"] {
+  border-radius: var(--radius-field);
+  font-weight: 500;
+  padding-inline: 20px;
+}
+.sf-header a[href$="/entrar"] {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---------- 4. Botões e links (um estilo de cada) ---------- */
+
+.sf-button {
+  min-height: 48px;
+  padding-inline: 24px;
+  border-radius: var(--radius-field);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background-color 150ms var(--tk-ease),
+    translate 150ms var(--tk-ease),
+    scale 90ms var(--tk-ease);
+}
+.sf-button:hover {
+  background-color: color-mix(in oklab, var(--store-primary) 86%, var(--store-text));
+}
+.sf-button:active {
+  translate: 0 1px;
+  scale: 0.985;
+}
+.sf-button-outline {
+  min-height: 48px;
+  border-radius: var(--radius-field);
+  border-color: var(--tk-line-strong);
+  font-weight: 500;
+  transition:
+    border-color 150ms var(--tk-ease),
+    background-color 150ms var(--tk-ease);
+}
+.sf-button-outline:hover {
+  border-color: var(--tk-ink);
+  background-color: color-mix(in oklab, var(--store-bg) 94%, var(--store-text));
+}
+
+/* Seta nas chamadas que levam a outra página. */
+:is(.sf-featured, .sf-first-visit) .sf-button::after,
+.sf-link:not(:has(svg))::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: -2px;
+  background: currentColor;
+  -webkit-mask: var(--tk-arrow) center / contain no-repeat;
+  mask: var(--tk-arrow) center / contain no-repeat;
+  transition: transform 120ms var(--tk-ease);
+}
+
+/* Link de destaque: sublinhado fino que escurece ao passar o mouse. */
+.sf-link {
+  gap: 8px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--tk-line-strong);
+  transition: text-decoration-color 150ms var(--tk-ease);
+}
+.sf-link:hover {
+  text-decoration-color: currentColor;
+}
+.sf-link svg {
+  transition: transform 120ms var(--tk-ease);
+}
+
+/* ---------- 5. Leilão em destaque (início) ---------- */
+
+.sf-featured h1 {
+  font-weight: 400;
+  font-size: clamp(40px, 3.2vw + 20px, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.sf-featured :is(p, time) {
+  font-size: 17px;
+}
+.sf-cover {
+  border-radius: var(--radius-card);
+}
+/* "Nesta sessão": as três próximas peças, foto inteira no quadro. */
+.sf-featured ul .sf-photo {
+  border-radius: 12px;
+}
+.sf-featured ul .sf-photo img {
+  padding: 0;
+}
+.sf-featured ul [class~="line-clamp-2"] {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ---------- 6. Banners ---------- */
+
+.sf-banners ul,
+.sf-banners img {
+  border-radius: var(--radius-card);
+}
+
+/* ---------- 7. A coleção ---------- */
+
+.sf-collection h2,
+.sf-first-visit h2,
+.sf-schedule h2 {
+  font-size: clamp(30px, 1.6vw + 22px, 46px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+/* Cabeçalho da coleção alinhado à esquerda, como o resto da página. */
+.sf-collection .sf-wrap > div:first-child {
+  align-items: stretch;
+  text-align: left;
+}
+
+/* Categorias como filtros: pílulas com borda fina; no celular, uma faixa que rola de lado. */
+.sf-collection nav[aria-label="Categorias"] {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--tk-gutter) * -1);
+  padding-inline: var(--tk-gutter);
+  width: calc(100% + var(--tk-gutter) * 2);
+}
+.sf-collection nav[aria-label="Categorias"]::-webkit-scrollbar {
+  display: none;
+}
+.sf-collection nav[aria-label="Categorias"] a {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 18px;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tk-ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms var(--tk-ease),
+    background-color 150ms var(--tk-ease);
+}
+.sf-collection nav[aria-label="Categorias"] a:hover {
+  border-color: var(--tk-ink);
+  background-color: color-mix(in oklab, var(--store-bg) 94%, var(--store-text));
+}
+
+.sf-input {
+  min-height: 48px;
+  border-color: var(--tk-line-strong);
+  border-radius: var(--radius-field);
+  background-color: var(--store-surface);
+  transition:
+    border-color 140ms var(--tk-ease),
+    box-shadow 140ms var(--tk-ease);
+}
+.sf-input:focus {
+  border-color: var(--store-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--store-primary) 22%, transparent);
+}
+
+/* Computador: título à esquerda, busca à direita, filtros embaixo. */
+@media (min-width: 1024px) {
+  .sf-collection .sf-wrap > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: end;
+    justify-items: start;
+    row-gap: 28px;
+    text-align: left;
+  }
+  .sf-collection .sf-wrap > div:first-child > h2 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sf-collection .sf-wrap > div:first-child > form {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    max-width: none;
+  }
+  .sf-collection nav[aria-label="Categorias"] {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    width: auto;
+  }
+}
+
+/* ---------- 8. Card de produto ---------- */
+
+/* Celular: duas peças por linha, como nas lojas de relógio. */
+.sf-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 36px;
+}
+@media (min-width: 1024px) {
+  .sf-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .sf-product-grid {
+    column-gap: 24px;
+    row-gap: 56px;
+  }
+}
+.sf-product-card > a {
+  align-items: stretch;
+  text-align: left;
+}
+/* A foto ocupa o quadro inteiro (as fotos já têm fundo claro próprio). */
+.sf-product-card .sf-photo {
+  border-radius: var(--radius-card);
+}
+.sf-product-card .sf-photo img {
+  padding: 0;
+  transition: scale 600ms var(--tk-ease);
+}
+.sf-product-card a > span:has(> .sf-product-title) {
+  gap: 8px;
+  padding-inline: 2px;
+}
+.sf-product-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--tk-ease);
+}
+/* "Lance inicial" em cima, o valor embaixo, maior. */
+.sf-product-card span:has(> .sf-product-price) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tk-muted);
+}
+.sf-product-price {
+  margin-left: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tk-ink);
+}
+
+/* Selo "Em leilão" / "Arrematado": pílula clara com um ponto de cor. */
+.sf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 9px;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--store-surface) 94%, transparent);
+  box-shadow: 0 0 0 1px var(--tk-line);
+  color: var(--tk-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+.sf-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--state-live);
+}
+.sf-status[class*="state-closed"]::before {
+  background: var(--state-closed);
+}
+.sf-product-card .sf-status {
+  top: 10px;
+  left: 10px;
+}
+.sf-product-card > a {
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .sf-product-title,
+  .sf-product-price {
+    font-size: 17px;
+  }
+  .sf-product-card .sf-status {
+    top: 14px;
+    left: 14px;
+  }
+  .sf-product-card > a {
+    gap: 18px;
+  }
+}
+
+/* ---------- 9. Primeira vez aqui, agenda e "Tem algo para leiloar?" ---------- */
+
+.sf-first-visit {
+  background: var(--store-surface);
+  border-color: var(--tk-line);
+}
+@media (min-width: 1024px) {
+  .sf-first-visit {
+    padding-block: 112px;
+  }
+}
+.sf-first-visit ol > li {
+  border-color: var(--tk-line);
+}
+.sf-first-visit ol > li > span:first-child {
+  font-weight: 400;
+  color: var(--store-accent);
+}
+.sf-first-visit ol > li > span:last-child > span:first-child,
+.sf-first-visit ul > li > span:last-child > span:first-child {
+  font-weight: 500;
+}
+.sf-first-visit ul > li > span:last-child > span:last-child {
+  font-size: 15px;
+}
+
+.sf-schedule ul {
+  border-color: var(--tk-line);
+}
+.sf-schedule ul > li + li {
+  border-color: var(--tk-line);
+}
+
+.sf-consign h2 {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- 10. Página do produto ---------- */
+
+.sf-product-page h1 {
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.sf-product-page dl > div {
+  border-color: var(--tk-line);
+}
+.sf-product-page dt {
+  font-size: 15px;
+  color: var(--tk-muted);
+}
+.sf-product-page dd {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---------- 11. Rodapé ---------- */
+
+.sf-footer {
+  margin-top: 64px;
+  background: var(--store-surface);
+  border-color: var(--tk-line);
+}
+.sf-footer > div:first-child {
+  padding-block: 48px;
+  font-size: 15px;
+}
+.sf-footer a {
+  text-decoration-thickness: 1px;
+}
+.sf-credit {
+  border-color: var(--tk-line);
+  padding-block: 16px;
+}
+
+/* ---------- 12. Respostas ao mouse (só com mouse e sem "reduzir movimento") ---------- */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sf-button:hover {
+    translate: 0 -1px;
+  }
+  .sf-button:active {
+    translate: 0 1px;
+  }
+  :is(.sf-featured, .sf-first-visit) .sf-button:hover::after,
+  .sf-link:hover::after,
+  .sf-link:hover svg {
+    transform: translateX(3px);
+  }
+  .sf-product-card:hover .sf-photo img {
+    scale: 1.03;
+  }
+  .sf-product-card:hover .sf-product-title {
+    text-decoration-color: var(--tk-line-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-store :where(.sf-button, .sf-product-card, .sf-product-card img) {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+}

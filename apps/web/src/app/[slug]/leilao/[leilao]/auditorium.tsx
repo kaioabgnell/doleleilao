@@ -263,7 +263,7 @@ export function Auditorium({
   const onBarHeight = useCallback((height: number) => rootRef.current?.style.setProperty("--bid-bar-h", `${height}px`), []);
 
   return (
-    <div ref={rootRef} className="mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-6 sm:px-6 pb-[calc(var(--bid-bar-h,0px)+1.5rem)] sm:py-8 lg:pb-8">
+    <div ref={rootRef} className="sf-auction-page mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-6 sm:px-6 pb-[calc(var(--bid-bar-h,0px)+1.5rem)] sm:py-8 lg:pb-8">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {live && !offline ? <LiveBadge /> : null}

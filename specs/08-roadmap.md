@@ -158,6 +158,7 @@ RF-H01–H03, D-07
 - [x] Logo oficial aplicada no site, no painel, nas telas de acesso, nos e-mails da plataforma e nos ícones (30/11/2026, D-63)
 - [x] Modelo **Relógios**, modelo **Roupa** e modelo **Eletrônicos**, cada um implementando os pontos de troca (Header, Hero, ProductCard, ItemCard, AuctionHero, Footer) e a apresentação da ficha técnica livre (08/11/2026, antecipado a pedido: `components/store/templates/`, com a logo e a paleta provisórias; ver T-30)
 - [x] Pré-visualização no painel com os componentes reais do modelo e alternância **Celular | Computador**
+- [x] CSS customizado da loja em Configurações, com prévia ao vivo e classes fixas `sf-*` (04/12/2026, D-66)
 - [ ] Testes visuais automáticos: 3 modelos × 10 cores × 3 fundos (combinações permitidas), com checagem de contraste
 - [x] Rodapé "desenvolvido por Doleleilao.com.br" com UTM (já estava em `components/store/store-footer.tsx`, D-20)
 - [ ] Termos de uso e política de privacidade (com revisão jurídica). Os textos padrão já existem (T-32): termos da loja editáveis no painel e política de privacidade em `/privacidade`; falta a revisão jurídica e os termos de uso do leiloeiro com a plataforma

@@ -13,7 +13,7 @@ async function AuctionsPageContent({ params }: PageProps<"/[slug]/leiloes">) {
   const [upcoming, finished] = await Promise.all([getAuctions(slug, "upcoming"), getAuctions(slug, "finished")]);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:py-8">
+    <main className="sf-auctions-page mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:py-8">
       <section className="flex flex-col gap-4">
         <h1 className="font-store-heading text-2xl font-bold sm:text-3xl">Leilões</h1>
         {upcoming.length === 0 ? (

@@ -9,6 +9,7 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
+  CodeXml,
   CreditCard,
   GalleryHorizontal,
   Gavel,
@@ -55,7 +56,10 @@ const items: NavEntry[] = [
     label: "Configurações",
     icon: Settings,
     base: "/painel/configuracoes",
-    children: [{ href: "/painel/configuracoes/pagamento", label: "Pagamento", icon: CreditCard }],
+    children: [
+      { href: "/painel/configuracoes/pagamento", label: "Pagamento", icon: CreditCard },
+      { href: "/painel/configuracoes/css", label: "CSS customizado", icon: CodeXml },
+    ],
   },
 ];
 

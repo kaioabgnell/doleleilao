@@ -38,8 +38,8 @@ export interface HomeProps {
 }
 
 const primaryButton =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-field bg-store-primary px-6 font-semibold text-store-on-primary transition-[background-color,transform] duration-200 hover:bg-store-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-primary motion-reduce:transition-none";
-const textLink = "inline-flex min-h-11 items-center gap-1.5 font-semibold text-store-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-store-primary";
+  "sf-button inline-flex min-h-12 items-center justify-center gap-2 rounded-field bg-store-primary px-6 font-semibold text-store-on-primary transition-[background-color,transform] duration-200 hover:bg-store-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-primary motion-reduce:transition-none";
+const textLink = "sf-link inline-flex min-h-11 items-center gap-1.5 font-semibold text-store-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-store-primary";
 
 /** Home da loja (RF-E01) no arranjo do modelo escolhido (D-07). */
 export function StoreHomeLayout(props: HomeProps) {
@@ -68,7 +68,7 @@ function customCover(auction: Auction): string | null {
 function CoverImage({ src, className = "", priority = false }: { src: string; className?: string; priority?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- capa já processada pela API
-    <img src={src} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" className={`object-cover ${className}`} />
+    <img src={src} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" className={`sf-cover object-cover ${className}`} />
   );
 }
 
@@ -77,7 +77,7 @@ function callToAction(featured: Featured) {
 }
 
 const searchInput =
-  "block min-h-11 w-full rounded-field border border-store-border bg-store-surface pr-3 pl-9 text-base text-store-text placeholder:text-store-text-muted focus:border-store-primary focus:outline-2 focus:outline-store-primary/30";
+  "sf-input block min-h-11 w-full rounded-field border border-store-border bg-store-surface pr-3 pl-9 text-base text-store-text placeholder:text-store-text-muted focus:border-store-primary focus:outline-2 focus:outline-store-primary/30";
 
 function SearchField({ slug, q, className = "", preview = false }: { slug: string; q: string; className?: string; preview?: boolean }) {
   const icon = <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-store-text-muted" />;
@@ -108,7 +108,7 @@ function EmptyCatalog({ q }: { q: string }) {
 
 function Consign({ slug, align = "left" }: { slug: string; align?: "left" | "center" }) {
   return (
-    <section aria-labelledby="leiloar" className={`flex flex-col gap-3 ${align === "center" ? "items-center text-center" : ""}`}>
+    <section aria-labelledby="leiloar" className={`sf-consign flex flex-col gap-3 ${align === "center" ? "items-center text-center" : ""}`}>
       <h2 id="leiloar" className="font-store-heading text-xl font-bold">Tem algo para leiloar?</h2>
       <p className="max-w-md text-store-text-muted">Conte o que você tem e mande fotos. O leiloeiro responde por WhatsApp ou e-mail.</p>
       <Link href={`/${slug}/quero-leiloar`} className={textLink}>
@@ -125,9 +125,9 @@ function WatchesHome({ slug, name, banners, categories, featured, others, produc
   const cover = featured ? customCover(featured.auction) : null;
   const min = featured ? minimumOf(featured.items) : null;
   return (
-    <main className="flex flex-col gap-16 pb-20 @3xl:gap-24">
+    <main className="sf-home flex flex-col gap-16 pb-20 @3xl:gap-24">
       {featured && (lead || cover) ? (
-        <section aria-labelledby="destaque" className="pt-4 @3xl:pt-12">
+        <section aria-labelledby="destaque" className="sf-featured pt-4 @3xl:pt-12">
           <Wrap className="grid gap-8 @3xl:grid-cols-[1.15fr_1fr] @3xl:items-center @3xl:gap-16">
             <Link href={auctionHref(slug, featured.auction)} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-store-primary" tabIndex={-1} aria-hidden>
               {cover ? (
@@ -171,7 +171,7 @@ function WatchesHome({ slug, name, banners, categories, featured, others, produc
 
       {banners.length > 0 ? <Wrap><BannerCarousel banners={banners} /></Wrap> : null}
 
-      <section id="colecao" aria-labelledby="colecao-titulo" className="scroll-mt-24">
+      <section id="colecao" aria-labelledby="colecao-titulo" className="sf-collection scroll-mt-24">
         <Wrap className="flex flex-col gap-10">
           <div className="flex flex-col items-center gap-5 text-center">
             <h2 id="colecao-titulo" className="font-store-heading text-3xl @3xl:text-4xl">{q ? `Resultados para “${q}”` : "A coleção"}</h2>
@@ -192,7 +192,7 @@ function WatchesHome({ slug, name, banners, categories, featured, others, produc
       {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} /> : null}
 
       {others.length > 0 ? (
-        <section aria-labelledby="agenda">
+        <section aria-labelledby="agenda" className="sf-schedule">
           <Wrap className="flex flex-col gap-6">
             <h2 id="agenda" className="font-store-heading text-center text-3xl">Próximos leilões</h2>
             <ul className="divide-y divide-store-border border-y border-store-border">
@@ -221,9 +221,9 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
   const looks = featured?.items.slice(0, 3) ?? [];
   const cover = featured ? customCover(featured.auction) : null;
   return (
-    <main className="flex flex-col gap-14 pb-20 @3xl:gap-20">
+    <main className="sf-home flex flex-col gap-14 pb-20 @3xl:gap-20">
       {featured && (cover || looks.length > 0) ? (
-        <section aria-labelledby="destaque" className="relative">
+        <section aria-labelledby="destaque" className="sf-featured relative">
           {/* Celular: só a capa (ou a primeira foto), com o bloco do leilão por cima da borda de baixo (cabe na primeira tela). */}
           {cover ? (
             <CoverImage src={cover} priority className="aspect-[4/5] w-full @3xl:aspect-[21/9]" />
@@ -255,7 +255,7 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
       {featured && banners.length > 0 ? <Wrap wide><BannerCarousel banners={banners} /></Wrap> : null}
 
       {categories.some((c) => c.image_url) ? (
-        <section aria-labelledby="categorias">
+        <section aria-labelledby="categorias" className="sf-categories">
           <Wrap wide className="flex flex-col gap-5">
             <h2 id="categorias" className="font-store-heading text-2xl font-bold">Categorias</h2>
             <ul className="grid grid-cols-2 gap-1 @3xl:grid-cols-4">
@@ -275,7 +275,7 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
         </section>
       ) : null}
 
-      <section aria-labelledby="pecas">
+      <section aria-labelledby="pecas" className="sf-collection">
         <Wrap wide className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-end @3xl:justify-between">
             <h2 id="pecas" className="font-store-heading text-2xl font-bold @3xl:text-3xl">{q ? `Resultados para “${q}”` : "Peças da loja"}</h2>
@@ -289,7 +289,7 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
       {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} wide /> : null}
 
       {others.length > 0 ? (
-        <section aria-labelledby="agenda">
+        <section aria-labelledby="agenda" className="sf-schedule">
           <Wrap wide className="flex flex-col gap-5">
             <h2 id="agenda" className="font-store-heading text-2xl font-bold">Próximos leilões</h2>
             <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] @3xl:mx-0 @3xl:grid @3xl:grid-cols-3 @3xl:px-0">
@@ -322,9 +322,9 @@ function FashionHome({ slug, name, banners, categories, featured, others, produc
 function ElectronicsHome({ slug, name, banners, featured, others, products, q, pagination, favorite, art, firstVisit, loggedIn }: HomeProps) {
   const cover = featured ? customCover(featured.auction) : null;
   return (
-    <main className="flex flex-col gap-10 pt-5 pb-16 @3xl:gap-14 @3xl:pt-8">
+    <main className="sf-home flex flex-col gap-10 pt-5 pb-16 @3xl:gap-14 @3xl:pt-8">
       {featured ? (
-        <section aria-labelledby="destaque">
+        <section aria-labelledby="destaque" className="sf-featured">
           {/* Com capa, o cartão fica mais largo: capa à esquerda e dados à direita (no celular, capa em cima). */}
           <Wrap wide className={`grid gap-3 ${cover ? "@5xl:grid-cols-[42rem_minmax(0,1fr)]" : "@5xl:grid-cols-[22rem_minmax(0,1fr)]"}`}>
             <div className={`flex flex-col gap-4 rounded-card border border-store-border bg-store-surface p-5 ${cover ? "@3xl:flex-row @3xl:gap-5" : ""}`}>
@@ -367,7 +367,7 @@ function ElectronicsHome({ slug, name, banners, featured, others, products, q, p
 
       {banners.length > 0 ? <Wrap wide><BannerCarousel banners={banners} /></Wrap> : null}
 
-      <section aria-labelledby="produtos">
+      <section aria-labelledby="produtos" className="sf-collection">
         <Wrap wide className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between gap-3">
             {featured ? (
@@ -385,7 +385,7 @@ function ElectronicsHome({ slug, name, banners, featured, others, products, q, p
       {firstVisit ? <FirstVisit slug={slug} name={name} loggedIn={loggedIn} wide /> : null}
 
       {others.length > 0 ? (
-        <section aria-labelledby="agenda">
+        <section aria-labelledby="agenda" className="sf-schedule">
           <Wrap wide className="flex flex-col gap-3">
             <h2 id="agenda" className="font-store-heading text-xl font-bold">Próximos leilões</h2>
             <ul className="divide-y divide-store-border rounded-card border border-store-border bg-store-surface">
