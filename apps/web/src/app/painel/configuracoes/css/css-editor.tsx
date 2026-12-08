@@ -7,40 +7,9 @@ import { buttonClass } from "@/components/ui/button-styles";
 import { useConfirm } from "@/components/ui/dialog";
 import type { CustomCssSettings } from "@/lib/api-types";
 import { panelRequest } from "@/lib/panel-client";
-
-/** Classes fixas da loja (D-66): não mudam quando o layout muda por dentro. */
-const HOOKS: [string, string][] = [
-  ["sf-store", "A página inteira"],
-  ["sf-header", "Topo, com a logo e o menu"],
-  ["sf-logo", "Logo"],
-  ["sf-nav-link", "Links do menu do topo"],
-  ["sf-featured", "Leilão em destaque na página inicial"],
-  ["sf-cover", "Capa do leilão"],
-  ["sf-banners", "Banners"],
-  ["sf-banner-arrow", "Setas dos banners"],
-  ["sf-collection", "Produtos da página inicial"],
-  ["sf-product-grid", "Grade de produtos"],
-  ["sf-product-card", "Cada produto da grade"],
-  ["sf-photo", "Foto do produto"],
-  ["sf-product-title", "Nome do produto na grade"],
-  ["sf-product-price", "Valor do produto na grade"],
-  ["sf-status", "Selos “Em leilão” e “Arrematado”"],
-  ["sf-button", "Botões principais"],
-  ["sf-button-outline", "Botões com contorno"],
-  ["sf-link", "Links de destaque"],
-  ["sf-input", "Campos de texto e de busca"],
-  ["sf-first-visit", "Bloco “Primeira vez aqui?”"],
-  ["sf-schedule", "Próximos leilões"],
-  ["sf-consign", "Bloco “Tem algo para leiloar?”"],
-  ["sf-product-page", "Página do produto"],
-  ["sf-category-page", "Página de categoria"],
-  ["sf-auctions-page", "Lista de leilões"],
-  ["sf-auction-page", "Página e sala do leilão"],
-  ["sf-live-bar", "Barra “Leilão ao vivo” no rodapé"],
-  ["sf-footer", "Rodapé"],
-];
-
-const VARIABLES = ["--store-primary", "--store-accent", "--store-bg", "--store-surface", "--store-border", "--store-text", "--store-text-muted", "--store-link", "--radius-card", "--radius-field"];
+import type { PromptTheme } from "./ai-prompt";
+import { AiPromptCard } from "./ai-prompt-card";
+import { HOOKS, VARIABLES } from "./css-hooks";
 
 const DEVICES = {
   desktop: { width: 1280, height: 1040, label: "Computador", icon: Monitor },
@@ -73,7 +42,7 @@ function applyDraft(frame: HTMLIFrameElement | null, css: string) {
 }
 
 /** Editor do CSS customizado: o texto à esquerda e, ao lado (ou na aba, no celular), a página com o rascunho aplicado. */
-export function CssEditor({ initial, slug, isPublic }: { initial: CustomCssSettings; slug: string; isPublic: boolean }) {
+export function CssEditor({ initial, slug, isPublic, theme }: { initial: CustomCssSettings; slug: string; isPublic: boolean; theme: PromptTheme }) {
   const confirm = useConfirm();
   const [saved, setSaved] = useState(initial);
   const [text, setText] = useState(initial.css);
@@ -152,6 +121,8 @@ export function CssEditor({ initial, slug, isPublic }: { initial: CustomCssSetti
           Ver na página
         </a>
       </div>
+
+      <AiPromptCard theme={theme} currentCss={saved.css} />
 
       <div role="radiogroup" aria-label="Mostrar" className="inline-flex w-fit rounded-full bg-dl-page p-1 ring-1 ring-dl-line xl:hidden">
         {(["edit", "preview"] as const).map((key) => (

@@ -29,6 +29,8 @@
   --color-dl-on-stage: var(--dl-ink-50);
   --color-dl-on-stage-muted: var(--dl-ink-300);
   --color-dl-lime: var(--dl-lime);
+  /* Voz do leiloeiro no pregão (chat e destaque do painel). */
+  --color-dl-moss: var(--dl-moss);
   --color-dl-copper-glow: var(--dl-copper-400);
 
   --color-store-primary: var(--store-primary);
@@ -74,6 +76,7 @@
   --animate-settle: dl-settle 900ms var(--ease-enter) both;
   --animate-roll-in: dl-roll-in 300ms var(--ease-enter) both;
   --animate-row-in: dl-row-in 300ms var(--ease-enter) both;
+  --animate-staff-pulse: dl-staff-pulse 700ms ease-in-out 3 both;
   --animate-toast-in: dl-toast-in 320ms var(--ease-enter) both;
   --animate-live-ring: dl-live-ring 2.4s linear infinite;
   --animate-tap-ring: dl-tap-ring 450ms var(--ease-ui) both;
@@ -265,6 +268,17 @@ body {
   }
 }
 
+/* Fala nova do leiloeiro: a borda do destaque acende e apaga três vezes (só opacidade). */
+@keyframes dl-staff-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* Aviso do sino. */
 @keyframes dl-toast-in {
   from {
@@ -291,6 +305,47 @@ body {
     linear-gradient(180deg, var(--dl-ink-900), var(--dl-ink-950) 55%);
 }
 
+/*
+ * Topo da página Ao vivo (D-74): papel com brilho cobre que deriva devagar (só transform) e
+ * some embaixo, onde começam os cartões de "Como participar".
+ */
+.aovivo-hero-glow {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--dl-copper-400) 9%, var(--dl-surface-page)), var(--dl-surface-page) 88%);
+}
+
+.aovivo-hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% 10% -10%;
+  background:
+    radial-gradient(40% 46% at 80% 42%, color-mix(in oklab, var(--dl-copper-400) 36%, transparent), transparent 72%),
+    radial-gradient(30% 36% at 8% 8%, color-mix(in oklab, var(--dl-copper-500) 16%, transparent), transparent 70%);
+  animation: dl-glow-drift 22s ease-in-out infinite;
+}
+
+/* Celular e tablet: o celular da demonstração fica embaixo do texto, e o brilho vai para trás dele. */
+@media (width < 64rem) {
+  .aovivo-hero-glow::before {
+    inset: 0;
+    background:
+      radial-gradient(70% 30% at 50% 74%, color-mix(in oklab, var(--dl-copper-400) 34%, transparent), transparent 72%),
+      radial-gradient(60% 24% at 10% 6%, color-mix(in oklab, var(--dl-copper-500) 12%, transparent), transparent 70%);
+  }
+}
+
+/* Sublinhado de "ao vivo": o traço se desenha uma vez, depois que o título sobe. */
+.aovivo-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: dl-draw 700ms var(--ease-enter) 520ms forwards;
+}
+
+@keyframes dl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Quadros em tamanho fixo, centralizados e escalados (--s vem do ResizeObserver). */
 .dl-canvas {
   position: absolute;
@@ -302,4 +357,38 @@ body {
 /* Botão de pausa: congela também as animações em CSS que estiverem no meio. */
 .dl-stage[data-paused] * {
   animation-play-state: paused !important;
+}
+
+/*
+ * Página Ao vivo (D-72). "Procurados por você" só existe com histórico no aparelho: o script do
+ * <head> marca <html data-seen> antes da pintura e a seção já ocupa o espaço (sem pulo, CLS 0).
+ */
+.aovivo-seen {
+  display: none;
+}
+
+html[data-seen] .aovivo-seen {
+  display: block;
+}
+
+/* Seções abaixo da dobra: o navegador só monta quando chegam perto da tela (D-62). */
+.aovivo-below {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* Selo "Destaque": o popover nativo some e aparece com um leve fade. */
+[popover].aovivo-tip {
+  opacity: 0;
+  transition: opacity 140ms var(--ease-ui), display 140ms allow-discrete, overlay 140ms allow-discrete;
+}
+
+[popover].aovivo-tip:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  [popover].aovivo-tip:popover-open {
+    opacity: 0;
+  }
 }

@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 
 /**
- * Chamado pela API quando algo visível na loja muda: descarta o cache das tags informadas.
- * Protegido por segredo compartilhado (REVALIDATE_SECRET).
+ * Chamado pela API quando algo visível na loja muda: descarta o cache das tags informadas
+ * (`storefront:{slug}` e `aovivo`, a página que junta os leilões). Protegido por segredo
+ * compartilhado (REVALIDATE_SECRET).
  */
 export async function POST(request: NextRequest) {
   const secret = process.env.REVALIDATE_SECRET ?? "";
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
 
   const body = (await request.json().catch(() => ({}))) as { tags?: unknown };
   const tags = Array.isArray(body.tags)
-    ? body.tags.filter((t): t is string => typeof t === "string" && /^storefront:[a-z0-9-]{1,60}$/.test(t))
+    ? body.tags.filter((t): t is string => typeof t === "string" && (t === "aovivo" || /^storefront:[a-z0-9-]{1,60}$/.test(t)))
     : [];
 
   // O leiloeiro quer ver a mudança na hora: sem servir conteúdo antigo.

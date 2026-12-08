@@ -159,6 +159,10 @@ if (!cssAtual.css || process.env.CSS === 'substituir') {
   console.log('✓ CSS customizado já existia: mantido (CSS=substituir troca pelo arquivo)');
 }
 
+/* 6c. Página Ao vivo (D-67, RF-V19): a loja modelo é demonstração e fica fora da página que junta os leilões */
+await call('PUT', '/auctioneer/storefront/discovery', { listed_in_discovery: false });
+console.log('✓ fora da página Ao vivo (Mostrar minha página desligado)');
+
 /* 7. Espera as fotos (a fila gera os tamanhos) e confere a loja pública */
 for (let i = 0; i < 30; i++) {
   const pendentes = (await allProducts()).filter((p) => p.photos?.some((f) => f.status !== 'ready'));
@@ -177,6 +181,7 @@ if (!lote) {
     description: leilao.description,
     starts_at: leilao.starts_at,
     settings: leilao.settings,
+    market_category: 'relogios',
     items: leilao.lotes_do_catalogo.map((n) => ({ product_id: idPorLote.get(n) })),
   }));
   console.log(`✓ leilão ${leilao.name} (${leilao.lotes_do_catalogo.length} itens)`);

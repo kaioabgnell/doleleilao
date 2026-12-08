@@ -70,7 +70,7 @@ it('leiloeiro suspenso não entra nem usa o painel (D-28)', function () {
 
     $this->postJson('/api/v1/auctioneer/sessions', ['email' => 'maria@leiloessilva.com.br', 'password' => 'senha-forte-123'])
         ->assertForbidden()
-        ->assertJsonPath('detail', 'Esta conta está suspensa. Fale com o suporte do Dole Leilão.');
+        ->assertJsonPath('detail', 'Esta conta está suspensa. Fale com a Dole Leilão: suporte@doleleilao.com.br.');
 
     asAuctioneer($auth)->getJson('/api/v1/auctioneer/me')->assertForbidden();
 });

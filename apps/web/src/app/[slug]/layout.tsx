@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
+import { DoleStrip } from "@/components/store/dole-strip";
 import { EmailConfirmBanner } from "@/components/store/email-confirm-banner";
 import { LiveAuctionBar } from "@/components/store/live-auction-bar";
 import { PresenceBeacon } from "@/components/store/presence-beacon";
@@ -52,6 +53,7 @@ async function StoreFrame({ params, children }: Pick<LayoutProps<"/[slug]">, "pa
 
   return (
     <div style={vars} data-template={storefront.theme.template} className="sf-store @container flex flex-1 flex-col bg-store-bg text-store-text">
+      <DoleStrip slug={storefront.slug} wide={storefront.theme.template !== "watches"} />
       <StoreHeader storefront={storefront} />
       <Suspense fallback={null}>
         <EmailConfirmBanner />

@@ -17,12 +17,13 @@ enum NotificationKind: string
     case NewParticipant = 'new_participant';
     case ConsignmentRequest = 'consignment_request';
     case WinnerMessage = 'winner_message';
+    case PaymentFailed = 'payment_failed';
 
     /** @return list<RecipientType> */
     public function audience(): array
     {
         return match ($this) {
-            self::Welcome, self::StoreLive, self::ItemSold, self::NewParticipant, self::ConsignmentRequest => [RecipientType::AuctioneerUser],
+            self::Welcome, self::StoreLive, self::ItemSold, self::NewParticipant, self::ConsignmentRequest, self::PaymentFailed => [RecipientType::AuctioneerUser],
             self::AuctionWon, self::ParticipationEnabled, self::WinnerMessage => [RecipientType::Bidder],
             self::AuctionTomorrow, self::AuctionToday => [RecipientType::AuctioneerUser, RecipientType::Bidder],
         };

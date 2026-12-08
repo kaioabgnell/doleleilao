@@ -19,6 +19,7 @@ const vars: Record<string, string> = {
   "--dl-gradient": brand.gradient,
   ...Object.fromEntries(Object.entries(ink).map(([k, v]) => [`--dl-ink-${k}`, v])),
   "--dl-lime": highlight.lime,
+  "--dl-moss": highlight.moss,
   "--dl-surface-page": surface.page,
   "--dl-surface-card": surface.card,
   "--state-winning": state.winning,

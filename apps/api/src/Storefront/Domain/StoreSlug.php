@@ -19,10 +19,10 @@ final readonly class StoreSlug
 
     /** Rotas e nomes do site que não podem virar loja. */
     public const array RESERVED = [
-        'admin', 'ajuda', 'api', 'app', 'assets', 'auth', 'blog', 'cadastro', 'carreiras', 'conta', 'contato',
+        'admin', 'ajuda', 'ao-vivo', 'aovivo', 'api', 'app', 'assets', 'auth', 'blog', 'cadastro', 'carreiras', 'conta', 'contato',
         'dashboard', 'design-system', 'docs', 'dole', 'dole-leilao', 'doleleilao', 'entrar', 'esqueci-senha',
         'favicon', 'horizon', 'imagens', 'institucional', 'leilao', 'leiloes', 'login', 'logout', 'loja', 'lojas',
-        'mail', 'minha-conta', 'modelos', 'painel', 'planos', 'precos', 'privacidade', 'redefinir-senha',
+        'loja-indisponivel', 'loja-nao-encontrada', 'mail', 'minha-conta', 'modelos', 'painel', 'planos', 'precos', 'privacidade', 'redefinir-senha',
         'robots', 'sair', 'sanctum', 'sitemap', 'sobre', 'staging', 'static', 'status', 'storage', 'suporte',
         'telescope', 'termos', 'up', 'verificar-email', 'www',
     ];

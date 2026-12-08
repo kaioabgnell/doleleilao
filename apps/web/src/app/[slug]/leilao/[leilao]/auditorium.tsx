@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BellRing, Check, CirclePause, Gavel, ImageOff, Lock, MailCheck, MessageCircle, Receipt, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
+import { BellRing, Check, ChevronLeft, ChevronRight, CirclePause, Gavel, ImageOff, Lock, MailCheck, MessageCircle, Receipt, Trophy, Volume2, VolumeX, Zap } from "lucide-react";
 import { channels, type BidderChannelEvents } from "@doleleilao/realtime-contract";
 import { Countdown } from "@/components/auction/countdown";
 import { FeeLine } from "@/components/auction/fee-line";
@@ -17,6 +17,7 @@ import { feeFor, formatRate, quoteFee } from "@/lib/fee";
 import { fireConfetti, isMuted, playPlim, setMuted, unlockAudio } from "@/lib/celebration";
 import { itemNumberClass, itemNumberColumn } from "@/lib/item-number";
 import { formatCents, maskMoney, parseMoney } from "@/lib/money";
+import { SUPPORT_EMAIL } from "@/lib/support";
 import { measureOffset, useChannel, useRealtimeClient } from "@/lib/use-realtime";
 import { ChatPanel, MobileChatDock, useAuditoriumChat } from "./auction-chat";
 import { CALL_LEAD_MS, CALL_RESULT_AT_MS, ClosingCall, type Call } from "./closing-call";
@@ -206,7 +207,7 @@ export function Auditorium({
   // Relógio sincronizado a cada 30 s (spec 04); sem WebSocket, consulta a cada 5 s.
   const live = state.status === "live";
   useEffect(() => {
-    if (state.status === "finished") return;
+    if (state.status === "finished" || state.status === "cancelled") return;
     const timer = setInterval(() => void sync(), live && connection !== "connected" ? 5_000 : 30_000);
     return () => clearInterval(timer);
   }, [sync, live, connection, state.status]);
@@ -251,16 +252,32 @@ export function Auditorium({
   const chatAside = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="hidden h-[13rem] lg:flex xl:h-[calc(50dvh-4rem)]" />;
   const chatInline = <ChatPanel chat={chat} slug={slug} here={here} meId={meId} className="h-[min(35dvh,15rem)]" />;
   // O que o leiloeiro fala fica separado da conversa: lista completa no computador, última fala no celular.
-  const highlightAside = <HighlightFeed tone="store" messages={chat.messages} className="hidden shrink-0 lg:flex" />;
+  const highlightAside = <HighlightFeed tone="store" messages={chat.messages} pulse={chat.loaded} className="hidden shrink-0 lg:flex" />;
   const extendWindow = auction.settings.extend_window_s;
   const extendBy = auction.settings.extend_by_s;
   const extend = extendWindow && extendBy ? { window: extendWindow, by: extendBy } : null;
-  const highlightCompact = <HighlightFeed tone="store" messages={chat.messages} compact className="lg:hidden" />;
+  const highlightCompact = <HighlightFeed tone="store" messages={chat.messages} pulse={chat.loaded} compact className="lg:hidden" />;
   const canMute = live && entered && !!situation?.eligible && !situation.banned;
   // Taxa repassada a quem arrematou, na janela do ganhador (D-59).
   const wonFee = won ? quoteFee(won.amount, initial.fee) : null;
   // Altura da barra fixa de lance no celular: o conteúdo termina acima dela.
   const onBarHeight = useCallback((height: number) => rootRef.current?.style.setProperty("--bid-bar-h", `${height}px`), []);
+
+  // Loja banida no meio do leilão (D-82): o lote foi cancelado e nada mais acontece aqui.
+  if (state.status === "cancelled") {
+    return (
+      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-4 py-16 text-center">
+        <h1 className="font-store-heading text-2xl font-bold text-store-text">Este leilão foi cancelado</h1>
+        <p className="text-store-text-muted">
+          A loja foi retirada do ar pela Dole Leilão. Os arremates deste leilão não valem e ninguém precisa pagar nada. Dúvidas:{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold underline underline-offset-4">
+            {SUPPORT_EMAIL}
+          </a>
+          .
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div ref={rootRef} className="sf-auction-page mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-6 sm:px-6 pb-[calc(var(--bid-bar-h,0px)+1.5rem)] sm:py-8 lg:pb-8">
@@ -396,7 +413,7 @@ export function Auditorium({
       {/* Chat no meio da página: celular sem a barra de lance fixa, e intervalo/fim no computador. */}
       {!docked && (state.status === "scheduled" || (live && current)) ? (
         <div className="flex flex-col gap-4 lg:hidden">
-          {state.status === "scheduled" ? <HighlightFeed tone="store" messages={chat.messages} /> : null}
+          {state.status === "scheduled" ? <HighlightFeed tone="store" messages={chat.messages} pulse={chat.loaded} /> : null}
           {chatInline}
         </div>
       ) : null}
@@ -406,7 +423,7 @@ export function Auditorium({
       ) : null}
       {(live && !current) || state.status === "finished" ? (
         <div className="flex flex-col gap-4">
-          <HighlightFeed tone="store" messages={chat.messages} />
+          <HighlightFeed tone="store" messages={chat.messages} pulse={chat.loaded} />
           {chatInline}
         </div>
       ) : null}
@@ -1134,28 +1151,85 @@ function CompleteProfile({ slug, situation, email }: { slug: string; situation: 
 
 /* ---------- Fila e resultados ---------- */
 
-/** Os próximos itens da fila, na ordem em que vão a pregão: uma faixa que rola de lado. */
+/** Quantos próximos itens aparecem por vez no carrossel. */
+const NEXT_PER_VIEW = 3;
+
+/**
+ * Os próximos itens da fila, na ordem em que vão a pregão: um carrossel de 3 em 3, com setas no
+ * cabeçalho (e o dedo rolando de lado no celular). Rolagem nativa com `scroll-snap`, sem biblioteca.
+ */
 function NextItems({ items, currentId }: { items: AuctionItem[]; currentId: string | null }) {
   const queued = items.filter((i) => i.status === "queued" && i.id !== currentId).sort((a, b) => a.position - b.position);
+  const listRef = useRef<HTMLOListElement>(null);
+  // Índice do primeiro item à vista (vem da rolagem).
+  const [first, setFirst] = useState(0);
   if (queued.length === 0) return null;
+
+  const total = queued.length;
+  const shown = Math.min(Math.max(0, first), Math.max(0, total - NEXT_PER_VIEW));
+  const atStart = shown <= 0;
+  const atEnd = shown + NEXT_PER_VIEW >= total;
+
+  /** Largura de um passo (card + espaço) e o espaço entre os cards. */
+  function metrics(el: HTMLElement) {
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    return { gap, step: (el.clientWidth + gap) / NEXT_PER_VIEW };
+  }
+
+  function onScroll() {
+    const el = listRef.current;
+    if (!el) return;
+    setFirst(Math.round(el.scrollLeft / metrics(el).step));
+  }
+
+  function go(direction: 1 | -1) {
+    const el = listRef.current;
+    if (!el) return;
+    const { gap } = metrics(el);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: direction * (el.clientWidth + gap), behavior: reduce ? "auto" : "smooth" });
+  }
+
+  const arrow =
+    "grid size-10 place-items-center rounded-full border border-store-border bg-store-surface text-store-text transition-colors hover:border-store-primary disabled:cursor-default disabled:opacity-40 disabled:hover:border-store-border focus-visible:outline-2 focus-visible:outline-store-primary";
+
   return (
     <section className="flex flex-col gap-3" aria-labelledby="next-items">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="next-items" className="font-store-heading text-xl font-bold">
-          Próximos itens
-        </h2>
-        <span className="text-sm text-store-text-muted tabular">
-          {queued.length} na fila
-        </span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h2 id="next-items" className="font-store-heading text-xl font-bold">
+            Próximos itens
+          </h2>
+          <span className="text-sm text-store-text-muted tabular">
+            {total > NEXT_PER_VIEW ? `${shown + 1}–${Math.min(shown + NEXT_PER_VIEW, total)} de ${total} na fila` : `${total} na fila`}
+          </span>
+        </div>
+        {total > NEXT_PER_VIEW ? (
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => go(-1)} disabled={atStart} aria-label="Ver os itens anteriores da fila" className={arrow}>
+              <ChevronLeft aria-hidden className="size-5" />
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label="Ver os próximos itens da fila" className={arrow}>
+              <ChevronRight aria-hidden className="size-5" />
+            </button>
+          </div>
+        ) : null}
       </div>
-      <ol className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] lg:mx-0 lg:px-0">
+      <ol
+        ref={listRef}
+        onScroll={onScroll}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {queued.map((item, index) => (
-          <li key={item.id} className="flex w-40 shrink-0 snap-start flex-col gap-2 rounded-card border border-store-border bg-store-surface p-3 sm:w-48 sm:flex-row sm:items-center sm:gap-3 lg:w-auto lg:min-w-0 lg:flex-1">
+          <li
+            key={item.id}
+            className="flex w-[calc((100%-1.5rem)/3)] shrink-0 snap-start flex-col gap-2 rounded-card border border-store-border bg-store-surface p-3 lg:flex-row lg:items-center lg:gap-3"
+          >
             <ItemThumb item={item} small />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-xs text-store-text-muted tabular">{index === 0 ? "A seguir" : `Item ${item.position}`}</span>
               <span className="line-clamp-2 text-sm leading-snug font-semibold">{item.title}</span>
-              <span className="text-sm text-store-text-muted tabular">
+              <span className="text-xs text-store-text-muted tabular sm:text-sm">
                 A partir de <strong className="text-store-text">{formatCents(item.starting_price_cents)}</strong>
               </span>
             </div>

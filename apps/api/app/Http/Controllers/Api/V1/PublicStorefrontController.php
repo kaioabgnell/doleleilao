@@ -35,6 +35,10 @@ final class PublicStorefrontController
     public function status(string $slug, StorefrontResolver $resolver): JsonResponse
     {
         $resolved = $resolver->resolve($slug);
+        if ($resolved['state'] === 'missing' && $resolver->isSuspended($slug)) {
+            // Loja banida (D-82): o site mostra "indisponível, fale com a Dole Leilão" no lugar do 404.
+            return response()->json(['state' => 'suspended', 'slug' => null, 'support_email' => config()->string('doleleilao.support_email')]);
+        }
 
         return response()->json([
             'state' => $resolved['state'],

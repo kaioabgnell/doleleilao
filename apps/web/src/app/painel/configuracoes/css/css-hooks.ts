@@ -1,0 +1,33 @@
+/** Classes fixas da loja (D-66): não mudam quando o layout muda por dentro. Usadas no editor e no prompt para IA. */
+export const HOOKS: [string, string][] = [
+  ["sf-store", "A página inteira"],
+  ["sf-header", "Topo, com a logo e o menu"],
+  ["sf-logo", "Logo"],
+  ["sf-nav-link", "Links do menu do topo"],
+  ["sf-featured", "Leilão em destaque na página inicial"],
+  ["sf-cover", "Capa do leilão"],
+  ["sf-banners", "Banners"],
+  ["sf-banner-arrow", "Setas dos banners"],
+  ["sf-collection", "Produtos da página inicial"],
+  ["sf-product-grid", "Grade de produtos"],
+  ["sf-product-card", "Cada produto da grade"],
+  ["sf-photo", "Foto do produto"],
+  ["sf-product-title", "Nome do produto na grade"],
+  ["sf-product-price", "Valor do produto na grade"],
+  ["sf-status", "Selos “Em leilão” e “Arrematado”"],
+  ["sf-button", "Botões principais"],
+  ["sf-button-outline", "Botões com contorno"],
+  ["sf-link", "Links de destaque"],
+  ["sf-input", "Campos de texto e de busca"],
+  ["sf-first-visit", "Bloco “Primeira vez aqui?”"],
+  ["sf-schedule", "Próximos leilões"],
+  ["sf-consign", "Bloco “Tem algo para leiloar?”"],
+  ["sf-product-page", "Página do produto"],
+  ["sf-category-page", "Página de categoria"],
+  ["sf-auctions-page", "Lista de leilões"],
+  ["sf-auction-page", "Página e sala do leilão"],
+  ["sf-live-bar", "Barra “Leilão ao vivo” no rodapé"],
+  ["sf-footer", "Rodapé"],
+];
+
+export const VARIABLES = ["--store-primary", "--store-accent", "--store-bg", "--store-surface", "--store-border", "--store-text", "--store-text-muted", "--store-link", "--radius-card", "--radius-field"];

@@ -13,6 +13,7 @@ use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AwardRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\WinnerMessageRecord;
 use DoleLeilao\Auction\Infrastructure\WinnerMessages;
+use DoleLeilao\Billing\Application\AdjustFeeForWithdrawal;
 use DoleLeilao\Catalog\Domain\ProductStatus;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductPhotoRecord;
 use DoleLeilao\Identity\Infrastructure\BidderBans;
@@ -71,7 +72,7 @@ final class AwardController
      * lote) e, com `ban`, o cliente é bloqueado na loja pelo não pagamento. Desfazer a desistência
      * devolve o produto a "Vendido", desde que ele ainda não esteja em outro lote.
      */
-    public function update(Request $request, string $award, BidderBans $bans): JsonResponse
+    public function update(Request $request, string $award, BidderBans $bans, AdjustFeeForWithdrawal $fees): JsonResponse
     {
         $request->validate([
             'status' => ['sometimes', 'string', 'in:'.implode(',', array_column(AwardStatus::cases(), 'value'))],
@@ -82,12 +83,17 @@ final class AwardController
         $before = $record->status;
         $after = $request->has('status') ? AwardStatus::from($request->string('status')->value()) : $before;
 
-        $productChanged = DB::transaction(function () use ($record, $request, $before, $after): bool {
+        $feeRefunded = null;
+        $productChanged = DB::transaction(function () use ($record, $request, $before, $after, $fees, &$feeRefunded): bool {
             $changed = false;
+            // A taxa do item acompanha a desistência (D-79): estornada ao marcar (até 30 dias depois do
+            // leilão), cobrada de novo ao desfazer.
             if ($after !== $before && $after === AwardStatus::Withdrawn) {
                 $changed = $this->releaseProduct($record);
+                $feeRefunded = $fees->withdrawn($record->id);
             } elseif ($after !== $before && $before === AwardStatus::Withdrawn) {
                 $changed = $this->reclaimProduct($record);
+                $fees->reinstated($record->id);
             }
             $record->status = $after;
             if ($request->has('notes')) {
@@ -106,7 +112,13 @@ final class AwardController
             event(new StorefrontChanged($record->auctioneer_id));
         }
 
-        return response()->json($this->present($record->load(['bidder', 'item.auction', 'item.product.photos', 'messages'])));
+        $body = $this->present($record->load(['bidder', 'item.auction', 'item.product.photos', 'messages']));
+        // Só na resposta da desistência: a taxa da Dole Leilão deste item foi devolvida? (nulo: sem taxa)
+        if ($feeRefunded !== null) {
+            $body['platform_fee_refunded'] = $feeRefunded;
+        }
+
+        return response()->json($body);
     }
 
     /** Desistência: o produto vendido volta a "Disponível". Devolve se mudou. */
@@ -193,7 +205,7 @@ final class AwardController
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Leilão', 'Data', 'Item', 'Posição', 'Comprador', 'Apelido', 'CPF', 'E-mail', 'Telefone', 'Valor (R$)', 'Taxa de quem arrematou (R$)', 'Total com a taxa (R$)', 'Status', 'Observações'], ';', '"', '');
             foreach ($awards as $a) {
-                $fee = $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at);
+                $fee = $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at, $a->item->auction->auctioneer_id);
                 fputcsv($out, [
                     $a->item->auction->name,
                     $a->awarded_at->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i'),
@@ -255,7 +267,7 @@ final class AwardController
             'id' => $a->public_id,
             'amount_cents' => $a->amount,
             // Taxa repassada a quem arrematou (% + valor + total); nulo se o leiloeiro assume (D-59).
-            'fee' => $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at),
+            'fee' => $this->fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at, $a->item->auction->auctioneer_id),
             'awarded_at' => AuctionItemResource::iso($a->awarded_at),
             'status' => $a->status->value,
             'status_label' => $a->status->label(),

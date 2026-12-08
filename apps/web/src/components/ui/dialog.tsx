@@ -28,7 +28,7 @@ export function Modal({
   tone?: "default" | "danger";
   children?: ReactNode;
   footer?: ReactNode;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -58,7 +58,7 @@ export function Modal({
         // Clique no fundo escurecido fecha (o próprio <dialog> recebe o clique fora da caixa).
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${size === "lg" ? "max-w-2xl" : "max-w-md"} max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card border-0 bg-dl-card p-0 text-dl-ink shadow-2xl backdrop:bg-dl-ink/45 max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:m-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)] open:animate-[dl-dialog-in_160ms_ease-out] motion-reduce:open:animate-none`}
+      className={`m-auto w-[calc(100%-2rem)] ${size === "xl" ? "max-w-4xl" : size === "lg" ? "max-w-2xl" : "max-w-md"} max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card border-0 bg-dl-card p-0 text-dl-ink shadow-2xl backdrop:bg-dl-ink/45 max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:m-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)] open:animate-[dl-dialog-in_160ms_ease-out] motion-reduce:open:animate-none`}
     >
       {open ? (
         <div className="flex flex-col gap-4 p-5 sm:p-6">

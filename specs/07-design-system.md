@@ -54,6 +54,7 @@ Os SVGs antigos (`logo-*.svg` e `simbolo.svg` em `refs/logo-provisoria/`) e o mo
 | `ink-*` | escala 50–800 | Bordas, texto secundário, desabilitado. Cinzas puxando levemente para o azul-esverdeado do grafite | gerada na Fase 0 |
 | `ink-950` | `#1E2628` | Palco escuro da tela de entrada (D-53) | ink-50 14,2:1, ink-300 8,1:1 |
 | `lime` | `#C5F36A` | Destaque **só sobre o grafite** (`ink-900`/`ink-950`): faixas escuras do site e palco da tela de entrada (D-49, D-53). Nunca no fundo claro | 12,0:1 sobre `ink-950` |
+| `moss` | `#556B2F` | Verde musgo: a **voz do leiloeiro no painel do pregão** (as falas dele na conversa e a caixa "Destaque do leiloeiro", que pulsa a cada mensagem nova) | 6,0:1 com branco |
 | `surface-page` | `#F6F5F2` | Fundo das páginas (off-white quente) | |
 | `surface-card` | `#FFFFFF` | Cartões, modais, campos | |
 
@@ -76,6 +77,10 @@ os tokens `--p-*` no `:root` da página (gerados por `start.mjs brand`) e o kit 
 | `--p-action` / `--p-accent` | `#8A5A38` | O único destaque: botão principal, links e foco (5,8:1 com o texto claro) |
 
 Tipografia: Host Grotesk nos títulos (500, tracking -3,5%) e no texto; JetBrains Mono só em números de interface.
+
+### Página Ao vivo (D-72)
+
+A página `/aovivo` é da camada Dole Leilão (D-01), mas é feita no Next.js com Tailwind: usa as classes `dl-*` (fundo `dl-page`, cards `dl-card`, botões `dl-copper`), as fontes do site (Host Grotesk e JetBrains Mono, as mesmas da tela de entrada) e a faixa `dl-stage` com `dl-lime` só em "Ao vivo agora". Os selos "Ao vivo", "Destaque", "Verificado" e "Patrocinado" estão em [11-pagina-ao-vivo.md](11-pagina-ao-vivo.md#visual).
 
 ## Cores de estado do leilão (fixas, iguais em todas as lojas)
 

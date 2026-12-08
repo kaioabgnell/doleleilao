@@ -9,7 +9,7 @@ IDs estáveis para rastrear no roadmap, nas issues e nos testes. **CA** = crité
 | ID | Requisito | CA principais |
 |---|---|---|
 | RF-A01 | Cadastro de leiloeiro: nome, e-mail, telefone, senha, tipo de documento (CPF ou CNPJ), documento, nome da empresa de leilão | O CPF/CNPJ é validado pelo dígito verificador e é único na plataforma. O e-mail também é único entre leiloeiros |
-| RF-A02 | Escolha do **slug** da loja no cadastro | Aceita só `a-z`, `0-9` e `-`, com 3 a 40 caracteres. É único e não pode ser uma palavra reservada (`painel`, `api`, `login`, `cadastro`, `admin`, `app`, `static`, `_next`, `ajuda`, `termos`, `privacidade`, `blog`…). O sistema sugere um slug a partir do nome da empresa e confere a disponibilidade em tempo real |
+| RF-A02 | Escolha do **slug** da loja no cadastro | Aceita só `a-z`, `0-9` e `-`, com 3 a 40 caracteres. É único e não pode ser uma palavra reservada (`painel`, `api`, `login`, `cadastro`, `admin`, `app`, `static`, `_next`, `ajuda`, `termos`, `privacidade`, `blog`, `aovivo`, `ao-vivo`…). O sistema sugere um slug a partir do nome da empresa e confere a disponibilidade em tempo real |
 | RF-A03 | **Nome de exibição** da loja | Vem preenchido com as 2 primeiras palavras do nome da empresa, ignorando conectivos (de, do, da, dos, das, e). É editável, com no máximo 2 palavras e 24 caracteres. É usado como logo de texto quando não houver logo (D-10) |
 | RF-A04 | Validação de e-mail do leiloeiro | A loja só fica pública depois do e-mail validado |
 | RF-A05 | Login, logout e recuperação de senha do leiloeiro | Link de redefinição válido por 60 min |
@@ -133,6 +133,10 @@ Sino de notificações no topo do **painel do leiloeiro** e no topo da **loja** 
 | RF-H01 | Home com a proposta de valor, os 3 modelos de loja, como funciona e a chamada para cadastro | Construído com as skills impeccable, emilkowalski e taste (D-14) |
 | RF-H02 | Páginas: termos de uso, política de privacidade (LGPD), contato/ajuda | |
 | RF-H03 | Rodapé das lojas: "desenvolvido por Doleleilao.com.br" com link `?utm_source={slug}&utm_medium=footer` | D-06, D-20 |
+
+### V. Página Ao vivo e S. Patrocínio
+
+RF-V01 a RF-V19 (a página `/aovivo`, que junta os leilões de todas as lojas) e RF-S01 a RF-S10 (patrocínio do lote com os planos Diamante, Ouro e Prata) estão em [11-pagina-ao-vivo.md](11-pagina-ao-vivo.md#requisitos), junto com a tela, as regras e as metas de velocidade.
 
 ## Requisitos não funcionais
 

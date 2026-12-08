@@ -37,4 +37,13 @@ interface AuctionRepository
 
     /** @return list<int> lotes ao vivo sem item em pregão (todas as lojas, SKIP LOCKED). */
     public function lockLiveWithoutRunningItem(int $limit): array;
+
+    /** @return list<int> lotes da loja em rascunho, agendados ou ao vivo (fora do escopo da loja: banimento, D-82). */
+    public function cancellableIdsOf(int $auctioneerId): array;
+
+    /** @return list<int> itens do lote ainda não encerrados (na fila, abertos ou pausados). */
+    public function unclosedItemIds(int $auctionId): array;
+
+    /** @return list<int> produtos dos itens vendidos do lote */
+    public function soldProductIds(int $auctionId): array;
 }

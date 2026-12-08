@@ -63,6 +63,8 @@ export function reducer(state: AuditoriumState, action: AuditoriumAction): Audit
       return { ...state, status: "live", updatedAt: now };
     case "auction.finished":
       return { ...state, status: "finished", updatedAt: now };
+    case "auction.cancelled":
+      return { ...state, status: "cancelled", updatedAt: now };
   }
 
   const data = action.data as { item_id?: string; sequence?: number };

@@ -16,18 +16,26 @@ use DoleLeilao\Auction\Infrastructure\AuctionReadModel;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionItemRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionRecord;
 use DoleLeilao\Auction\Infrastructure\EloquentAuctionRepository;
+use DoleLeilao\Billing\Application\FeeExemptions;
+use DoleLeilao\Billing\Application\PaySponsorship;
 use DoleLeilao\Billing\Application\Port\PaymentCardRepository;
+use DoleLeilao\Billing\Application\Port\PaymentRepository;
 use DoleLeilao\Catalog\Domain\ProductStatus;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductRecord;
+use DoleLeilao\Discovery\Application\Port\DiscoveryClicks;
+use DoleLeilao\Discovery\Application\Port\SponsorshipRepository;
 use DoleLeilao\Shared\Application\EventBus;
 use DoleLeilao\Shared\Domain\Clock;
+use DoleLeilao\Shared\Domain\MarketCategory;
 use DoleLeilao\Shared\Domain\Slugify;
 use DoleLeilao\Shared\Infrastructure\Media\MediaStorage;
 use DoleLeilao\Shared\Infrastructure\Scalar;
 use DoleLeilao\Storefront\Domain\StorefrontChanged;
+use DoleLeilao\Storefront\Infrastructure\Eloquent\StorefrontSettingsRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -69,13 +77,22 @@ final class AuctionController
         ]);
     }
 
-    /** O lote, com as faixas da taxa quando ela é repassada a quem arrematou (D-59). */
-    public function show(Request $request, string $auction, BidderFee $fees): JsonResponse
+    /**
+     * O lote, com as faixas da taxa quando ela é repassada a quem arrematou (D-59), o patrocínio e os
+     * cliques vindos da página Ao vivo (RF-S04, RF-V15).
+     */
+    public function show(Request $request, string $auction, BidderFee $fees, SponsorshipRepository $sponsorships, PaySponsorship $payments, DiscoveryClicks $clicks): JsonResponse
     {
         $record = $this->find($auction);
         $resource = $this->resource($record);
+        $listed = StorefrontSettingsRecord::query()->where('auctioneer_id', $record->auctioneer_id)->value('listed_in_discovery');
 
-        return response()->json([...$resource->resolve($request), 'fee' => $fees->tiers($record->settings)]);
+        return response()->json([
+            ...$resource->resolve($request),
+            'fee' => $fees->tiers($record->settings, $record->auctioneer_id),
+            'sponsorship' => SponsorshipController::present($sponsorships->forAuction($record->id), $payments->paid($record->id)),
+            'discovery' => ['listed' => $listed === null || (bool) $listed, 'clicks' => $clicks->totals($record->id)],
+        ]);
     }
 
     public function store(Request $request): JsonResponse
@@ -90,6 +107,7 @@ final class AuctionController
         $record = DB::transaction(function () use ($domain, $request): AuctionRecord {
             $record = EloquentAuctionRepository::fill(new AuctionRecord, $domain);
             $record->slug = $this->uniqueSlug($domain->name(), null);
+            $record->market_category = $this->marketCategory($request);
             $record->save();
             if ($request->has('items')) {
                 $this->syncItems($record, $this->itemsInput($request));
@@ -123,6 +141,9 @@ final class AuctionController
             if ($record->status === AuctionStatus::Draft && $record->isDirty('name')) {
                 $record->slug = $this->uniqueSlug($domain->name(), $record->id);
             }
+            if ($request->has('market_category')) {
+                $record->market_category = $this->marketCategory($request);
+            }
             $record->save();
             if ($request->has('items')) {
                 $this->syncItems($record, $this->itemsInput($request));
@@ -133,13 +154,22 @@ final class AuctionController
         return $this->resource($record);
     }
 
-    /** Rascunho, cancelado ou encerrado. Itens, lances, arrematações e chat do lote saem junto (cascade). */
-    public function destroy(string $auction, MediaStorage $media): JsonResponse
+    /**
+     * Rascunho, cancelado ou encerrado. Itens, lances, arrematações e chat do lote saem junto (cascade).
+     * Rascunho patrocinado: o destaque pago é estornado (D-73); o débito fica, com o nome do lote.
+     * Cancelado já estornou ao cancelar; o cancelado no banimento não estorna (D-82).
+     */
+    public function destroy(string $auction, MediaStorage $media, PaySponsorship $payments): JsonResponse
     {
         $record = $this->find($auction);
         EloquentAuctionRepository::toDomain($record)->assertDeletable();
         $wasPublic = $record->status->isPublic() && $record->visible_in_store;
-        $record->delete();
+        DB::transaction(function () use ($record, $payments): void {
+            if ($record->status === AuctionStatus::Draft) {
+                $payments->refundAll($record->id);
+            }
+            $record->delete();
+        });
         $media->delete($record->cover_path);
         $media->delete($record->cover_thumb_path);
         if ($wasPublic) {
@@ -164,13 +194,20 @@ final class AuctionController
 
     /**
      * Rascunho → agendado: aparece na loja e os produtos ficam "em leilão" (passo 3 dos primeiros
-     * passos). Exige o cartão de crédito em Configurações → Pagamento (D-54).
+     * passos). Exige o cartão de crédito em Configurações → Pagamento (D-54) e nenhuma cobrança
+     * recusada em aberto (D-78).
      */
-    public function schedule(string $auction): AuctionResource
+    public function schedule(string $auction, PaymentRepository $payments, FeeExemptions $exemptions): AuctionResource
     {
         $record = $this->find($auction);
         $domain = EloquentAuctionRepository::toDomain($record);
-        $domain->schedule($record->items()->count(), $this->cards->findFor($record->auctioneer_id) !== null, $this->clock->now());
+        $domain->schedule(
+            $record->items()->count(),
+            // Isento da taxa (D-83): não há o que cobrar no cartão, então agenda sem ele.
+            $this->cards->findFor($record->auctioneer_id)?->canBeCharged() === true || $exemptions->isExempt($record->auctioneer_id),
+            $this->clock->now(),
+            $payments->hasOverdue($record->auctioneer_id),
+        );
 
         DB::transaction(function () use ($record, $domain): void {
             EloquentAuctionRepository::fill($record, $domain)->save();
@@ -189,9 +226,13 @@ final class AuctionController
         return $this->leaveStore($auction, fn (Auction $a) => $a->unschedule());
     }
 
-    public function cancel(string $auction): AuctionResource
+    /** Cancelar o lote estorna o destaque pago (D-73). */
+    public function cancel(string $auction, PaySponsorship $payments): AuctionResource
     {
-        return $this->leaveStore($auction, fn (Auction $a) => $a->cancel());
+        $resource = $this->leaveStore($auction, fn (Auction $a) => $a->cancel());
+        $payments->refundAll($this->find($auction)->id);
+
+        return $resource;
     }
 
     /** Produtos que podem entrar no lote: disponíveis ou sem venda, fora de outro lote em andamento. */
@@ -323,6 +364,7 @@ final class AuctionController
             'description' => ['nullable', 'string', 'max:6000'],
             'starts_at' => [$required, 'date'],
             'settings' => ['sometimes', 'array'],
+            'market_category' => ['sometimes', 'nullable', Rule::enum(MarketCategory::class)],
             'items' => ['sometimes', 'array', 'max:'.Auction::MAX_ITEMS],
             'items.*.product_id' => ['required', 'string', 'size:26', 'distinct'],
             'items.*.starting_price_cents' => ['nullable', 'integer', 'min:0', 'max:100000000000'],
@@ -355,6 +397,14 @@ final class AuctionController
         }
 
         return $items;
+    }
+
+    /** "Categoria na página Ao vivo" (RF-V10). Vazio = Outros (guardado como nulo). */
+    private function marketCategory(Request $request): ?string
+    {
+        $category = $request->filled('market_category') ? MarketCategory::from($request->string('market_category')->value()) : null;
+
+        return $category === null || $category === MarketCategory::Other ? null : $category->value;
     }
 
     private function startsAt(Request $request): \DateTimeImmutable

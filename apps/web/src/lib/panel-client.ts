@@ -7,6 +7,8 @@ export interface ClientResult<T> {
   data?: T;
   errors?: FieldErrors;
   message?: string;
+  /** Corpo da resposta de erro (campos extras do problem+json, como `payment_id`). */
+  problem?: Record<string, unknown>;
 }
 
 export async function panelRequest<T>(
@@ -31,6 +33,7 @@ export async function panelRequest<T>(
       ok: false,
       status: res.status,
       errors: json?.errors,
+      problem: (json ?? undefined) as Record<string, unknown> | undefined,
       message: res.status === 413 ? "Arquivo grande demais." : (json?.detail ?? "Algo deu errado. Tente de novo."),
     };
   } catch {

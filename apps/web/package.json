@@ -16,6 +16,8 @@
   "dependencies": {
     "@doleleilao/design-tokens": "*",
     "@doleleilao/realtime-contract": "*",
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
     "lucide-react": "1.59.0",
     "motion": "14.10.1",
     "next": "16.4.5",

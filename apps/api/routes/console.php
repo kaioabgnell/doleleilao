@@ -14,3 +14,6 @@ Schedule::command('auction:send-reminders')->dailyAt('08:00')->timezone('America
 
 // Alertas por e-mail "o leilão vai começar" (RF-E06).
 Schedule::command('auction:send-alerts')->everyMinute()->withoutOverlapping();
+
+// Novas tentativas das cobranças recusadas no cartão (D-78) e das que ficaram em processamento.
+Schedule::command('billing:collect')->everyThirtyMinutes()->withoutOverlapping();

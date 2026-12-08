@@ -6,6 +6,7 @@ import type { BidderAuctionSituation } from "@/lib/api-types";
 import { getAuction } from "@/lib/auctions";
 import { bidderApi, getBidder, getBidderToken } from "@/lib/bidder-session";
 import { getStorefront } from "@/lib/storefront";
+import { SeenRecorder } from "@/components/aovivo/seen-recorder";
 import { Auditorium } from "./auditorium";
 
 export const metadata: Metadata = { title: "Leilão" };
@@ -40,9 +41,14 @@ async function AuctionContent({ params }: PageProps<"/[slug]/leilao/[leilao]">) 
   const store = await getStorefront(slug);
   const whatsapp = store.kind === "found" ? store.storefront.contact.whatsapp_url : null;
 
+  const upcoming = data.auction.status === "scheduled" || data.auction.status === "live";
+
   return (
-    // A chave inclui quem está logado: depois de entrar na conta, o auditório recomeça com a situação nova.
-    <Auditorium
+    <>
+      {/* "Procurados por você" na página Ao vivo (RF-V11): só no aparelho. */}
+      {upcoming ? <SeenRecorder kind="auction" store={slug} id={data.auction.slug} /> : null}
+      {/* A chave inclui quem está logado: depois de entrar na conta, o auditório recomeça com a situação nova. */}
+      <Auditorium
       key={`${data.auction.id}:${me?.bidder_id ?? "visitante"}`}
       slug={slug}
       initial={data}
@@ -50,6 +56,7 @@ async function AuctionContent({ params }: PageProps<"/[slug]/leilao/[leilao]">) 
       bidderEmail={bidder?.email ?? null}
       whatsapp={whatsapp}
       storeName={store.kind === "found" ? store.storefront.display_name : ""}
-    />
+      />
+    </>
   );
 }

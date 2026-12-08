@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DoleLeilao\Auction\Domain;
 
+use DoleLeilao\Auction\Domain\Event\AuctionCancelled;
 use DoleLeilao\Auction\Domain\Event\AuctionFinished;
 use DoleLeilao\Auction\Domain\Event\AuctionScheduled;
 use DoleLeilao\Auction\Domain\Event\AuctionStarted;
@@ -146,9 +147,10 @@ final class Auction
 
     /**
      * RF-D01: precisa de pelo menos 1 item e da data no futuro. D-54: e de um cartão de crédito
-     * cadastrado, onde a taxa dos itens arrematados é debitada.
+     * cadastrado, onde a taxa dos itens arrematados é cobrada. D-78: e de nenhuma cobrança recusada
+     * em aberto.
      */
-    public function schedule(int $itemCount, bool $hasPaymentCard, \DateTimeImmutable $now): void
+    public function schedule(int $itemCount, bool $hasPaymentCard, \DateTimeImmutable $now, bool $paymentOverdue = false): void
     {
         if ($this->status !== AuctionStatus::Draft) {
             throw new InvalidAuction('status', 'Só um rascunho pode ser agendado.');
@@ -161,6 +163,9 @@ final class Auction
         }
         if (! $hasPaymentCard) {
             throw new InvalidAuction('payment_card', 'Cadastre um cartão de crédito em Configurações → Pagamento para agendar o leilão.');
+        }
+        if ($paymentOverdue) {
+            throw new InvalidAuction('payment_overdue', 'Você tem uma cobrança em aberto. Pague em Configurações → Cobranças para agendar o leilão.');
         }
         $this->status = AuctionStatus::Scheduled;
         $this->events[] = new AuctionScheduled($this->id, $this->publicId, $this->auctioneerId, $now);
@@ -181,6 +186,20 @@ final class Auction
             throw new InvalidAuction('status', 'Este lote não pode mais ser cancelado.');
         }
         $this->status = AuctionStatus::Cancelled;
+    }
+
+    /**
+     * Banimento da loja pela equipe Dole Leilão (D-82): cancela também o lote ao vivo. Não publica
+     * LoteEncerrado, então não há taxa; os itens em pregão são fechados por quem chama.
+     */
+    public function cancelByPlatform(\DateTimeImmutable $now): void
+    {
+        if ($this->status === AuctionStatus::Finished || $this->status === AuctionStatus::Cancelled) {
+            throw new InvalidAuction('status', 'Este lote já terminou.');
+        }
+        $wasLive = $this->status === AuctionStatus::Live;
+        $this->status = AuctionStatus::Cancelled;
+        $this->events[] = new AuctionCancelled($this->id, $this->publicId, $this->auctioneerId, $wasLive, $now);
     }
 
     public function isDue(\DateTimeImmutable $now): bool

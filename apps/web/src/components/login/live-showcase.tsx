@@ -100,7 +100,20 @@ export function LiveShowcase() {
  * Desenha os quadros num tamanho fixo e escala o conjunto para caber na área (sem cortar). A escala
  * vem de um ResizeObserver; antes dele, o CSS usa um valor aproximado por largura (.dl-canvas).
  */
-function ScaledCanvas({ width, height, className = "", children }: { width: number; height: number; className?: string; children: ReactNode }) {
+export function ScaledCanvas({
+  width,
+  height,
+  max = 1.2,
+  className = "",
+  children,
+}: {
+  width: number;
+  height: number;
+  /** Escala máxima (o palco da entrada vai até 1,2). */
+  max?: number;
+  className?: string;
+  children: ReactNode;
+}) {
   const outer = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
 
@@ -111,11 +124,11 @@ function ScaledCanvas({ width, height, className = "", children }: { width: numb
       if (!entry) return;
       const { width: w, height: h } = entry.contentRect;
       if (w === 0 || h === 0) return;
-      setScale(Math.min(w / width, h / height, 1.2));
+      setScale(Math.min(w / width, h / height, max));
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [width, height]);
+  }, [width, height, max]);
 
   return (
     <div ref={outer} className={`absolute inset-0 ${className}`}>

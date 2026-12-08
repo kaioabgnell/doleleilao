@@ -37,4 +37,10 @@ final readonly class StorefrontResolver
 
         return $newSlug === null ? ['state' => 'missing'] : ['state' => 'moved', 'slug' => $newSlug];
     }
+
+    /** Loja banida pela equipe Dole Leilão (D-82): o site mostra o aviso com o contato do suporte. */
+    public function isSuspended(string $slug): bool
+    {
+        return AuctioneerRecord::query()->where('slug', strtolower($slug))->where('status', AuctioneerStatus::Suspended->value)->exists();
+    }
 }

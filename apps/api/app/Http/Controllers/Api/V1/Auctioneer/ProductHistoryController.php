@@ -61,7 +61,7 @@ final class ProductHistoryController
                 'award' => $award === null ? null : [
                     'id' => $award->public_id,
                     'amount_cents' => $award->amount,
-                    'fee' => $fees->forAward($item->auction->settings, $award->amount, $award->awarded_at),
+                    'fee' => $fees->forAward($item->auction->settings, $award->amount, $award->awarded_at, $item->auction->auctioneer_id),
                     'awarded_at' => AuctionItemResource::iso($award->awarded_at),
                     'status' => $award->status->value,
                     'status_label' => $award->status->label(),

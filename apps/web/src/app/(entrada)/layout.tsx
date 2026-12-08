@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LiveShowcase } from "@/components/login/live-showcase";
-import { entradaFontVariables } from "@/lib/fonts-entrada";
+import { siteFontVariables } from "@/lib/fonts-site";
 
 /**
  * Tela de entrada do leiloeiro (D-53): formulário à esquerda e, à direita, o palco com o pregão
@@ -11,7 +11,7 @@ import { entradaFontVariables } from "@/lib/fonts-entrada";
 export default function EntradaLayout({ children }: LayoutProps<"/">) {
   return (
     <div
-      className={`${entradaFontVariables} flex flex-1 flex-col bg-dl-page font-display text-dl-ink lg:grid lg:min-h-dvh lg:grid-cols-[minmax(440px,5fr)_7fr]`}
+      className={`${siteFontVariables} flex flex-1 flex-col bg-dl-page font-display text-dl-ink lg:grid lg:min-h-dvh lg:grid-cols-[minmax(440px,5fr)_7fr]`}
     >
       <div className="flex flex-col px-5 pt-5 pb-6 sm:px-10 sm:pt-8 lg:min-h-dvh lg:px-12 xl:px-14">
         <header className="flex items-center justify-between gap-4">

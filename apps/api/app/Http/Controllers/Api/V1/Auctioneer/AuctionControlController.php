@@ -49,7 +49,7 @@ final class AuctionControlController
             'log' => $log,
             'server_now' => AuctionItemResource::iso($this->clock->now()),
             // Taxa repassada a quem arrematou: a tela recalcula a cada lance (D-59).
-            'fee' => $this->fees->tiers($record->settings),
+            'fee' => $this->fees->tiers($record->settings, $record->auctioneer_id),
         ]);
     }
 

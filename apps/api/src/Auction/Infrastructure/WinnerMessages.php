@@ -72,7 +72,7 @@ final readonly class WinnerMessages
     private function amountWithFee(AwardRecord $award): string
     {
         $amount = Money::fromCents($award->amount);
-        $fee = $this->fees->forAward(QuoteBidderFee::payerOf($award->item->auction->settings), $amount, $award->awarded_at->toDateTimeImmutable());
+        $fee = $this->fees->forAward(QuoteBidderFee::payerOf($award->item->auction->settings), $amount, $award->awarded_at->toDateTimeImmutable(), $award->item->auction->auctioneer_id);
         if ($fee === null) {
             return $amount->format();
         }

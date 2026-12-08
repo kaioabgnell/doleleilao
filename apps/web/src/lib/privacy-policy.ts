@@ -2,7 +2,7 @@
  * Política de privacidade padrão da plataforma, a mesma para todas as lojas (LGPD, Lei 13.709/2018).
  * Formato do TermsText: "## " título, "- " item de lista. Antes do lançamento passa por revisão jurídica (Fase 7).
  */
-export const PRIVACY_POLICY_UPDATED_AT = "2026-11-08";
+export const PRIVACY_POLICY_UPDATED_AT = "2026-12-06";
 
 export const PRIVACY_POLICY = `Esta política explica quais dados pessoais são tratados quando você usa uma loja de leilões hospedada no Dole Leilão (doleleilao.com.br), para que servem e quais são os seus direitos.
 
@@ -45,6 +45,8 @@ Não vendemos os seus dados.
 ## Cookies
 - Usamos cookies necessários para manter você conectado com segurança. Eles não servem para publicidade.
 - Algumas preferências, como o menu recolhido, ficam guardadas no seu navegador.
+- Na página Leilões ao vivo, os últimos leilões e produtos que você abriu e as suas últimas buscas ficam guardados só no seu aparelho, para mostrar "Procurados por você". Eles não são enviados para a nossa base: o site só pergunta quais desses leilões ainda estão agendados ou ao vivo. O botão "Limpar" apaga esse histórico na hora.
+- Para contar quantas vezes um leilão foi aberto pela página Leilões ao vivo, usamos uma chave anônima guardada num cookie, sem nome, e-mail ou outro dado seu.
 
 ## Seus direitos
 Pela LGPD você pode, a qualquer momento:

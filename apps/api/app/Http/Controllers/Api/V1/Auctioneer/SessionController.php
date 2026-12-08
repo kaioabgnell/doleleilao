@@ -35,7 +35,7 @@ final class SessionController
             throw ValidationException::withMessages(['email' => 'E-mail ou senha incorretos.']);
         }
         if ($user->auctioneer->status === AuctioneerStatus::Suspended) {
-            return Problem::make(403, 'Esta conta está suspensa. Fale com o suporte do Dole Leilão.');
+            return Problem::make(403, 'Esta conta está suspensa. Fale com a Dole Leilão: '.config()->string('doleleilao.support_email').'.');
         }
         if (Hash::needsRehash($user->password)) {
             $user->forceFill(['password' => $password])->save();

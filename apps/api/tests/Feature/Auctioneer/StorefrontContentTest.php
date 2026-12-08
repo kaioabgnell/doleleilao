@@ -233,6 +233,6 @@ describe('loja pública (RF-E01)', function () {
 
         Http::assertSent(fn ($request) => $request->url() === 'http://localhost:3000/api/revalidate'
             && $request->header('X-Revalidate-Secret') === ['segredo']
-            && $request['tags'] === ['storefront:casa-silva', 'storefront:leiloes-silva']);
+            && $request['tags'] === ['storefront:casa-silva', 'storefront:leiloes-silva', 'aovivo']);
     });
 });

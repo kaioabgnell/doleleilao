@@ -38,7 +38,7 @@ final class AwardController
                 'id' => $a->public_id,
                 'amount_cents' => $a->amount,
                 // Taxa repassada a quem arrematou: quanto fica a pagar (D-59).
-                'fee' => $fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at),
+                'fee' => $fees->forAward($a->item->auction->settings, $a->amount, $a->awarded_at, $a->item->auction->auctioneer_id),
                 'awarded_at' => AuctionItemResource::iso($a->awarded_at),
                 'status' => $a->status->value,
                 'status_label' => $a->status->label(),

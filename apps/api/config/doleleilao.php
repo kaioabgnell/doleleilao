@@ -8,6 +8,11 @@ return [
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
     /*
+    | Contato da equipe Dole Leilão nos avisos de loja banida (D-82).
+    */
+    'support_email' => 'suporte@doleleilao.com.br',
+
+    /*
     | Catálogo de temas das lojas, gerado pelo pacote design-tokens.
     */
     /*

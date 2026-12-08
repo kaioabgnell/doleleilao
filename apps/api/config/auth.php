@@ -2,6 +2,7 @@
 
 use DoleLeilao\Identity\Infrastructure\AuctioneerUser;
 use DoleLeilao\Identity\Infrastructure\BidderUser;
+use DoleLeilao\Platform\Infrastructure\PlatformAdminUser;
 
 return [
 
@@ -49,6 +50,11 @@ return [
             'driver' => 'session',
             'provider' => 'bidders',
         ],
+        // Equipe Dole Leilão (painel do dono, D-81): só por token (Sanctum, escopo `platform`).
+        'platform' => [
+            'driver' => 'session',
+            'provider' => 'platform_admins',
+        ],
     ],
 
     /*
@@ -78,6 +84,11 @@ return [
         'bidders' => [
             'driver' => 'eloquent',
             'model' => BidderUser::class,
+        ],
+
+        'platform_admins' => [
+            'driver' => 'eloquent',
+            'model' => PlatformAdminUser::class,
         ],
 
         // 'users' => [

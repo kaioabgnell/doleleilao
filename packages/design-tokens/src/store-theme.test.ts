@@ -43,6 +43,11 @@ test("palco escuro da tela de entrada: texto, texto secundário e lime passam 4,
   assert.ok(contrast(highlight.lime, "#F6F5F2") < 3);
 });
 
+test("verde musgo do leiloeiro: texto branco por cima e texto musgo no fundo claro passam 4,5:1", () => {
+  assert.ok(contrast("#FFFFFF", highlight.moss) >= WCAG.text);
+  assert.ok(contrast(highlight.moss, "#F6F5F2") >= WCAG.text);
+});
+
 test("o cobre claro da logo NÃO serve para texto (só decorativo)", () => {
   assert.ok(contrast("#FFFFFF", brand.copper400) < WCAG.text);
 });

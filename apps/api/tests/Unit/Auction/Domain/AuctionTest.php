@@ -6,6 +6,7 @@ use DoleLeilao\Auction\Domain\Auction;
 use DoleLeilao\Auction\Domain\AuctionProgress;
 use DoleLeilao\Auction\Domain\AuctionSettings;
 use DoleLeilao\Auction\Domain\AuctionStatus;
+use DoleLeilao\Auction\Domain\Event\AuctionCancelled;
 use DoleLeilao\Auction\Domain\Event\AuctionFinished;
 use DoleLeilao\Auction\Domain\Event\AuctionScheduled;
 use DoleLeilao\Auction\Domain\Event\AuctionStarted;
@@ -223,4 +224,37 @@ describe('quem paga a taxa do lote (D-54)', function () {
     it('recusa opção desconhecida', function () {
         AuctionSettings::fromArray(['fee_payer' => 'ninguem']);
     })->throws(InvalidAuction::class, 'Escolha quem paga a taxa do leilão.');
+});
+
+describe('cancelado pela equipe Dole Leilão no banimento (D-82)', function () {
+    it('cancela rascunho, agendado e ao vivo e publica LoteCancelado, sem LoteEncerrado', function () {
+        $draft = draftLot();
+        $scheduled = draftLot();
+        $scheduled->schedule(2, true, t(10));
+        $scheduled->releaseEvents();
+        $live = draftLot();
+        $live->schedule(2, true, t(10));
+        $live->start(t(20));
+        $live->releaseEvents();
+
+        foreach ([$draft, $scheduled, $live] as $auction) {
+            $auction->cancelByPlatform(t(30));
+            $events = $auction->releaseEvents();
+
+            expect($auction->status())->toBe(AuctionStatus::Cancelled)
+                ->and($events)->toHaveCount(1)
+                ->and($events[0])->toBeInstanceOf(AuctionCancelled::class)
+                ->and($events[0]->auctioneerId)->toBe(9)
+                ->and($events[0]->wasLive)->toBe($auction === $live);
+        }
+    });
+
+    it('não mexe no que já terminou', function (string $state) {
+        $auction = draftLot();
+        $auction->schedule(1, true, t(10));
+        $auction->start(t(20));
+        $state === 'finished' ? $auction->finish(t(30)) : $auction->cancelByPlatform(t(30));
+
+        $auction->cancelByPlatform(t(40));
+    })->with(['finished', 'cancelled'])->throws(InvalidAuction::class);
 });

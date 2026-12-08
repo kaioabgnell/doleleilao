@@ -84,7 +84,7 @@ export function LiveAuctionBar({ slug, auction }: { slug: string; auction: LiveB
     client,
     ended ? null : channels.auction(auction.id),
     (event) => {
-      if (event === "auction.finished") setEnded(true);
+      if (event === "auction.finished" || event === "auction.cancelled") setEnded(true);
     },
     () => void check(),
   );

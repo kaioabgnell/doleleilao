@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Gavel } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
+import { SUPPORT_EMAIL } from "@/lib/support";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 const notices: Record<string, { tone: "success" | "info" | "error"; title: string; body?: string }> = {
   alterada: { tone: "success", title: "Senha alterada.", body: "Entre com a nova senha." },
   expirou: { tone: "info", title: "Sua sessão terminou.", body: "Entre de novo para continuar." },
-  suspensa: { tone: "error", title: "Esta conta está suspensa.", body: "Fale com o suporte do Dole Leilão." },
+  suspensa: { tone: "error", title: "Esta conta está suspensa.", body: `Fale com a Dole Leilão: ${SUPPORT_EMAIL}.` },
   saiu: { tone: "info", title: "Você saiu da conta." },
   verificado: { tone: "success", title: "E-mail confirmado!", body: "Entre para continuar configurando sua página." },
 };

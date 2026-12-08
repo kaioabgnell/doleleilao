@@ -7,8 +7,11 @@ import { ArrowDown, ArrowUp, CalendarCheck, CreditCard, ImageOff, ImagePlus, Plu
 import { buttonClass } from "@/components/ui/button-styles";
 import { Alert } from "@/components/ui/alert";
 import { describedBy, Field, inputClass } from "@/components/ui/field";
-import type { Auction, AuctionSettings, FeePayer, FieldErrors, Product } from "@/lib/api-types";
+import { SponsorshipSection, syncSponsorship } from "@/components/auction/sponsorship-section";
+import { useSponsorshipCheckout } from "@/components/billing/sponsorship-checkout";
+import type { Auction, AuctionSettings, FeePayer, FieldErrors, MarketCategoryKey, Product, SponsorshipTier } from "@/lib/api-types";
 import { fromLocalInputs, toLocalInputs } from "@/lib/auction-time";
+import { MARKET_CATEGORIES } from "@/lib/market-categories";
 import { centsToInput, formatCents, maskMoney, parseMoney } from "@/lib/money";
 import { panelRequest } from "@/lib/panel-client";
 import { useConfirm } from "@/components/ui/dialog";
@@ -72,6 +75,10 @@ function AuctionFormFields({
   const start = auction ? toLocalInputs(auction.starts_at) : null;
   const [name, setName] = useState(auction?.name ?? "");
   const [description, setDescription] = useState(auction?.description ?? "");
+  const [marketCategory, setMarketCategory] = useState<MarketCategoryKey>(auction?.market_category ?? "outros");
+  // Patrocínio (RF-S04): escolhido na tela, gravado logo depois de salvar o lote.
+  const savedSponsor = auction?.sponsorship?.plan ?? null;
+  const [sponsor, setSponsor] = useState<SponsorshipTier | null>(savedSponsor);
   const [date, setDate] = useState(start?.date ?? "");
   const [time, setTime] = useState(start?.time ?? "20:00");
   const [settings, setSettings] = useState<AuctionSettings>({ ...defaults, ...(auction?.settings ?? {}) } as AuctionSettings);
@@ -92,6 +99,7 @@ function AuctionFormFields({
   const savedCover = auction?.cover?.custom ? auction.cover.card.webp : null;
   const [coverFile, setCoverFile] = useState<{ file: File; url: string } | null>(null);
   const [removeCover, setRemoveCover] = useState(false);
+  const [checkout, checkoutDialog] = useSponsorshipCheckout();
   const coverPreview = coverFile?.url ?? (removeCover ? null : savedCover);
 
   const status = auction?.status ?? "draft";
@@ -110,6 +118,7 @@ function AuctionFormFields({
     return {
       name,
       description,
+      market_category: marketCategory,
       starts_at: date && time ? fromLocalInputs(date, time) : "",
       settings,
       items: items.map((row) => ({
@@ -139,6 +148,12 @@ function AuctionFormFields({
       // O lote já foi salvo: no cadastro novo, segue para a página dele com o aviso.
       if (!auction) router.push(`/painel/leiloes/${result.data.id}?capa=erro`);
       else setMessage({ tone: "error", text: `Lote salvo, mas a capa não foi alterada: ${coverError}` });
+      return null;
+    }
+    const sponsorError = await syncSponsorship(result.data.id, savedSponsor, sponsor, checkout);
+    if (sponsorError) {
+      if (!auction) router.push(`/painel/leiloes/${result.data.id}?destaque=erro`);
+      else setMessage({ tone: "error", text: `Lote salvo, mas o destaque não foi salvo: ${sponsorError}` });
       return null;
     }
     return result.data;
@@ -207,6 +222,8 @@ function AuctionFormFields({
 
   async function onAction(action: "unschedule" | "cancel" | "delete") {
     if (!auction) return;
+    const paid = auction.sponsorship?.paid;
+    const refund = paid ? ` Os ${formatCents(paid.amount_cents)} pagos pelo destaque voltam para o seu cartão.` : "";
     const ask = {
       unschedule: {
         title: "Voltar o lote para rascunho?",
@@ -215,12 +232,12 @@ function AuctionFormFields({
       },
       cancel: {
         title: "Cancelar este lote?",
-        description: "Ele sai da sua página e os produtos voltam a ficar disponíveis. Quem marcou “Quero participar” deixa de receber os avisos.",
+        description: `Ele sai da sua página e os produtos voltam a ficar disponíveis. Quem marcou “Quero participar” deixa de receber os avisos.${refund}`,
         confirmLabel: "Cancelar lote",
         cancelLabel: "Manter lote",
         tone: "danger" as const,
       },
-      delete: { title: "Apagar este lote?", description: "Não dá para desfazer.", confirmLabel: "Apagar lote", tone: "danger" as const },
+      delete: { title: "Apagar este lote?", description: `Não dá para desfazer.${refund}`, confirmLabel: "Apagar lote", tone: "danger" as const },
     }[action];
     if (!(await confirm(ask))) return;
     setBusy(action);
@@ -247,6 +264,7 @@ function AuctionFormFields({
       noValidate
     >
       {message ? <Alert tone={message.tone} title={message.text} /> : null}
+      {checkoutDialog}
 
       <section className="flex flex-col gap-4 rounded-card border border-dl-line bg-dl-card p-4 sm:p-6">
         <h2 className="font-brand text-lg font-bold text-dl-ink">Dados do lote</h2>
@@ -340,6 +358,28 @@ function AuctionFormFields({
             </div>
           </div>
         </div>
+        <Field
+          id="market_category"
+          label="Categoria na página Ao vivo (opcional)"
+          hint="Ajuda quem procura por tipo de item em Leilões ao vivo. Sem escolha, o lote fica em “Outros”."
+          error={err("market_category")}
+        >
+          <select
+            id="market_category"
+            className={`${inputClass} sm:max-w-sm`}
+            value={marketCategory}
+            disabled={!editable}
+            onChange={(e) => setMarketCategory(e.target.value as MarketCategoryKey)}
+            aria-invalid={!!err("market_category")}
+            aria-describedby={describedBy("market_category", err("market_category"), true)}
+          >
+            {MARKET_CATEGORIES.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field id="description" label="Descrição (opcional)" hint="Regras de pagamento, retirada, observações." error={err("description")}>
           <textarea
             id="description"
@@ -531,6 +571,8 @@ function AuctionFormFields({
           ) : null}
         </fieldset>
       </section>
+
+      <SponsorshipSection status={status} saved={auction?.sponsorship ?? null} value={sponsor} onChange={setSponsor} />
 
       <section className="flex flex-col gap-4 rounded-card border border-dl-line bg-dl-card p-4 sm:p-6">
         <div>

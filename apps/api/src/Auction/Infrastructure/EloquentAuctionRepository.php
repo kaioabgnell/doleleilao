@@ -152,4 +152,31 @@ final class EloquentAuctionRepository implements AuctionRepository
             ->lock('for update skip locked')
             ->pluck('id'));
     }
+
+    public function cancellableIdsOf(int $auctioneerId): array
+    {
+        return Scalar::ints(DB::table('auctions')
+            ->where('auctioneer_id', $auctioneerId)
+            ->whereIn('status', ['draft', 'scheduled', 'live'])
+            ->orderBy('id')
+            ->pluck('id'));
+    }
+
+    public function unclosedItemIds(int $auctionId): array
+    {
+        return Scalar::ints(DB::table('auction_items')
+            ->where('auction_id', $auctionId)
+            ->whereIn('status', ['queued', 'open', 'paused'])
+            ->orderBy('position')
+            ->pluck('id'));
+    }
+
+    public function soldProductIds(int $auctionId): array
+    {
+        return Scalar::ints(DB::table('auction_items')
+            ->where('auction_id', $auctionId)
+            ->where('status', 'closed_sold')
+            ->whereNotNull('product_id')
+            ->pluck('product_id'));
+    }
 }

@@ -11,7 +11,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Pede ao site (Next.js) para descartar o cache da loja (tag `storefront:{slug}`), specs/04 frontend.
+ * Pede ao site (Next.js) para descartar o cache da loja (tag `storefront:{slug}`), specs/04 frontend,
+ * e o da página Ao vivo (tag `aovivo`, D-67), que mostra lotes, capa, nome, logo e selo das lojas.
  * Roda na fila; sem REVALIDATE_SECRET configurado (testes), não faz nada.
  */
 final class RevalidateStorefrontCache implements ShouldQueue
@@ -37,7 +38,7 @@ final class RevalidateStorefrontCache implements ShouldQueue
         Http::timeout(5)
             ->withHeaders(['X-Revalidate-Secret' => $secret])
             ->post(rtrim(config()->string('doleleilao.frontend_url'), '/').'/api/revalidate', [
-                'tags' => array_map(static fn (string $s): string => "storefront:{$s}", $slugs),
+                'tags' => [...array_map(static fn (string $s): string => "storefront:{$s}", $slugs), 'aovivo'],
             ])
             ->throw();
     }

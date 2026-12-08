@@ -11,6 +11,7 @@ use DoleLeilao\Auction\Domain\BidRejected;
 use DoleLeilao\Chat\Application\ChatNotFound;
 use DoleLeilao\Chat\Application\ChatThrottled;
 use DoleLeilao\Chat\Application\ChatWriteDeniedException;
+use DoleLeilao\Platform\Application\AuctioneerNotFound;
 use DoleLeilao\Shared\Domain\RuleViolation;
 use DoleLeilao\Shared\Domain\RuleViolations;
 use Illuminate\Auth\AuthenticationException;
@@ -60,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (ChatNotFound $e) => Problem::make(404, $e->getMessage()));
         $exceptions->render(fn (ChatWriteDeniedException $e) => Problem::make(403, $e->getMessage(), ['reason' => $e->reason->value]));
         $exceptions->render(fn (ChatThrottled $e) => Problem::make(429, $e->getMessage()));
+        $exceptions->render(fn (AuctioneerNotFound $e) => Problem::make(404, $e->getMessage()));
 
         // Regras de negócio violadas viram 422 com o erro no campo (RuleViolation::$field).
         $exceptions->render(fn (RuleViolation $e) => Problem::validation([$e->field => [$e->getMessage()]]));

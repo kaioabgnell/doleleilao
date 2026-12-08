@@ -42,6 +42,14 @@ final readonly class Notification
             "Compartilhe o link com seus contatos, grupos e seguidores: {$storeAddress}.", '/painel', 'store_live:'.$to->key());
     }
 
+    /** Cobrança da taxa recusada (D-78). Um aviso por tentativa. */
+    public static function paymentFailed(Recipient $to, string $description, string $auctionName, Money $amount, string $reason, string $paymentRef): self
+    {
+        return new self($to, NotificationKind::PaymentFailed, "Não conseguimos cobrar {$amount->format()}",
+            "{$description} do leilão {$auctionName}. {$reason} Pague com cartão ou Pix para continuar agendando leilões.",
+            '/painel/configuracoes/cobrancas', 'payment_failed:'.$paymentRef.':'.$to->key());
+    }
+
     public static function auctionTomorrow(Recipient $to, AuctionRef $auction): self
     {
         return self::reminder($to, $auction, NotificationKind::AuctionTomorrow, 'amanhã');

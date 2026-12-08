@@ -6,7 +6,9 @@
 |---|---|---|
 | `doleleilao.com.br/` | Site institucional | Público |
 | `/cadastro`, `/entrar` | Cadastro e login do **leiloeiro** | Público |
-| `/painel/...` | Painel admin do leiloeiro (`/painel/configuracoes/pagamento`: cartão da taxa, D-54) | Leiloeiro |
+| `/admin`, `/admin/entrar`, `/admin/leiloeiros/{id}` | Painel do dono da plataforma (D-81): leiloeiros, banir, isenção, pagamentos | Equipe Dole Leilão |
+| `/loja-indisponivel` | Mostrada pelo proxy em qualquer endereço de loja banida (D-82) | Público |
+| `/painel/...` | Painel admin do leiloeiro (`/painel/configuracoes/pagamento`: cartão da taxa, D-54; `/painel/configuracoes/aovivo`: aparecer na página Ao vivo e mostrar a cidade, D-67) | Leiloeiro |
 | `/{slug}` | Home da loja | Público |
 | `/{slug}/categoria/{categoria}` | Produtos da categoria | Público |
 | `/{slug}/produto/{produto}` | Página do produto | Público |
@@ -15,6 +17,11 @@
 | `/{slug}/cadastro`, `/{slug}/entrar` | Cadastro e login do **participante** naquela loja | Público |
 | `/{slug}/minha-conta/...` | Dados, favoritos, habilitações, alertas, arrematações, mensagens | Participante |
 | `/{slug}/quero-leiloar` | Fale com o leiloeiro | Público |
+| `/aovivo` | **Página Ao vivo** (D-67): leilões agendados e ao vivo de todas as lojas; `?quando=ao-vivo\|hoje\|semana` filtra | Público |
+| `/aovivo/{categoria}` | Página Ao vivo filtrada por uma das 12 categorias da plataforma (D-69) | Público |
+| `/aovivo/leiloeiros` | Todos os leiloeiros listados | Público |
+| `/aovivo/busca?q=` | Resultados da busca (`noindex`) | Público |
+| `/ao-vivo` | 301 → `/aovivo` | Público |
 
 ## API REST `/api/v1`
 
@@ -23,7 +30,7 @@ Formato JSON (campos em snake_case, sem envelope `data` nos objetos). Erros no p
 ### Público (por loja)
 ```
 GET    /storefronts/{slug}                         # tema, modelo, contato, banners no ar, categorias, custom_css (D-66). Endereço antigo → 301 { redirect_to }
-GET    /storefronts/{slug}/status                  # { state: live|moved|missing, slug }: consulta leve do proxy do site (301/404 reais)
+GET    /storefronts/{slug}/status                  # { state: live|moved|missing|suspended, slug }: consulta leve do proxy do site (suspended = loja banida, D-82, com support_email) (301/404 reais)
 GET    /storefronts/{slug}/products?category=&q=
 GET    /storefronts/{slug}/products/{product}          # {product} = slug do produto
 POST   /storefronts/{slug}/products/{product}/views    # header X-Viewer-Key (visitante); 1 por pessoa a cada 30 min
@@ -33,6 +40,19 @@ GET    /storefronts/{slug}/auctions/{auction}/state    # snapshot leve do audit�
 GET    /storefronts/{slug}/auctions/{auction}/chat?before=   # 50 por página + access {can_read, can_write, reason, muted_until, channel}; token do participante opcional
 POST   /storefronts/{slug}/consignment-requests
 ```
+
+### Público (página Ao vivo, todas as lojas; D-67 a D-71, [11](11-pagina-ao-vivo.md#rotas-e-api))
+```
+GET  /discovery/summary                  # contadores (ao vivo, hoje, semana), categorias com contagem, próximo leilão
+GET  /discovery/sponsored?category=      # Diamante agendados e ao vivo, em rodízio (até 12)
+GET  /discovery/auctions?status=live|upcoming&when=today|week&category=&cursor=   # 20 por página, já ordenados
+GET  /discovery/auctioneers?cursor=      # 24 por página
+GET  /discovery/search?q=                # { items, auctions, auctioneers }: até 48 itens, 24 leilões e 12 leiloeiros, sem paginação
+GET  /discovery/suggest?q=               # até 3 de cada grupo (q com 2+ letras)
+POST /discovery/lookup                   # { refs: [{kind: auction|product, store, id}] } (até 20): só os ainda agendados ou ao vivo (T-45)
+POST /discovery/clicks                   # { auction, source: sponsored|organic } por sendBeacon; header X-Viewer-Key (T-46)
+```
+Cache de 30 s e limite de requisições por IP (mais apertado na busca e nas sugestões).
 
 ### Participante (token `bidder:{auctioneer}`)
 ```
@@ -78,6 +98,7 @@ POST   /auctioneer/notifications/read     # { ids? } sem ids = todas
 GET    /auctioneer/onboarding             # primeiros passos (company, products, payment, auction): {steps:[{key, done, blocked, blocked_by, missing}], completed, visible}
 POST   /auctioneer/onboarding/dismiss     # ocultar a seção (só depois de concluída)
 GET|PATCH  /auctioneer/storefront         # modelo, cores, fundo, fonte, contato, address (T-36)
+GET|PUT    /auctioneer/storefront/discovery  # Página Ao vivo: listed_in_discovery e show_city (D-67, D-68); 422 ao desligar com patrocínio agendado ou ao vivo, ou ao ligar a cidade sem endereço
 PUT    /auctioneer/storefront/slug        # troca de endereço (1 a cada 30 dias)
 POST|DELETE /auctioneer/storefront/logo      # multipart `logo`: SVG (sanitizado) ou imagem (vira WebP)
 GET|PUT /auctioneer/storefront/custom-css   # { css, updated_at, max }; PUT { css } (vazio tira o CSS). Erro 422 em `errors.css` (D-66)
@@ -87,7 +108,10 @@ GET|POST /auctioneer/products   GET|PATCH|DELETE /auctioneer/products/{p}   # va
 GET    /auctioneer/products/attribute-names?q=     # autocompletar da ficha técnica
 POST   /auctioneer/products/{p}/photos     # multipart photos[] (vídeo é só o link do YouTube no produto)
 PUT    /auctioneer/products/{p}/photos/order   DELETE /auctioneer/products/{p}/photos/{photo}
-CRUD   /auctioneer/auctions            # lotes; `items: [{product_id, starting_price_cents?, increment_cents?}]` substitui a lista (ordem = posição)
+CRUD   /auctioneer/auctions            # lotes; `items: [{product_id, starting_price_cents?, increment_cents?}]` substitui a lista (ordem = posição); `market_category` (D-69). O GET de um lote traz `sponsorship` e `discovery { listed, clicks { sponsored, organic } }`
+GET    /auctioneer/sponsorship-plans      # planos ativos (preço, parcelas, textos, recomendado, esgotado) + listed_in_discovery da loja (D-71)
+PUT    /auctioneer/auctions/{a}/sponsorship   # { plan: diamond|gold|silver, method?: card|pix, payment_id? }: cobra na hora (D-77). 200 com o plano; 202 `{ sponsorship: null, payment: { id, amount_cents, status, requires_action, pix } }` quando falta o 3DS (o site confirma e reenvia com `payment_id`) ou o Pix; 422 em `payment_card` (recusado, com `payment_id` para tentar com Pix), `payment_overdue` ou `plan`. Rascunho e agendado trocam à vontade; ao vivo só sobe
+DELETE /auctioneer/auctions/{a}/sponsorship   # só antes de o leilão começar
 GET    /auctioneer/auctions/selectable-products?q=&auction=   # disponíveis ou sem venda, fora de outro lote
 POST   /auctioneer/auctions/{a}/schedule | unschedule | cancel   # agendar exige o cartão (422 em `payment_card`, D-54)
 POST   /auctioneer/auctions/{a}/cover     # multipart { cover } (JPG/PNG/WebP, até 10 MB): capa própria, vira WebP 1600 px + miniatura; DELETE tira. Qualquer status
@@ -109,8 +133,21 @@ GET|PUT /auctioneer/winner-message-template   # { template | null } (null volta 
 GET    /auctioneer/analytics/live          # snapshot (o resto chega via WebSocket)
 GET    /auctioneer/analytics/summary?from=&to=
 GET    /auctioneer/consignment-requests   PATCH /auctioneer/consignment-requests/{id}   # { status: new|read|archived }
-GET    /auctioneer/billing                # { card | null, fees_start_at, fees_started, fee_tiers: [{min_cents, max_cents, rate_bps, valid_from}] } (D-47, D-54)
-PUT    /auctioneer/billing/card           # { number, holder_name, expiry: "MM/AA", cvv } → mesmo corpo do GET; guarda só bandeira, últimos 4, nome e validade
+GET    /auctioneer/billing                # { card | null (só cartão que dá para cobrar), legacy_card | null (de antes da Stripe ou de outro modo), overdue_count, test_mode, fees_start_at, fees_started, fee_tiers: [{min_cents, max_cents, rate_bps, valid_from}] } (D-47, D-54, D-77)
+GET    /auctioneer/billing/gateway        # { mode: test|live, publishable_key }: o site carrega os campos da Stripe com ela (trocar STRIPE_MODE não exige novo build)
+POST   /auctioneer/billing/card/setup     # → { client_secret } do SetupIntent; o site confirma o cartão com a Stripe (Elements)
+PUT    /auctioneer/billing/card           # { setup_intent_id: "seti_…" } → mesmo corpo do GET; 422 em `card` se o banco não confirmou. Cobranças recusadas são tentadas de novo na hora
+GET    /auctioneer/billing/payments?status=open|paid|refunded&page=   # { data, meta { page, last_page, total }, summary { paid_this_month_cents, open_cents, open_count, overdue_count }, counts } (D-80)
+GET    /auctioneer/billing/payments/{p}   # { payment } com `lines` (taxa de cada item)
+POST   /auctioneer/billing/payments/{p}/card     # paga com o cartão salvo → { payment, requires_action: { client_secret } | null }; 422 em `payment_card` com o motivo do banco
+POST   /auctioneer/billing/payments/{p}/pix      # gera (ou devolve o que ainda vale) o QR → { payment } com `pix { copy_paste, image_url, instructions_url, expires_at }`
+POST   /auctioneer/billing/payments/{p}/refresh  # consulta a Stripe (Pix pago? banco confirmou?) → { payment }. A tela chama enquanto espera
+```
+
+### Stripe → API
+
+```
+POST   /webhooks/stripe   # assinatura em Stripe-Signature (STRIPE_TEST_WEBHOOK_SECRET ou STRIPE_LIVE_WEBHOOK_SECRET; aviso do outro modo é recebido e ignorado); payment_intent.succeeded|payment_failed|canceled, charge.dispute.created. 400 se a assinatura não confere; evento repetido é ignorado (T-47)
 ```
 
 ### Site (BFF) ← API
@@ -118,7 +155,21 @@ PUT    /auctioneer/billing/card           # { number, holder_name, expiry: "MM/A
 ```
 POST   {FRONTEND_URL}/api/revalidate      # header X-Revalidate-Secret; { tags: ["storefront:{slug}"] }
 ```
-A API chama quando algo visível na loja muda (fila, `RevalidateStorefrontCache`). O site descarta o cache da tag na hora.
+A API chama quando algo visível na loja muda (fila, `RevalidateStorefrontCache`). O site descarta o cache da tag na hora. Quando a mudança aparece na página Ao vivo (status, visibilidade, capa, nome, data ou categoria do lote, patrocínio, interruptores, logo e nome da loja, arrematação), a lista leva também a tag `aovivo` (T-44).
+
+### Painel do dono da plataforma (D-81, token com escopo `platform`)
+```
+POST   /platform/sessions                          # e-mail + senha → { token, expires_at (12 h), admin }; 5 tentativas/min
+GET    /platform/me
+DELETE /platform/sessions/current
+GET    /platform/auctioneers?q=&status=active|pending|banned|exempt&page=
+GET    /platform/auctioneers/{id}                  # resumo: pago (taxas, patrocínios), estornado, em aberto, leilões, ações
+GET    /platform/auctioneers/{id}/payments?status=open|paid|refunded&page=
+GET    /platform/auctioneers/{id}/payments/{payment}   # com a taxa de cada item
+POST   /platform/auctioneers/{id}/ban              # { reason } → cancela rascunhos, agendados e ao vivo (D-82)
+POST   /platform/auctioneers/{id}/reactivate
+PUT    /platform/auctioneers/{id}/fee-exemption    # { exempt, reason? } (D-83)
+```
 
 ## WebSocket (Reverb, protocolo Pusher)
 
@@ -143,6 +194,7 @@ A API chama quando algo visível na loja muda (fila, `RevalidateStorefrontCache`
 | `item.closed` | auction | itemId, result (sold/unsold/skipped), amount, winnerNickname |
 | `bid.voided` | auction | itemId, bidId, newCurrentPrice, leaderNickname |
 | `auction.finished` | auction | resumo |
+| `auction.cancelled` | auction | serverNow. Lote cancelado no banimento da loja (D-82): o auditório troca a tela pelo aviso |
 | `chat.message` | chat | id, author (apelido, foto ou avatar ou iniciais, papel), body, replyTo {id, author, trecho}, createdAt |
 | `chat.message_deleted` | chat | id |
 | `bidder.outbid` | bidder | itemId, newPrice |

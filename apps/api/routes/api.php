@@ -11,18 +11,21 @@ use App\Http\Controllers\Api\V1\Auctioneer\CategoryController;
 use App\Http\Controllers\Api\V1\Auctioneer\ChatModerationController;
 use App\Http\Controllers\Api\V1\Auctioneer\ConsignmentInboxController;
 use App\Http\Controllers\Api\V1\Auctioneer\CustomCssController;
+use App\Http\Controllers\Api\V1\Auctioneer\DiscoverySettingsController;
 use App\Http\Controllers\Api\V1\Auctioneer\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auctioneer\LogoController;
 use App\Http\Controllers\Api\V1\Auctioneer\MeController;
 use App\Http\Controllers\Api\V1\Auctioneer\NotificationController;
 use App\Http\Controllers\Api\V1\Auctioneer\OnboardingController;
 use App\Http\Controllers\Api\V1\Auctioneer\PasswordController;
+use App\Http\Controllers\Api\V1\Auctioneer\PaymentController;
 use App\Http\Controllers\Api\V1\Auctioneer\ProductController;
 use App\Http\Controllers\Api\V1\Auctioneer\ProductHistoryController;
 use App\Http\Controllers\Api\V1\Auctioneer\ProductPhotoController;
 use App\Http\Controllers\Api\V1\Auctioneer\RegistrationController;
 use App\Http\Controllers\Api\V1\Auctioneer\SessionController;
 use App\Http\Controllers\Api\V1\Auctioneer\SlugAvailabilityController;
+use App\Http\Controllers\Api\V1\Auctioneer\SponsorshipController;
 use App\Http\Controllers\Api\V1\Auctioneer\StorefrontController;
 use App\Http\Controllers\Api\V1\Auctioneer\StorefrontSlugController;
 use App\Http\Controllers\Api\V1\Auctioneer\StoreTermsController;
@@ -34,7 +37,10 @@ use App\Http\Controllers\Api\V1\Bidder\ChatController as BidderChatController;
 use App\Http\Controllers\Api\V1\Bidder\FavoriteController;
 use App\Http\Controllers\Api\V1\Bidder\ParticipationController;
 use App\Http\Controllers\Api\V1\BroadcastAuthController;
+use App\Http\Controllers\Api\V1\DiscoveryController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\Platform\AuctioneerController as PlatformAuctioneerController;
+use App\Http\Controllers\Api\V1\Platform\SessionController as PlatformSessionController;
 use App\Http\Controllers\Api\V1\PostalCodeController;
 use App\Http\Controllers\Api\V1\PublicStorefrontController;
 use App\Http\Controllers\Api\V1\Store\AuctionController as StoreAuctionController;
@@ -43,15 +49,37 @@ use App\Http\Controllers\Api\V1\Store\CatalogController;
 use App\Http\Controllers\Api\V1\Store\ChatController as StoreChatController;
 use App\Http\Controllers\Api\V1\Store\ConsignmentController;
 use App\Http\Controllers\Api\V1\Store\PresenceController;
+use App\Http\Controllers\Api\V1\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // API versionada (RNF-11). Prefixo final: /api/v1. Rotas: specs/06-api-e-tempo-real.md
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/health', HealthController::class)->name('health');
 
+    // Avisos da Stripe (D-77): sem login; a assinatura do aviso é conferida no controller.
+    Route::post('/webhooks/stripe', StripeWebhookController::class)->middleware('throttle:600,1')->name('webhooks.stripe');
+
     // Endereço pelo CEP (painel e "Minha conta"); o domínio confere o formato
     Route::get('/postal-codes/{postalCode}', PostalCodeController::class)
         ->middleware('throttle:public-lookup')->name('postal-codes.show');
+
+    // Página Ao vivo (D-67, specs/11-pagina-ao-vivo.md): todas as lojas listadas, sem login
+    Route::prefix('discovery')->name('discovery.')->group(function () {
+        Route::middleware('throttle:discovery')->group(function () {
+            Route::get('/summary', [DiscoveryController::class, 'summary'])->name('summary');
+            Route::get('/sponsored', [DiscoveryController::class, 'sponsored'])->name('sponsored');
+            Route::get('/auctions', [DiscoveryController::class, 'auctions'])->name('auctions');
+            Route::get('/auctioneers', [DiscoveryController::class, 'auctioneers'])->name('auctioneers');
+        });
+        Route::middleware('throttle:discovery-search')->group(function () {
+            Route::get('/search', [DiscoveryController::class, 'search'])->name('search');
+            Route::get('/suggest', [DiscoveryController::class, 'suggest'])->name('suggest');
+        });
+        Route::middleware('throttle:discovery-beacon')->group(function () {
+            Route::post('/lookup', [DiscoveryController::class, 'lookup'])->name('lookup');
+            Route::post('/clicks', [DiscoveryController::class, 'click'])->name('clicks');
+        });
+    });
 
     // Loja pública (RF-E01)
     Route::get('/storefronts/{slug}', [PublicStorefrontController::class, 'show'])
@@ -155,6 +183,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::put('/storefront/terms', [StoreTermsController::class, 'update'])->name('storefront.terms.update');
             Route::get('/storefront/custom-css', [CustomCssController::class, 'show'])->name('storefront.custom-css.show');
             Route::put('/storefront/custom-css', [CustomCssController::class, 'update'])->name('storefront.custom-css.update');
+            Route::get('/storefront/discovery', [DiscoverySettingsController::class, 'show'])->name('storefront.discovery.show');
+            Route::put('/storefront/discovery', [DiscoverySettingsController::class, 'update'])->name('storefront.discovery.update');
 
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
             Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
@@ -189,6 +219,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/auctions/{auction}/schedule', [AuctionController::class, 'schedule'])->name('auctions.schedule');
             Route::post('/auctions/{auction}/unschedule', [AuctionController::class, 'unschedule'])->name('auctions.unschedule');
             Route::post('/auctions/{auction}/cancel', [AuctionController::class, 'cancel'])->name('auctions.cancel');
+            Route::get('/sponsorship-plans', [SponsorshipController::class, 'plans'])->name('sponsorship-plans');
+            Route::put('/auctions/{auction}/sponsorship', [SponsorshipController::class, 'update'])->name('auctions.sponsorship.update');
+            Route::delete('/auctions/{auction}/sponsorship', [SponsorshipController::class, 'destroy'])->name('auctions.sponsorship.destroy');
             Route::get('/auctions/{auction}/live', [AuctionControlController::class, 'live'])->name('auctions.live');
             Route::post('/auctions/{auction}/start', [AuctionControlController::class, 'start'])->name('auctions.start');
             Route::post('/auctions/{auction}/pause', [AuctionControlController::class, 'pause'])->name('auctions.pause');
@@ -216,13 +249,40 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             // Configurações → Pagamento (D-54). O número do cartão nunca é guardado.
             Route::get('/billing', [BillingController::class, 'show'])->name('billing.show');
+            Route::get('/billing/gateway', [BillingController::class, 'gateway'])->name('billing.gateway');
+            Route::post('/billing/card/setup', [BillingController::class, 'startCardSetup'])->middleware('throttle:10,1')->name('billing.card.setup');
             Route::put('/billing/card', [BillingController::class, 'saveCard'])->middleware('throttle:10,1')->name('billing.card');
+            // Histórico de cobranças (D-80) e pagamento das que estão em aberto (D-77).
+            Route::get('/billing/payments', [PaymentController::class, 'index'])->name('billing.payments.index');
+            Route::get('/billing/payments/{payment}', [PaymentController::class, 'show'])->name('billing.payments.show');
+            Route::post('/billing/payments/{payment}/card', [PaymentController::class, 'payWithCard'])->middleware('throttle:10,1')->name('billing.payments.card');
+            Route::post('/billing/payments/{payment}/pix', [PaymentController::class, 'payWithPix'])->middleware('throttle:10,1')->name('billing.payments.pix');
+            Route::post('/billing/payments/{payment}/refresh', [PaymentController::class, 'refresh'])->middleware('throttle:60,1')->name('billing.payments.refresh');
 
             Route::get('/banners', [BannerController::class, 'index'])->name('banners.index');
             Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
             Route::put('/banners/order', [BannerController::class, 'reorder'])->name('banners.reorder');
             Route::post('/banners/{banner}', [BannerController::class, 'update'])->name('banners.update');
             Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
+        });
+    });
+
+    // Painel do dono da plataforma (D-81): equipe Dole Leilão, token com escopo `platform`.
+    Route::prefix('platform')->name('platform.')->group(function () {
+        Route::post('/sessions', [PlatformSessionController::class, 'store'])
+            ->middleware('throttle:platform-login')->name('sessions.store');
+
+        Route::middleware(['auth:sanctum', 'abilities:platform'])->group(function () {
+            Route::get('/me', [PlatformSessionController::class, 'me'])->name('me');
+            Route::delete('/sessions/current', [PlatformSessionController::class, 'destroy'])->name('sessions.destroy');
+
+            Route::get('/auctioneers', [PlatformAuctioneerController::class, 'index'])->name('auctioneers.index');
+            Route::get('/auctioneers/{auctioneer}', [PlatformAuctioneerController::class, 'show'])->name('auctioneers.show');
+            Route::get('/auctioneers/{auctioneer}/payments', [PlatformAuctioneerController::class, 'payments'])->name('auctioneers.payments');
+            Route::get('/auctioneers/{auctioneer}/payments/{payment}', [PlatformAuctioneerController::class, 'payment'])->name('auctioneers.payment');
+            Route::post('/auctioneers/{auctioneer}/ban', [PlatformAuctioneerController::class, 'ban'])->name('auctioneers.ban');
+            Route::post('/auctioneers/{auctioneer}/reactivate', [PlatformAuctioneerController::class, 'reactivate'])->name('auctioneers.reactivate');
+            Route::put('/auctioneers/{auctioneer}/fee-exemption', [PlatformAuctioneerController::class, 'feeExemption'])->name('auctioneers.fee-exemption');
         });
     });
 

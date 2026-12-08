@@ -65,7 +65,7 @@ export function PanelChat({ client, auctionId, onError, context }: { client: Rea
 
   return (
     <>
-      <HighlightFeed tone="panel" messages={chat.messages} hint="só você escreve" onDelete={open ? (m) => void remove(m, true) : undefined}>
+      <HighlightFeed tone="panel" messages={chat.messages} pulse={chat.loaded} hint="só você escreve" onDelete={open ? (m) => void remove(m, true) : undefined}>
         {open ? (
           <div className="border-t border-dl-line">
             <QuickMessages messages={quickMessages(context)} onSend={(text) => chat.send(text, null)} />

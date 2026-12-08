@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Sandbox');
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +44,8 @@ pest()->extend(TestCase::class)
 | Ajudantes dos testes de feature.
 */
 
+use DoleLeilao\Billing\Application\Port\PaymentGateway;
+use DoleLeilao\Billing\Infrastructure\FakePaymentGateway;
 use DoleLeilao\Identity\Infrastructure\AuctioneerEmailVerifier;
 use DoleLeilao\Identity\Infrastructure\AuctioneerUser;
 use DoleLeilao\Identity\Infrastructure\BidderUser;
@@ -209,15 +211,49 @@ function bid(string $token, string $item, int $cents, ?string $key = null): Test
     return as_($token)->postJson("/api/v1/items/{$item}/bids", ['amount_cents' => $cents], ['Idempotency-Key' => $key ?? (string) Str::uuid()]);
 }
 
-/** Cartão de crédito em Configurações → Pagamento: exigido para agendar lotes (D-54). */
-function withPaymentCard(array $auth, string $number = '4111 1111 1111 1111'): void
+/**
+ * Cartão de crédito em Configurações → Pagamento: exigido para agendar lotes (D-54). Passa pelo
+ * gateway falso (D-77): `seti_ok` aprova as cobranças, `seti_declined_charge` cadastra mas recusa,
+ * `seti_3ds` pede a confirmação do banco.
+ */
+function withPaymentCard(array $auth, string $setupIntent = 'seti_ok'): void
 {
-    as_($auth['token'])->putJson('/api/v1/auctioneer/billing/card', [
-        'number' => $number,
-        'holder_name' => 'Maria Silva',
-        'expiry' => '12/30',
-        'cvv' => '123',
-    ])->assertOk();
+    as_($auth['token'])->postJson('/api/v1/auctioneer/billing/card/setup')->assertOk();
+    as_($auth['token'])->putJson('/api/v1/auctioneer/billing/card', ['setup_intent_id' => $setupIntent])->assertOk();
+}
+
+function fakeGateway(): FakePaymentGateway
+{
+    $gateway = app(PaymentGateway::class);
+    assert($gateway instanceof FakePaymentGateway);
+
+    return $gateway;
+}
+
+/**
+ * Aviso do webhook da Stripe, assinado com o segredo do modo de teste (ou, com `$live`, do modo
+ * real, como chega do endpoint cadastrado no Dashboard real).
+ */
+function stripeWebhook(string $type, string $intentId, ?string $eventId = null, bool $live = false): TestResponse
+{
+    config([
+        'services.stripe.keys.test.webhook_secret' => 'whsec_teste',
+        'services.stripe.keys.live.webhook_secret' => 'whsec_real',
+    ]);
+    $payload = (string) json_encode([
+        'id' => $eventId ?? 'evt_'.Str::random(12),
+        'object' => 'event',
+        'type' => $type,
+        'livemode' => $live,
+        'data' => ['object' => ['id' => $intentId, 'object' => 'payment_intent']],
+    ]);
+    $time = time();
+    $signature = hash_hmac('sha256', "{$time}.{$payload}", $live ? 'whsec_real' : 'whsec_teste');
+
+    return test()->call('POST', '/api/v1/webhooks/stripe', [], [], [], [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_STRIPE_SIGNATURE' => "t={$time},v1={$signature}",
+    ], $payload);
 }
 
 /**

@@ -34,6 +34,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $address_state
  * @property string|null $custom_css
  * @property Carbon|null $custom_css_updated_at
+ * @property bool $listed_in_discovery "Mostrar minha página em Leilões ao vivo" (D-67)
+ * @property bool $show_city "Mostrar minha cidade" na página Ao vivo (D-68)
  * @property-read AuctioneerRecord $auctioneer
  */
 final class StorefrontSettingsRecord extends Model
@@ -46,7 +48,7 @@ final class StorefrontSettingsRecord extends Model
 
     protected function casts(): array
     {
-        return ['socials' => 'array', 'published_at' => 'datetime', 'terms_updated_at' => 'datetime', 'custom_css_updated_at' => 'datetime'];
+        return ['socials' => 'array', 'published_at' => 'datetime', 'terms_updated_at' => 'datetime', 'custom_css_updated_at' => 'datetime', 'listed_in_discovery' => 'boolean', 'show_city' => 'boolean'];
     }
 
     /** @return BelongsTo<AuctioneerRecord, $this> */

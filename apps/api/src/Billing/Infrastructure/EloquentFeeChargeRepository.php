@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace DoleLeilao\Billing\Infrastructure;
 
+use DoleLeilao\Billing\Application\AwardFee;
 use DoleLeilao\Billing\Application\Port\FeeChargeRepository;
 use DoleLeilao\Billing\Domain\FeeCharge;
 use DoleLeilao\Billing\Infrastructure\Eloquent\AwardFeeRecord;
 use DoleLeilao\Billing\Infrastructure\Eloquent\FeeChargeRecord;
+use DoleLeilao\Shared\Domain\Money;
 
 /** Roda na fila, sem loja definida: o `auctioneer_id` vem do débito. */
 final class EloquentFeeChargeRepository implements FeeChargeRepository
@@ -17,7 +19,7 @@ final class EloquentFeeChargeRepository implements FeeChargeRepository
         return FeeChargeRecord::withoutGlobalScope('tenant')->where('auction_id', $auctionId)->lockForUpdate()->exists();
     }
 
-    public function create(FeeCharge $charge): void
+    public function create(FeeCharge $charge): int
     {
         $record = FeeChargeRecord::withoutGlobalScope('tenant')->create([
             'auctioneer_id' => $charge->auctioneerId,
@@ -43,5 +45,32 @@ final class EloquentFeeChargeRepository implements FeeChargeRepository
                 'fee_amount' => $line->fee->fee->cents,
             ]);
         }
+
+        return $record->id;
+    }
+
+    public function awardFee(int $awardId): ?AwardFee
+    {
+        $fee = AwardFeeRecord::withoutGlobalScope('tenant')->with(['charge' => fn ($q) => $q->withoutGlobalScope('tenant')])->firstWhere('award_id', $awardId);
+        if ($fee === null) {
+            return null;
+        }
+
+        return new AwardFee(
+            $awardId,
+            $fee->fee_charge_id,
+            $fee->auctioneer_id,
+            $fee->charge->auction_id,
+            $fee->charge->auction_name,
+            $fee->item_title,
+            Money::fromCents($fee->fee_amount),
+            $fee->refunded_at,
+            $fee->charge->created_at->toDateTimeImmutable(),
+        );
+    }
+
+    public function markAwardFeeRefunded(int $awardId, ?\DateTimeImmutable $at): void
+    {
+        AwardFeeRecord::withoutGlobalScope('tenant')->where('award_id', $awardId)->update(['refunded_at' => $at]);
     }
 }

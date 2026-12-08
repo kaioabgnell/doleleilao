@@ -122,6 +122,38 @@ A pasta do subdomínio (`public_html/api`) fica **dentro** da pasta do site. Sem
 
 O cron do hPanel pode rodar antes das migrations da primeira instalação: o relógio registra erros de "tabela não existe" até o banco ficar pronto. Depois disso, o log fica limpo.
 
+## Stripe: chaves e webhook (D-77)
+
+Tudo no `.env` da API no servidor (`~/apps/doleleilao/apps/api/.env`, por SSH), nunca no git. O site não guarda chave: recebe a publicável da API.
+
+**Modo.** `STRIPE_MODE=test` na fase de testes (só cartões de teste, nada é cobrado) ou `live` (cobrança real). Preencha as duas trincas e troque só o `STRIPE_MODE`; vale na hora, sem novo build. A API recusa subir se a chave não for do modo escolhido. Ao passar para `live`, o que foi feito no teste não vale: cada leiloeiro cadastra o cartão de novo, e as cobranças de teste saem do histórico e não bloqueiam ninguém. Os patrocínios pagos no teste continuam ativos até o fim do leilão.
+
+| Variável | Onde pegar |
+|---|---|
+| `STRIPE_TEST_SECRET`, `STRIPE_TEST_PUBLISHABLE_KEY` | Dashboard em modo de teste (sandbox) → Developers → API keys (`sk_test_…`, `pk_test_…`) |
+| `STRIPE_LIVE_SECRET`, `STRIPE_LIVE_PUBLISHABLE_KEY` | Dashboard em modo real → Developers → API keys. Use uma **chave restrita** (`rk_live_…`) com escrita em Customers, SetupIntents, PaymentIntents, PaymentMethods e Refunds |
+| `STRIPE_TEST_WEBHOOK_SECRET`, `STRIPE_LIVE_WEBHOOK_SECRET` | o `whsec_…` do webhook de cada modo (abaixo) |
+
+**Webhook.** Cadastre o **mesmo endereço** duas vezes: uma com o Dashboard em modo de teste e outra em modo real. Cada cadastro tem o seu segredo. A API aceita os dois e aplica só os avisos do modo em uso.
+
+1. No Dashboard da Stripe, escolha o modo (teste/sandbox ou real) no seletor do topo.
+2. Abra **Workbench → Webhooks** (<https://dashboard.stripe.com/webhooks>) e clique em **Criar destino** (*Create new destination* / *Create an event destination*).
+3. Eventos de **Sua conta** (*Events on your account*), não de contas conectadas.
+4. Formato do evento: **Snapshot** (o completo, com o objeto), **não** *Thin*. Se pedir a versão da API, deixe a mais recente.
+5. Marque só estes 4 eventos e clique em **Continuar**:
+   - `payment_intent.succeeded` (Pix pago, cartão confirmado)
+   - `payment_intent.payment_failed` (cartão recusado)
+   - `payment_intent.canceled` (Pix venceu)
+   - `charge.dispute.created` (contestação do cartão)
+6. Tipo de destino: **Endpoint de webhook** (*Webhook endpoint*) → **Continuar**.
+7. URL do endpoint: `https://api.doleleilao.com.br/api/v1/webhooks/stripe`. Descrição: `Dole Leilão: cobranças`. Clique em **Criar destino**.
+8. Na página do destino criado, em **Segredo de assinatura** (*Signing secret*), clique em **Revelar** e copie o `whsec_…` para `STRIPE_TEST_WEBHOOK_SECRET` (modo de teste) ou `STRIPE_LIVE_WEBHOOK_SECRET` (modo real).
+9. Para conferir: na aba **Entregas de eventos** (*Event deliveries*) do destino, os avisos devem aparecer como entregues (resposta 200). Assinatura errada responde 400.
+
+No modo real, ligue também no Dashboard: **Pix** (Configurações → Formas de pagamento) e os **recibos por e-mail** (Configurações → E-mails de clientes).
+
+No local não precisa cadastrar webhook: `npm run stripe:listen` (Stripe CLI) repassa os avisos e mostra um `whsec_…` próprio para `STRIPE_TEST_WEBHOOK_SECRET`. Sem ele, a tela confere o Pix consultando a Stripe.
+
 ## Limites desta hospedagem
 
 - **Pusher gratuito:** 100 conexões simultâneas e 200 mil mensagens por dia. Acima disso, plano pago do Pusher, ou um VPS com o Reverb.

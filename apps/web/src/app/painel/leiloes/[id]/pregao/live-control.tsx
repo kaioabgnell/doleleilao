@@ -98,6 +98,7 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
   const sold = items.filter((i) => i.status === "closed_sold");
   const lastClosed = [...items].filter((i) => i.closed_at).sort((a, b) => Date.parse(b.closed_at!) - Date.parse(a.closed_at!))[0];
   const nextQueued = items.find((i) => i.status === "queued");
+  const { listRef: itemsRef, maxHeight: itemsMaxHeight } = useRowCap(VISIBLE_ITEMS, items, running?.id ?? null);
   const gapEndsAt =
     !running && auction.status === "live" && lastClosed?.closed_at && nextQueued
       ? new Date(Date.parse(lastClosed.closed_at) + (lastClosed.status === "skipped" ? 0 : (auction.settings.gap_s ?? 0) * 1000)).toISOString()
@@ -300,7 +301,12 @@ export function LiveControl({ initial }: { initial: AuctionLive }) {
               {sold.length} de {items.length} arrematados
             </span>
           </div>
-          <ol className="flex flex-col divide-y divide-dl-line" style={itemNumberColumn(items)}>
+          {/* Até 7 itens à vista; o resto rola dentro da caixa. O px-2 guarda o recuo do item em pregão. */}
+          <ol
+            ref={itemsRef}
+            className="relative -mx-2 flex flex-col divide-y divide-dl-line overflow-x-hidden overflow-y-auto overscroll-contain px-2"
+            style={{ ...itemNumberColumn(items), maxHeight: itemsMaxHeight }}
+          >
             {items.map((item) => {
               const current = item.id === running?.id;
               const row = (
@@ -519,4 +525,39 @@ function VoidDialog({ bid, busy, onCancel, onConfirm }: { bid: string | null; bu
 function SoldFee({ amount, fee }: { amount: number; fee: NonNullable<AuctionLive["fee"]> }) {
   const quote = quoteFee(amount, fee);
   return quote ? <FeeLine fee={quote} tone="panel" label="" /> : null;
+}
+
+/** Itens à vista na fila do pregão antes de rolar. */
+const VISIBLE_ITEMS = 7;
+
+/**
+ * Limita a lista a `rows` linhas, medindo as linhas de verdade (cada item tem altura própria: taxa,
+ * selo, título longo). Quando o item em pregão muda, rola a lista (e só ela) até ele.
+ */
+function useRowCap(rows: number, items: unknown[], currentId: string | null) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const last = list.children[rows - 1] as HTMLElement | undefined;
+      setMaxHeight(last && list.children.length > rows ? last.offsetTop + last.offsetHeight : undefined);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const row of Array.from(list.children).slice(0, rows)) observer.observe(row);
+    return () => observer.disconnect();
+  }, [rows, items]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]')?.closest("li");
+    if (!list || !row) return;
+    const top = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    list.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [currentId, maxHeight]);
+
+  return { listRef, maxHeight };
 }

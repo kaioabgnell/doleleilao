@@ -319,6 +319,12 @@ export interface Auction {
   /** Só na página do lote (painel): faixas da taxa repassada a quem arrematou (D-59). */
   fee?: AuctionFee | null;
   created_at?: string;
+  /** Categoria da plataforma na página Ao vivo (D-69). Nulo: Outros. */
+  market_category?: MarketCategoryKey | null;
+  /** Só na página do lote (painel): o plano de destaque escolhido (D-71). */
+  sponsorship?: AuctionSponsorship | null;
+  /** Só na página do lote (painel): a loja aparece na página Ao vivo e os cliques vindos dela (RF-V15). */
+  discovery?: { listed: boolean; clicks: { sponsored: number; organic: number } };
 }
 
 export interface AuctionList {
@@ -409,6 +415,8 @@ export interface Award {
   id: string;
   amount_cents: number;
   fee: AwardFee | null;
+  /** Só na resposta de marcar desistência: a taxa da Dole Leilão do item foi devolvida? (até 30 dias depois do leilão, D-79) */
+  platform_fee_refunded?: boolean;
   awarded_at: string;
   status: AwardStatus;
   status_label: string;
@@ -517,11 +525,11 @@ export interface CustomCssSettings {
   max: number;
 }
 
-/* ---------- Cobrança: Configurações → Pagamento (D-47, D-54) ---------- */
+/* ---------- Cobrança: Configurações → Pagamento (D-47, D-54, D-77) ---------- */
 
-export type CardBrand = "visa" | "mastercard" | "elo" | "amex" | "hipercard" | "diners";
+export type CardBrand = "visa" | "mastercard" | "elo" | "amex" | "hipercard" | "diners" | "other";
 
-/** O cartão salvo: só a bandeira, os 4 últimos dígitos, o nome e a validade. */
+/** O cartão salvo (cadastrado pela Stripe): só a bandeira, os 4 últimos dígitos, o nome e a validade. */
 export interface PaymentCard {
   brand: CardBrand;
   brand_label: string;
@@ -542,8 +550,227 @@ export interface FeeTier {
 
 export interface BillingSettings {
   card: PaymentCard | null;
+  /** Cartão cadastrado antes da Stripe: precisa ser cadastrado de novo para cobrar (D-54). */
+  legacy_card: PaymentCard | null;
+  /** Taxas recusadas e não pagas: bloqueiam agendar e patrocinar (D-78). */
+  overdue_count: number;
+  /** Stripe em modo de teste (STRIPE_MODE=test): nada é cobrado de verdade. */
+  test_mode: boolean;
   fees_start_at: string | null;
   /** Falso no período gratuito (D-47: até 30/11/2026). */
   fees_started: boolean;
+  /** Isento da taxa por item arrematado pela equipe Dole Leilão (D-83): agenda sem cartão. */
+  fee_exempt: boolean;
   fee_tiers: FeeTier[];
+}
+
+/* ---------- Cobranças (D-77, D-78, D-80) ---------- */
+
+export type PaymentKind = "auction_fee" | "sponsorship";
+
+/** `refunded` e `partially_refunded` são cobranças pagas com estorno (desistência, troca de plano). */
+export type PaymentStatus = "pending" | "awaiting_pix" | "paid" | "failed" | "canceled" | "refunded" | "partially_refunded";
+
+/** QR code do Pix avulso. */
+export interface PixCode {
+  copy_paste: string;
+  image_url: string;
+  /** Página da Stripe com as instruções (no modo de teste, simula o pagamento). */
+  instructions_url: string | null;
+  expires_at: string;
+}
+
+export interface PaymentLine {
+  item_title: string;
+  base_cents: number;
+  rate_bps: number;
+  fee_cents: number;
+  /** Estornada pela desistência do arremate (D-79). */
+  refunded: boolean;
+}
+
+export interface BillingPayment {
+  id: string;
+  kind: PaymentKind;
+  description: string;
+  /** `id` nulo: o lote foi apagado (fica o nome). */
+  auction: { id: string | null; name: string };
+  amount_cents: number;
+  refunded_cents: number;
+  status: PaymentStatus;
+  method: "card" | "pix" | null;
+  card: SponsorshipCard | null;
+  failure_message: string | null;
+  next_attempt_at: string | null;
+  attempts: number;
+  /** Taxa em aberto: dá para pagar agora com o cartão ou com Pix. */
+  can_pay: boolean;
+  pix: PixCode | null;
+  paid_at: string | null;
+  created_at: string;
+  /** Só no detalhe: a taxa de cada item. */
+  lines?: PaymentLine[];
+}
+
+/** Modo da Stripe em uso e a chave publicável dele (vem da API: trocar o modo não exige novo build). */
+export interface PaymentGatewayInfo {
+  mode: "test" | "live";
+  publishable_key: string;
+}
+
+export interface PaymentList {
+  data: BillingPayment[];
+  test_mode: boolean;
+  meta: { page: number; last_page: number; total: number };
+  summary: { paid_this_month_cents: number; open_cents: number; open_count: number; overdue_count: number };
+  counts: { all: number; open: number; paid: number; refunded: number };
+}
+
+/** Pagar uma cobrança com o cartão: o banco pode pedir confirmação na tela (3DS). */
+export interface PaymentAttempt {
+  payment: BillingPayment;
+  requires_action: { client_secret: string } | null;
+}
+
+/** Patrocínio esperando pagamento (202): confirmação do banco ou Pix. */
+export interface PendingSponsorshipPayment {
+  id: string;
+  amount_cents: number;
+  status: PaymentStatus;
+  requires_action: { client_secret: string } | null;
+  pix: PixCode | null;
+}
+
+/* ---------- Página Ao vivo e destaques (D-67 a D-72, specs/11-pagina-ao-vivo.md) ---------- */
+
+export type MarketCategoryKey =
+  | "relogios"
+  | "celulares-eletronicos"
+  | "roupas-calcados"
+  | "joias"
+  | "casa-decoracao"
+  | "ferramentas"
+  | "veiculos-pecas"
+  | "colecionaveis"
+  | "arte-antiguidades"
+  | "esportes"
+  | "brinquedos-games"
+  | "outros";
+
+export type SponsorshipTier = "diamond" | "gold" | "silver";
+
+/** O leiloeiro na página Ao vivo: selo calculado e histórico (D-68). */
+export interface DiscoveryStore {
+  slug: string;
+  name: string;
+  logo: { kind: "none" | "svg" | "webp"; url: string | null };
+  verified: boolean;
+  auctions_held: number;
+  items_sold: number;
+  /** "2026-11" */
+  member_since: string;
+  /** "Curitiba/PR", só com "Mostrar minha cidade" ligado. */
+  city: string | null;
+}
+
+/** Card do leilão (RF-V05). */
+export interface DiscoveryAuction {
+  id: string;
+  slug: string;
+  name: string;
+  status: "scheduled" | "live";
+  starts_at: string;
+  items_count: number;
+  current_position: number | null;
+  category: { key: MarketCategoryKey; name: string };
+  sponsorship: SponsorshipTier | null;
+  cover: { url: string; thumb: string } | null;
+  store: DiscoveryStore;
+}
+
+export interface DiscoveryAuctioneer extends DiscoveryStore {
+  live: boolean;
+  next_starts_at: string | null;
+}
+
+export interface DiscoveryItem {
+  id: string;
+  title: string;
+  product_slug: string | null;
+  thumb: string | null;
+  auction: DiscoveryAuction;
+}
+
+export interface DiscoverySummary {
+  counts: { live: number; today: number; week: number; total: number };
+  categories: { key: MarketCategoryKey; name: string; count: number }[];
+  next: DiscoveryAuction | null;
+}
+
+export interface DiscoveryPage<T> {
+  data: T[];
+  total: number;
+  next_cursor: string | null;
+}
+
+export interface DiscoveryResults {
+  items: DiscoveryItem[];
+  auctions: DiscoveryAuction[];
+  auctioneers: DiscoveryAuctioneer[];
+}
+
+/** "Procurados por você": o que ainda está agendado ou ao vivo (T-45). */
+export interface SeenFound {
+  kind: "auction" | "product";
+  store: string;
+  id: string;
+  title: string;
+  thumb: string | null;
+  auction: DiscoveryAuction;
+}
+
+/** Plano do modal "Patrocinar leilão" (RF-S03), lido da tabela `sponsorship_plans`. */
+export interface SponsorshipPlan {
+  key: SponsorshipTier;
+  name: string;
+  price_cents: number;
+  installments: number;
+  installment_cents: number;
+  recommended: boolean;
+  sold_out: boolean;
+  summary: string[];
+  details: { title: string; body: string }[];
+}
+
+export interface AuctionSponsorship {
+  plan: SponsorshipTier;
+  plan_name: string;
+  /** Congelado na hora em que foi salvo. */
+  price_cents: number;
+  installments: number;
+  chosen_at: string;
+  /** O que já foi debitado por este destaque (soma dos débitos não estornados), D-73. */
+  paid: SponsorshipPaid | null;
+}
+
+/** Cartão onde o destaque é debitado. */
+export interface SponsorshipCard {
+  brand_label: string;
+  last4: string;
+}
+
+export interface SponsorshipPaid {
+  amount_cents: number;
+  /** Nulo: pago com Pix. */
+  card: SponsorshipCard | null;
+  paid_at: string;
+}
+
+/** Configurações → Página Ao vivo (RF-V03). */
+export interface DiscoverySettings {
+  listed_in_discovery: boolean;
+  show_city: boolean;
+  city: string | null;
+  active_sponsorships: number;
+  is_public: boolean;
 }

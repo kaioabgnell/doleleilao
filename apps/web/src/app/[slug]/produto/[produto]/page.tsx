@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { FavoriteButton } from "@/components/store/favorite-button";
 import { ProductAuctionCta } from "@/components/store/product-auction-cta";
 import { ViewCounter } from "@/components/store/view-counter";
+import { SeenRecorder } from "@/components/aovivo/seen-recorder";
 import { ProductDetailLayout } from "@/components/store/templates/product-detail";
 import type { BidderAuctionSituation } from "@/lib/api-types";
 import { bidderApi, getBidder, getFavoriteIds } from "@/lib/bidder-session";
@@ -71,13 +72,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/[slug]/produto/[produt
     );
 
   return (
-    <ProductDetailLayout
+    <>
+      {/* "Procurados por você" na página Ao vivo (RF-V11): só no aparelho, e só produto em leilão. */}
+      {auction ? <SeenRecorder kind="product" store={slug} id={product.slug} /> : null}
+      <ProductDetailLayout
       template={lookup.storefront.theme.template}
       slug={slug}
       product={product}
       favorite={<FavoriteButton key={`${product.id}-${favorite}`} slug={slug} productId={product.id} initial={favorite} loggedIn={bidder !== null} className="shrink-0 border border-store-border" />}
       views={<ViewCounter slug={slug} productSlug={product.slug} initial={product.views_count} />}
       notice={notice}
-    />
+      />
+    </>
   );
 }

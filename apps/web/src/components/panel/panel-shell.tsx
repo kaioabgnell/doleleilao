@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { SIDEBAR_STORAGE_KEY } from "@/lib/panel-menu";
 import {
   Building2,
@@ -18,6 +19,8 @@ import {
   type LucideIcon,
   Menu,
   Package,
+  Radio,
+  ReceiptText,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -58,6 +61,8 @@ const items: NavEntry[] = [
     base: "/painel/configuracoes",
     children: [
       { href: "/painel/configuracoes/pagamento", label: "Pagamento", icon: CreditCard },
+      { href: "/painel/configuracoes/cobrancas", label: "Cobranças", icon: ReceiptText },
+      { href: "/painel/configuracoes/aovivo", label: "Página Ao vivo", icon: Radio },
       { href: "/painel/configuracoes/css", label: "CSS customizado", icon: CodeXml },
     ],
   },
@@ -266,8 +271,9 @@ const CLOSE_DELAY_MS = 180;
 /**
  * Item com submenu no menu lateral (computador): o submenu flutua ao lado do menu ao passar o mouse,
  * com uma pequena espera para não piscar quando o mouse só atravessa o item. Clique, Enter e seta
- * para a direita também abrem; Esc, clique fora ou o foco saindo fecham. Fica por cima da página
- * (`fixed`), porque a lista do menu corta o que passa da borda.
+ * para a direita também abrem; Esc, clique fora ou o foco saindo fecham. Vai direto no `body`
+ * (portal), acima de tudo: o menu lateral é `sticky` e cria a própria camada, então um submenu dentro
+ * dele ficaria atrás de qualquer elemento da página com `z-index` (pregão, mapas, barras fixas).
  */
 function NavFlyout({ group, pathname }: { group: NavGroup; pathname: string }) {
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
@@ -311,7 +317,8 @@ function NavFlyout({ group, pathname }: { group: NavGroup; pathname: string }) {
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) hide();
+      const target = e.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) hide();
     };
     // Rolar a lista ou a página deixa a posição velha: fecha.
     const moved = (e: Event) => {
@@ -346,7 +353,8 @@ function NavFlyout({ group, pathname }: { group: NavGroup; pathname: string }) {
         }
       }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide();
+        const next = e.relatedTarget as Node | null;
+        if (!e.currentTarget.contains(next) && !panelRef.current?.contains(next)) hide();
       }}
     >
       <button
@@ -376,29 +384,38 @@ function NavFlyout({ group, pathname }: { group: NavGroup; pathname: string }) {
         <span className="flex-1 text-left lg:sidebar-collapsed:sr-only">{group.label}</span>
         <ChevronRight aria-hidden className={`size-4 shrink-0 transition-transform duration-150 lg:sidebar-collapsed:hidden ${open ? "translate-x-0.5" : ""}`} />
       </button>
-      {place ? (
-        <div
-          ref={panelRef}
-          id={panelId}
-          style={{ top: place.top, left: place.left }}
-          className="fixed z-50 w-56 animate-flyout-in rounded-card border border-dl-line bg-dl-card p-1.5 shadow-lg before:absolute before:inset-y-0 before:-left-5 before:w-5 before:content-['']"
-        >
-          <p className="px-3 pt-1.5 pb-1 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">{group.label}</p>
-          <ul className="flex flex-col gap-0.5">
-            {group.children.map(({ href, label, icon: ChildIcon }) => {
-              const current = pathname === href || pathname.startsWith(`${href}/`);
-              return (
-                <li key={href}>
-                  <Link href={href} aria-current={current ? "page" : undefined} onClick={() => hide()} className={linkClass(current)}>
-                    <ChildIcon aria-hidden className="size-5 shrink-0" />
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
+      {place
+        ? createPortal(
+            <div
+              ref={panelRef}
+              id={panelId}
+              style={{ top: place.top, left: place.left }}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") window.clearTimeout(timer.current);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse" && openedBy.current === "hover") hide(CLOSE_DELAY_MS);
+              }}
+              className="fixed z-[60] w-56 animate-flyout-in rounded-card border border-dl-line bg-dl-card p-1.5 shadow-lg before:absolute before:inset-y-0 before:-left-5 before:w-5 before:content-['']"
+            >
+              <p className="px-3 pt-1.5 pb-1 text-xs font-semibold tracking-wide text-dl-ink-muted uppercase">{group.label}</p>
+              <ul className="flex flex-col gap-0.5">
+                {group.children.map(({ href, label, icon: ChildIcon }) => {
+                  const current = pathname === href || pathname.startsWith(`${href}/`);
+                  return (
+                    <li key={href}>
+                      <Link href={href} aria-current={current ? "page" : undefined} onClick={() => hide()} className={linkClass(current)}>
+                        <ChildIcon aria-hidden className="size-5 shrink-0" />
+                        {label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>,
+            document.body,
+          )
+        : null}
     </li>
   );
 }

@@ -70,6 +70,8 @@ export type AuctionChannelEvents = {
   };
   "auction.started": { auction_id: string; server_now: string };
   "auction.finished": { auction_id: string; server_now: string };
+  /** Lote cancelado no banimento da loja (D-82): o auditório troca a tela pelo aviso. */
+  "auction.cancelled": { auction_id: string; server_now: string };
 };
 
 export type BidderChannelEvents = {
@@ -111,6 +113,7 @@ export const auctionEvents = [
   "bid.voided",
   "auction.started",
   "auction.finished",
+  "auction.cancelled",
 ] as const satisfies readonly AuctionEventName[];
 
 export const bidderEvents = [

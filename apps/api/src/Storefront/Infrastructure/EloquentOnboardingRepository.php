@@ -6,6 +6,7 @@ namespace DoleLeilao\Storefront\Infrastructure;
 
 use DoleLeilao\Auction\Domain\AuctionStatus;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionRecord;
+use DoleLeilao\Billing\Application\FeeExemptions;
 use DoleLeilao\Billing\Application\Port\PaymentCardRepository;
 use DoleLeilao\Catalog\Domain\ProductStatus;
 use DoleLeilao\Catalog\Infrastructure\Eloquent\ProductRecord;
@@ -18,7 +19,7 @@ use DoleLeilao\Storefront\Infrastructure\Eloquent\StorefrontSettingsRecord;
 
 final readonly class EloquentOnboardingRepository implements OnboardingRepository
 {
-    public function __construct(private PaymentCardRepository $cards) {}
+    public function __construct(private PaymentCardRepository $cards, private FeeExemptions $exemptions) {}
 
     public function facts(int $auctioneerId): OnboardingFacts
     {
@@ -36,8 +37,9 @@ final readonly class EloquentOnboardingRepository implements OnboardingRepositor
             // só porque o produto entrou num lote.
             availableProducts: ProductRecord::query()->withoutGlobalScope('tenant')
                 ->where('auctioneer_id', $auctioneerId)->where('status', '!=', ProductStatus::Draft->value)->count(),
-            // D-55: cartão em Configurações → Pagamento (exigido para agendar, D-54).
-            hasPaymentCard: $this->cards->findFor($auctioneerId) !== null,
+            // D-55: cartão em Configurações → Pagamento (exigido para agendar, D-54). Isento da taxa
+            // (D-83) agenda sem cartão: o passo conta como feito.
+            hasPaymentCard: $this->cards->findFor($auctioneerId)?->canBeCharged() === true || $this->exemptions->isExempt($auctioneerId),
             // RF-A13: lote agendado (ou que já começou) com ≥ 1 item.
             scheduledAuctions: AuctionRecord::query()->withoutGlobalScope('tenant')
                 ->where('auctioneer_id', $auctioneerId)

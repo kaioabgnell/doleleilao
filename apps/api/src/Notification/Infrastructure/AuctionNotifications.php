@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DoleLeilao\Notification\Infrastructure;
 
 use DoleLeilao\Auction\Domain\AuctionStatus;
+use DoleLeilao\Auction\Domain\Event\AuctionCancelled;
 use DoleLeilao\Auction\Domain\Event\ItemAwarded;
 use DoleLeilao\Auction\Domain\Event\ParticipationConfirmed;
 use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionItemRecord;
@@ -12,6 +13,7 @@ use DoleLeilao\Auction\Infrastructure\Eloquent\AuctionRecord;
 use DoleLeilao\Auction\Infrastructure\Eloquent\ParticipationRecord;
 use DoleLeilao\Identity\Infrastructure\AuctioneerUser;
 use DoleLeilao\Identity\Infrastructure\BidderBecameEligible;
+use DoleLeilao\Identity\Infrastructure\BidderUser;
 use DoleLeilao\Notification\Application\SendNotification;
 use DoleLeilao\Notification\Domain\AuctionRef;
 use DoleLeilao\Notification\Domain\Notification;
@@ -21,6 +23,7 @@ use DoleLeilao\Shared\Infrastructure\Scalar;
 use DoleLeilao\Storefront\Infrastructure\Eloquent\AuctioneerRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Avisos ligados aos leilões (RF-N03 a RF-N05, D-43, D-44). O Leilão publica eventos; aqui se
@@ -100,6 +103,33 @@ final readonly class AuctionNotifications
                 $item->title,
                 $event->amount,
                 $event->awardPublicId,
+            ));
+        }
+    }
+
+    /** Lote cancelado no banimento (D-82): quem já tinha arrematado recebe um e-mail (a loja saiu do ar). */
+    public function onCancelledByPlatform(AuctionCancelled $event): void
+    {
+        if (! $event->wasLive) {
+            return;
+        }
+        $auction = AuctionRecord::withoutGlobalScope('tenant')->find($event->auctionId);
+        $store = AuctioneerRecord::query()->whereKey($event->auctioneerId)->value('display_name');
+        if ($auction === null) {
+            return;
+        }
+        $won = DB::table('awards')
+            ->join('auction_items', 'auction_items.id', '=', 'awards.auction_item_id')
+            ->where('auction_items.auction_id', $event->auctionId)
+            ->orderBy('auction_items.position')
+            ->get(['awards.bidder_id', 'auction_items.title'])
+            ->groupBy('bidder_id');
+        foreach ($won as $bidderId => $rows) {
+            $bidder = BidderUser::query()->find($bidderId);
+            $bidder?->notify(new AuctionCancelledMail(
+                $auction->name,
+                is_string($store) ? $store : '',
+                array_values($rows->map(static fn (object $r): string => Scalar::string($r->title))->all()),
             ));
         }
     }

@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $started_at
  * @property Carbon|null $finished_at
  * @property bool $visible_in_store
+ * @property string|null $market_category categoria da plataforma na página Ao vivo (MarketCategory; nulo = Outros)
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Collection<int, AuctionItemRecord> $items

@@ -14,10 +14,12 @@
     "dev:clock": "bin/artisan auction:clock",
     "dev:schedule": "bin/artisan schedule:work",
     "dev:web": "npm run dev -w web",
+    "stripe:listen": "stripe listen --forward-to http://127.0.0.1:8000/api/v1/webhooks/stripe --events payment_intent.succeeded,payment_intent.payment_failed,payment_intent.canceled,charge.dispute.created",
     "build": "npm run build -w @doleleilao/design-tokens && npm run build -w web",
     "build:hostinger": "bash infra/hostinger/build-site.sh",
     "test": "npm run test -w @doleleilao/design-tokens && npm run test:api",
     "test:api": "cd apps/api && ../../bin/php vendor/bin/pest",
+    "test:stripe": "cd apps/api && ../../bin/php vendor/bin/pest tests/Sandbox",
     "lint": "npm run lint -w web && npm run lint:api",
     "lint:api": "cd apps/api && ../../bin/php vendor/bin/pint --test && ../../bin/php vendor/bin/phpstan analyse --no-progress && ../../bin/php vendor/bin/deptrac analyse --no-progress",
     "typecheck": "npm run typecheck --workspaces --if-present"

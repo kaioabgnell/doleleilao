@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Cartão do leiloeiro: só bandeira, 4 últimos dígitos, nome e validade (D-54).
+ * Cartão do leiloeiro: só bandeira, 4 últimos dígitos, nome, validade e o id do cartão na Stripe (D-54, D-77).
  *
  * @property int $id
  * @property int $auctioneer_id
@@ -20,6 +20,8 @@ use Illuminate\Support\Carbon;
  * @property string $holder_name
  * @property int $exp_month
  * @property int $exp_year
+ * @property string|null $gateway_payment_method_id
+ * @property string|null $gateway_mode test ou live: o cartão só vale no modo da Stripe em que foi cadastrado
  * @property Carbon $updated_at
  */
 final class PaymentCardRecord extends Model

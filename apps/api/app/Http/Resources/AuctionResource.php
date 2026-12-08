@@ -50,6 +50,7 @@ final class AuctionResource extends JsonResource
             'items_count' => $items?->count() ?? Scalar::intOrNull($a->getAttribute('items_count')) ?? 0,
             'cover' => $this->cover($a),
             'current_item_id' => $items?->firstWhere('id', $a->current_item_id)?->public_id,
+            'market_category' => $a->market_category,
         ];
         if ($items !== null) {
             $data['items'] = AuctionItemResource::collection($items);

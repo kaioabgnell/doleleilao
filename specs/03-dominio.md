@@ -66,7 +66,8 @@ Só é guardado no banco: quando a seção foi concluída (`onboarding_completed
 | **Leilão** | Núcleo | O diferencial do produto. Domínio puro, com TDD e sem dependência de framework |
 | Loja, Catálogo, Chat | Suporte | |
 | Identidade & Acesso, Notificações, Analytics | Genérico | Usa o que o framework oferece (auth, mail, broadcast) |
-| Cobrança | Suporte | `src/Billing` (D-47, D-54): faixas da taxa, cartão do leiloeiro e débito da taxa por lote encerrado. Depende do Leilão (consome `LoteEncerrado` e lê as arrematações por uma camada anticorrupção, `AuctionSoldItems`). Sem gateway: o débito fica "a cobrar" |
+| Página Ao vivo | Suporte | `src/Discovery` (D-67 a D-72, T-44): o que aparece em `/aovivo`, a ordem (`ListingRank`), o selo verificado (`AuctioneerReputation`) e o patrocínio do lote (`Sponsorship`, `SponsorshipPolicy`). É a **única leitura entre lojas**: lê lotes, itens, lojas e arrematações por uma camada anticorrupção (`DiscoverySource`), sem escrever fora do escopo de uma loja. A Cobrança lê o patrocínio por uma porta para somar ao débito do lote. Detalhes em [11](11-pagina-ao-vivo.md#arquitetura) |
+| Cobrança | Suporte | `src/Billing` (D-47, D-54, D-77 a D-80): faixas da taxa, cartão do leiloeiro, débito da taxa por lote encerrado e as cobranças (`Payment`) da taxa e do patrocínio, com novas tentativas (`RetryPolicy`), Pix e estornos. Depende do Leilão (consome `LoteEncerrado` e lê as arrematações por uma camada anticorrupção, `AuctionSoldItems`). Fala com a Stripe só pela porta `PaymentGateway` (T-47) |
 
 Os contextos se comunicam por **eventos de domínio** (fila Redis), nunca acessando as tabelas uns dos outros.
 

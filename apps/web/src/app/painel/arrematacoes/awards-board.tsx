@@ -338,6 +338,8 @@ function WithdrawModal({ award, onClose }: { award: Award; onClose: (done: boole
           <>
             {award.item.title} voltou ao catálogo e já pode entrar em outro leilão.
             {result.bidder.banned ? ` ${who} foi bloqueado na sua página.` : ""}
+            {result.platform_fee_refunded === true ? " A taxa da Dole Leilão deste item foi devolvida e aparece em Configurações → Cobranças." : ""}
+            {result.platform_fee_refunded === false ? " A taxa da Dole Leilão deste item não foi devolvida: a desistência foi marcada mais de 30 dias depois do leilão." : ""}
           </>
         }
         footer={
@@ -377,7 +379,10 @@ function WithdrawModal({ award, onClose }: { award: Award; onClose: (done: boole
         </>
       }
     >
-      <p className="text-sm text-dl-ink-muted">Nos dois casos, o produto volta ao catálogo e você vê quem deu o lance anterior.</p>
+      <p className="text-sm text-dl-ink-muted">
+        Nos dois casos, o produto volta ao catálogo e você vê quem deu o lance anterior. Se a desistência for marcada até 30 dias depois do leilão, a taxa da Dole
+        Leilão deste item é devolvida.
+      </p>
       {error ? <Alert tone="error" title={error} /> : null}
     </Modal>
   );

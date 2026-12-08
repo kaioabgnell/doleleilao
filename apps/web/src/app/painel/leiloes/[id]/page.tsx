@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, ExternalLink, Radio } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, MousePointerClick, Radio } from "lucide-react";
 import { Suspense } from "react";
 import { AuctionStatusBadge, ItemStatusBadge } from "@/components/auction/status-badges";
 import { Alert } from "@/components/ui/alert";
@@ -13,6 +13,7 @@ import { formatAuctionDate } from "@/lib/auction-time";
 import { quoteFee } from "@/lib/fee";
 import { itemNumberClass, itemNumberColumn } from "@/lib/item-number";
 import { formatCents } from "@/lib/money";
+import { LiveSponsorship } from "@/components/auction/sponsorship-section";
 import { AuctionForm } from "../auction-form";
 import { ClosedAuctionActions } from "./closed-auction-actions";
 
@@ -81,6 +82,10 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
 
       {query.agendado ? <Alert tone="success" title="Lote agendado! Ele já aparece na sua página." /> : null}
       {query.capa === "erro" ? <Alert tone="error" title="Lote salvo, mas a capa não subiu. Escolha a imagem de novo e salve." /> : null}
+      {query.destaque === "erro" ? <Alert tone="error" title="Lote salvo, mas o destaque não foi salvo. Escolha o plano de novo e salve." /> : null}
+
+      <DiscoveryStats auction={auction} />
+      {auction.status === "live" ? <LiveSponsorship auctionId={auction.id} saved={auction.sponsorship ?? null} /> : null}
 
       {editable ? (
         <AuctionForm
@@ -158,5 +163,39 @@ async function AuctionDetail({ params, searchParams }: PageProps<"/painel/leiloe
 
       {auction.status === "finished" || auction.status === "cancelled" ? <ClosedAuctionActions key={auction.id} auction={auction} /> : null}
     </div>
+  );
+}
+
+/**
+ * Cliques vindos da página Ao vivo (RF-V15): 1 por visitante e leilão a cada 30 min, separados em
+ * patrocinados e sem destaque. Impressões não são contadas.
+ */
+function DiscoveryStats({ auction }: { auction: Auction }) {
+  const discovery = auction.discovery;
+  if (!discovery || auction.status === "draft" || auction.status === "cancelled") return null;
+  const { sponsored, organic } = discovery.clicks;
+  const total = sponsored + organic;
+  const onPage = discovery.listed && (auction.status === "scheduled" || auction.status === "live") && auction.visible_in_store !== false;
+  if (total === 0 && !onPage) return null;
+  return (
+    <section className="flex flex-col gap-3 rounded-card border border-dl-line bg-dl-card p-4 sm:flex-row sm:items-center sm:p-5">
+      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-dl-copper/10 text-dl-copper">
+        <MousePointerClick className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-dl-ink tabular">
+          {total.toLocaleString("pt-BR")} {total === 1 ? "clique vindo" : "cliques vindos"} da página Ao vivo
+        </p>
+        <p className="text-sm text-dl-ink-muted tabular">
+          {total > 0 ? `${sponsored.toLocaleString("pt-BR")} com destaque · ${organic.toLocaleString("pt-BR")} sem destaque` : "Cada pessoa conta uma vez a cada 30 minutos."}
+        </p>
+      </div>
+      {onPage ? (
+        <a href={auction.market_category ? `/aovivo/${auction.market_category}` : "/aovivo"} target="_blank" rel="noopener" className={buttonClass("secondary")}>
+          <ExternalLink aria-hidden className="size-4" />
+          Ver na página Ao vivo
+        </a>
+      ) : null}
+    </section>
   );
 }

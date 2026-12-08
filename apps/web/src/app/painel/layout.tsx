@@ -3,9 +3,11 @@ import { LogOut } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { NotificationBell } from "@/components/panel/notification-bell";
+import { OverdueNotice } from "@/components/panel/overdue-notice";
 import { ConfirmProvider } from "@/components/ui/dialog";
 import { PanelShell } from "@/components/panel/panel-shell";
-import { getMe } from "@/lib/auctioneer";
+import type { BillingSettings } from "@/lib/api-types";
+import { getMe, panelApi } from "@/lib/auctioneer";
 import { logout } from "./actions";
 
 export const metadata: Metadata = {
@@ -27,10 +29,22 @@ export default function PanelLayout({ children }: LayoutProps<"/painel">) {
           </>
         }
       >
-        <ConfirmProvider>{children}</ConfirmProvider>
+        <ConfirmProvider>
+          <Suspense fallback={null}>
+            <OverdueBanner />
+          </Suspense>
+          {children}
+        </ConfirmProvider>
       </PanelShell>
     </div>
   );
+}
+
+/** Taxa não paga bloqueia agendar e patrocinar (D-78): avisa em todo o painel. */
+async function OverdueBanner() {
+  await connection();
+  const result = await panelApi<BillingSettings>("/auctioneer/billing");
+  return result.ok ? <OverdueNotice count={result.data.overdue_count} /> : null;
 }
 
 async function AccountMenu() {

@@ -3,6 +3,8 @@
   1. Simulador da taxa (a partir de 01/12/2026): lê as faixas da tabela de preços (data-up-to, data-bp, em centavos e
      pontos-base) e mostra a faixa e a taxa do valor digitado. Alíquota única pela faixa do valor (D-47).
   2. Sessão: quem já entrou no painel vê "Ir para o painel" no lugar de "Entrar" (GET /api/sessao, só a presença do cookie).
+  3. Faixa da página Ao vivo (RF-V16): depois do load, pergunta quantos leilões há (GET /api/aovivo/contagem) e só
+     mostra a faixa se houver algum. Fica abaixo da dobra: não empurra nada que já esteja na tela.
 */
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -41,5 +43,22 @@ async function setupSession() {
   } catch { /* sem a API, fica "Entrar" */ }
 }
 
+async function setupLiveStrip() {
+  const strip = document.querySelector('[data-aovivo-strip]');
+  const text = strip?.querySelector('[data-aovivo-strip-text]');
+  if (!strip || !text) return;
+  try {
+    const res = await fetch('/api/aovivo/contagem');
+    if (!res.ok) return;
+    const { live, total } = await res.json();
+    if (live > 0) text.textContent = live === 1 ? 'Tem 1 leilão acontecendo agora' : `Tem ${live} leilões acontecendo agora`;
+    else if (total > 0) { text.textContent = total === 1 ? '1 leilão marcado. Veja quando começa' : `${total} leilões marcados. Veja quando começam`; strip.dataset.idle = ''; }
+    else return;
+    strip.hidden = false;
+  } catch { /* sem a API, a faixa não aparece */ }
+}
+
 setupFee();
 setupSession();
+if (document.readyState === 'complete') setupLiveStrip();
+else window.addEventListener('load', setupLiveStrip, { once: true });

@@ -31,6 +31,8 @@ export const ink = {
 /** Destaque das faixas grafite (site e tela de entrada, D-49 e D-53). Só sobre ink-900/950, nunca no fundo claro. */
 export const highlight = {
   lime: "#C5F36A",
+  /** Voz do leiloeiro no painel do pregão: as falas dele no chat e no destaque. Texto branco por cima. */
+  moss: "#556B2F",
 } as const;
 
 export const surface = {

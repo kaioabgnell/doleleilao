@@ -14,6 +14,12 @@ final readonly class Actor
         return new self('auctioneer_user', $id);
     }
 
+    /** Equipe Dole Leilão, pelo painel do dono da plataforma (D-81). */
+    public static function platformAdmin(int $id): self
+    {
+        return new self('platform_admin', $id);
+    }
+
     public static function system(): self
     {
         return new self('system', null);

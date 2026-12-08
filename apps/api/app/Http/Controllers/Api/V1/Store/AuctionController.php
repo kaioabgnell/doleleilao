@@ -52,7 +52,7 @@ final class AuctionController
             'auction' => AuctionResource::forPublic($record),
             'recent_bids' => $this->recentBids($record),
             'server_now' => AuctionItemResource::iso($this->clock->now()),
-            'fee' => $this->fees->tiers($record->settings),
+            'fee' => $this->fees->tiers($record->settings, $record->auctioneer_id),
         ]);
     }
 

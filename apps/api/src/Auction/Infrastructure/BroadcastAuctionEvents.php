@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DoleLeilao\Auction\Infrastructure;
 
+use DoleLeilao\Auction\Domain\Event\AuctionCancelled;
 use DoleLeilao\Auction\Domain\Event\AuctionFinished;
 use DoleLeilao\Auction\Domain\Event\AuctionStarted;
 use DoleLeilao\Auction\Domain\Event\AutoBidExhausted;
@@ -96,6 +97,8 @@ final class BroadcastAuctionEvents
             ]),
             $event instanceof AuctionStarted => $this->auction($event->auctionId, 'auction.started', ['server_now' => $now]),
             $event instanceof AuctionFinished => $this->auction($event->auctionId, 'auction.finished', ['server_now' => $now]),
+            // Banimento da loja (D-82): o auditório troca a tela pelo aviso de loja indisponível.
+            $event instanceof AuctionCancelled => $this->auction($event->auctionId, 'auction.cancelled', ['server_now' => $now]),
             $event instanceof BidderOutbid => $this->toBidder($event->bidderId, 'bidder.outbid', [
                 'item_id' => $event->itemPublicId,
                 'new_price_cents' => $event->newPrice->cents,

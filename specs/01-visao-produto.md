@@ -11,7 +11,7 @@ Pequenos e médios leiloeiros fazem leilões por grupos de WhatsApp e lives em r
 | **Leiloeiro (Admin)** | Pessoa ou empresa (CPF ou CNPJ) que se cadastra no Dole Leilão para leiloar seus itens | Painel admin (`doleleilao.com.br/painel`) |
 | **Participante** | Pessoa que entra pela loja de um leiloeiro, se cadastra e dá lances | Loja pública, auditório e "Minha conta" dentro do slug do leiloeiro |
 | **Visitante** | Pessoa sem login na loja | Vê a loja, os leilões, os itens e o auditório (o chat depende da configuração do leilão). Não dá lance nem escreve no chat |
-| **Equipe Dole Leilão (Super admin)** | Operação da plataforma | **Painel só na v2** (D-28). Na v1, a operação é feita por comandos no servidor |
+| **Equipe Dole Leilão (Super admin)** | Operação da plataforma | Painel do dono em `doleleilao.com.br/admin` (D-81): leiloeiros, banir e reativar, isenção de taxas, pagamentos. O resto fica para a v2 (D-28) |
 
 ## Jornada principal
 
@@ -34,6 +34,7 @@ Pequenos e médios leiloeiros fazem leilões por grupos de WhatsApp e lives em r
 - Área do participante: cadastro, validação de e-mail, favoritos, próximos leilões, alertas, arrematações, "quer leiloar algo seu? fale com o leiloeiro".
 - Painel admin: usuários (com banimento), produtos, leilões, analytics de pessoas online em tempo real, mensagem ao vencedor.
 - Site institucional do Dole Leilão.
+- **Página Ao vivo** (`/aovivo`, D-67 a D-72): os leilões agendados e ao vivo de todas as lojas num lugar só, com busca, leiloeiros verificados e patrocínio por lote (Diamante, Ouro, Prata), cobrado junto com a taxa. Planejamento em [11-pagina-ao-vivo.md](11-pagina-ao-vivo.md).
 - Web mobile first. Arquitetura pronta para app nativo.
 
 ### v2 (futuro, já considerado na arquitetura)
@@ -54,6 +55,6 @@ Pequenos e médios leiloeiros fazem leilões por grupos de WhatsApp e lives em r
 - Logística e frete.
 - Domínio próprio do leiloeiro (ex.: `leiloesdojoao.com.br`).
 - Modo escuro com alternância (decisão D-08).
-- Leilão com mais de um vendedor por loja (marketplace).
+- Leilão com mais de um vendedor por loja (marketplace). A página Ao vivo junta as lojas, mas cada leilão continua sendo de uma loja só, e a compra acontece nela.
 - Upload e hospedagem de vídeos (só links do YouTube).
 - Lance presencial / leilão híbrido (não planejado).

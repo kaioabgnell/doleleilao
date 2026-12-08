@@ -7,6 +7,7 @@ namespace DoleLeilao\Billing\Infrastructure\Eloquent;
 use DoleLeilao\Shared\Infrastructure\Eloquent\MicrosecondTimestamps;
 use DoleLeilao\Shared\Infrastructure\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Taxa de um item arrematado, com a faixa aplicada (cópia).
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $base_amount
  * @property int $rate_bps
  * @property int $fee_amount
+ * @property \DateTimeImmutable|null $refunded_at
+ * @property-read FeeChargeRecord $charge
  */
 final class AwardFeeRecord extends Model
 {
@@ -31,6 +34,12 @@ final class AwardFeeRecord extends Model
 
     protected function casts(): array
     {
-        return ['base_amount' => 'integer', 'rate_bps' => 'integer', 'fee_amount' => 'integer'];
+        return ['base_amount' => 'integer', 'rate_bps' => 'integer', 'fee_amount' => 'integer', 'refunded_at' => 'immutable_datetime'];
+    }
+
+    /** @return BelongsTo<FeeChargeRecord, $this> */
+    public function charge(): BelongsTo
+    {
+        return $this->belongsTo(FeeChargeRecord::class, 'fee_charge_id');
     }
 }

@@ -27,6 +27,8 @@ PM/PO em paralelo: logo oficial (até F7) · textos e termos (até F7) · 2 ou 3
 | F7 Institucional + 3 modelos | 4–6 | 16–25 |
 | F8 Endurecimento, beta e lançamento | 2–3 | **18–28 semanas (≈ 4,5 a 7 meses)** |
 
+Fora da sequência original: a **Cobrança** (antecipada, D-47) e a **Página Ao vivo e destaques** (2–3 semanas, pedida em 05/12/2026, antes da F8).
+
 ---
 
 ## Fase 0: Fundação · 1–2 semanas
@@ -144,7 +146,7 @@ RF-G01–G04, RF-G07
 - [ ] Lista de participantes, filtros, banir e desbanir (com efeito imediato, inclusive no WebSocket)
 - [ ] Online agora (loja + cada auditório) via presença + batimentos. **Loja feita na versão leve (D-60): sinal a cada 5 min, no dashboard.** Faltam os auditórios e o tempo real
 - [ ] Resumo histórico (visitas, visualizações, lances, taxa de arremate)
-- Painel da equipe Dole Leilão (super admin): **fica para a v2** (D-28). Na v1, a suspensão de um leiloeiro é feita por comando no servidor (`php artisan auctioneer:suspend`)
+- Painel da equipe Dole Leilão: antecipado em parte (D-81), ver "Painel do dono da plataforma" abaixo. Banir um leiloeiro é pelo `/admin`
 
 ## Fase 7: Site institucional e os 3 modelos de loja · 4–6 semanas
 RF-H01–H03, D-07
@@ -174,8 +176,68 @@ Antecipada da v2 a pedido do cliente. O site já anuncia as faixas.
 - [x] "Configure o pagamento" como passo 3 dos primeiros passos no dashboard (D-55); o passo do leilão diz o que falta
 - [x] Configuração do lote: quem paga a taxa (**Assumir a taxa** ou **Repassar ao vencedor**, `settings.fee_payer`)
 - [ ] Como a taxa repassada aparece no auditório, na tela do vencedor e na mensagem ao vencedor (P-10)
-- [ ] Integração com o gateway: débito de verdade no cartão, débito recusado, novo cadastro do cartão pelo gateway (P-10)
-- [ ] Extrato de taxas no painel do leiloeiro
+- [x] Integração com o gateway (D-77, T-47): Stripe, cartão cadastrado com Elements/SetupIntent (o banco confere na hora), taxa cobrada sozinha no fim do leilão, patrocínio cobrado ao salvar o lote (com 3DS), Pix avulso, webhook e estornos
+- [x] Cartão recusado (D-78): novas tentativas em 1, 3 e 5 dias, e-mail e aviso no sino, agendar e patrocinar bloqueados até pagar, faixa no painel
+- [x] Desistência estorna a taxa do item; desfazer gera cobrança nova (D-79)
+- [x] Extrato de taxas no painel do leiloeiro: Configurações → Cobranças (D-80)
+- [ ] Antes do deploy: chaves de teste e live no `.env` da API do servidor (`STRIPE_MODE=test` na fase de testes), webhook cadastrado nos dois modos, Pix e recibos ligados no Dashboard; conferir os `fee_charges` pendentes antigos no banco de produção
+- [x] Desistência só devolve a taxa até 30 dias depois do leilão (D-79); "ou 3x" fora da tela do patrocínio (sem parcelamento por enquanto)
+- [x] Modo de teste e modo real da Stripe (`STRIPE_MODE`), com as duas trincas de chaves no `.env` da API e o passo a passo do webhook em `infra/hostinger/README.md`
+- [ ] Parcelar o patrocínio (P-10), se o cliente quiser de volta
+
+## Página Ao vivo e destaques · 2–3 semanas
+Pedido do cliente em 05/12/2026 (D-67 a D-72, T-44 a T-46). Planejamento completo: [11-pagina-ao-vivo.md](11-pagina-ao-vivo.md) (RF-V01–V19, RF-S01–S10). Três entregas, cada uma testável sozinha.
+
+**Entrega 1: dados e API** (4–5 dias)
+- [x] `aovivo` e `ao-vivo` em `StoreSlug::RESERVED` e no `SITE_ROUTES` do proxy (RF-V01)
+- [ ] Antes do deploy: conferir no banco de produção que nenhuma loja usa esses endereços, nem em redirecionamento (RF-V01)
+- [x] `MarketCategory` (12 categorias) em `Shared/Domain` + `auctions.market_category` + campo "Categoria na página Ao vivo" em "Dados do lote" (RF-V10)
+- [x] `storefront_settings.listed_in_discovery` e `show_city` + tela Configurações → Página Ao vivo (RF-V03); TickSpark desligada no script de `infra/loja-modelo/` (RF-V19)
+- [x] Contexto `Discovery` com TDD: `AuctioneerReputation` (selo e histórico), `ListingRank` (ordem e rodízio), `SponsorshipPolicy` (ciclo do patrocínio)
+- [x] `sponsorship_plans` (seed com os 3 planos e os textos) e `auction_sponsorships`
+- [x] Leitura entre lojas (`DiscoverySource`) com testes de isolamento (RF-V02) e os endpoints públicos `/discovery/*` com cache de 30 s e limites por IP
+- [x] Tag `aovivo` no `RevalidateStorefrontCache`
+
+**Entrega 2: página `/aovivo`** (5–7 dias)
+- [x] Rotas `/aovivo`, `/aovivo/{categoria}`, `/aovivo/leiloeiros`, `/aovivo/busca` e o 301 de `/ao-vivo`
+- [x] Topo fixo com a busca (sugestões agrupadas, buscas recentes) e os chips com contagem (RF-V07, RF-V09)
+- [x] Seções na ordem da D-72, cada uma com esqueleto do mesmo tamanho; cards nas formas card, linha e mini; perfil do leiloeiro (RF-V04 a RF-V06)
+- [x] Resultados da busca (RF-V08), lista de leiloeiros (RF-V14) e estados vazios (RF-V18)
+- [x] "Procurados por você": gravação no `/aovivo` e nas páginas de produto e leilão das lojas, `lookup`, "Limpar" e reserva de espaço sem pulo (RF-V11, T-45)
+- [x] Atualização a cada 60 s com a aba visível e um relógio só para as contagens (RF-V12)
+- [x] Clique com pré-carregamento e contagem por `sendBeacon` (RF-V13, T-46)
+- [x] SEO: metadados, `ItemList` de `Event`, `sitemap.xml`, `noindex` na busca; linha nova na política de privacidade
+- [x] Entradas no site institucional: menu, rodapé e faixa na home (RF-V16)
+- [x] Teste no navegador em 390 px e no computador (06/12/2026): página, busca, patrocínio, modal dos planos, configurações e faixa da home
+- [ ] Medição: Lighthouse celular ≥ 95, LCP ≤ 2,0 s, CLS 0, com a rede lenta
+
+**Entrega 3: "Patrocinar leilão" no painel** (3–4 dias)
+- [x] `GET /auctioneer/sponsorship-plans` e `PUT|DELETE /auctioneer/auctions/{a}/sponsorship` com as regras do ciclo (RF-S05, RF-S09)
+- [x] Seção "Patrocinar leilão" no cadastro do lote, modal dos 3 planos e o resumo com "Trocar plano" e "Remover" (RF-S02 a RF-S04)
+- [x] Interruptor da página Ao vivo: bloqueia o patrocínio e não desliga com patrocínio ativo (RF-S02, RF-V03)
+- [x] ~~Débito do lote com taxa + destaque~~: trocado pelo D-73
+- [x] Destaque debitado no cartão ao gravar, com o cadastro do cartão no modal quando não houver cartão; estorno ao trocar antes de começar, remover, cancelar ou excluir o rascunho; ao vivo, só a diferença (RF-S08, D-73)
+- [x] Página Ao vivo: setas nos filtros, carrossel de patrocinados com setas e "Ver todos" (`/aovivo/patrocinados`) com mais de 10
+- [x] Cliques da página Ao vivo e "Ver na página Ao vivo" na página do lote (RF-V15)
+- [x] Benefícios aplicados na página: carrossel, ordem, busca, selos e card maior (RF-S07, RF-S10)
+
+**Pronto quando:** um leiloeiro patrocina um lote com Diamante e, em até 30 s, o lote aparece no carrossel, primeiro em "Ao vivo agora" ou no seu dia e no topo da busca com "Patrocinado"; um visitante no celular busca um item, abre o leilão na loja, volta e vê o leilão em "Procurados por você"; o clique aparece no painel; o destaque é debitado no cartão ao salvar e, quando o lote termina, o débito traz a taxa; e o Lighthouse no celular dá ≥ 95.
+
+## Painel do dono da plataforma (`/admin`) · 3–4 dias
+Pedido do cliente em 08/12/2026 (D-81 a D-83, T-48). Antecipa parte do painel da v2.
+
+- [x] Contexto `Platform`: `platform_admins`, guard e token `platform`, comando `platform:admin` (senha aleatória mostrada uma vez, `--reset`)
+- [x] `GET /platform/auctioneers` (busca e abas) e `GET /platform/auctioneers/{id}` (pago, taxas, patrocínios, estornado, em aberto, leilões ao vivo e a realizar, histórico de ações)
+- [x] Histórico de pagamentos do leiloeiro (`PaymentHistory`, a mesma leitura de Configurações → Cobranças), com o detalhe por item
+- [x] Banir (D-82): status `suspended`, sessões encerradas, rascunhos, agendados e ao vivo cancelados (`Auction::cancelByPlatform`, sem taxa), arrematações anuladas, e-mail a quem arrematou, `auction.cancelled` no auditório, patrocínio sem estorno
+- [x] Loja banida: `/loja-indisponivel` com o suporte@ em qualquer endereço da loja; login do leiloeiro com o aviso
+- [x] Reativar, sem trazer os leilões de volta
+- [x] Isenção de taxas (D-83): `fee_exemptions`, sem débito no fim do lote, sem taxa repassada, agenda sem cartão, aviso em Configurações → Pagamento; patrocínio continua cobrado
+- [x] Site: `/admin/entrar`, `/admin` (lista) e `/admin/leiloeiros/{id}` (resumo, ações, leilões, pagamentos, histórico), cookie `dl_admin`, `noindex`
+- [x] Testes: domínio (`cancelByPlatform`, `ModeratedAuctioneer`, `FeeExemption`) e `PlatformTest` (acesso isolado, lista, resumo, banir, reativar, isenção)
+- [x] Conta kaio.gomes@doleleilao.com.br criada no ambiente local
+- [ ] Conta em produção (deploy + `platform:admin` por SSH, quando o cliente pedir)
+- [ ] Criar a caixa suporte@doleleilao.com.br na Hostinger
 
 ## Fase 8: Endurecimento, beta e lançamento · 2–3 semanas
 - [ ] Teste de carga k6 no VPS: **5 lotes simultâneos × 500 pessoas** (RNF-03 a RNF-05). Ajuste do tamanho do VPS se necessário
@@ -189,7 +251,7 @@ Antecipada da v2 a pedido do cliente. O site já anuncia as faixas.
 ---
 
 ## v2 (depois do lançamento)
-- Painel da equipe Dole Leilão (super admin) (D-28)
+- Painel da equipe Dole Leilão (super admin) (D-28): o resto do que a D-81 não cobriu (equipe com papéis, faixas da taxa, planos de patrocínio)
 - App mobile (Expo/React Native) reaproveitando a API, `design-tokens` e `realtime-contract` + push notifications
 - Pagamento do arremate na plataforma
 - Equipe do leiloeiro (vários usuários por loja, papéis)

@@ -1,6 +1,7 @@
 /**
- * Fontes da tela de entrada (D-53): as mesmas do site institucional (D-50), Host Grotesk + JetBrains Mono.
- * Ficam fora de `fonts.ts` para só serem baixadas nas telas que importam este módulo.
+ * Fontes do site (D-50): Host Grotesk + JetBrains Mono, as mesmas do site institucional. Usadas na
+ * tela de entrada (D-53) e na página Ao vivo (D-72). Ficam fora de `fonts.ts` para só serem baixadas
+ * nas telas que importam este módulo.
  */
 import { Host_Grotesk, JetBrains_Mono } from "next/font/google";
 
@@ -13,4 +14,4 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const entradaFontVariables = `${hostGrotesk.variable} ${jetbrainsMono.variable}`;
+export const siteFontVariables = `${hostGrotesk.variable} ${jetbrainsMono.variable}`;

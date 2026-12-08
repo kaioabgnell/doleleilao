@@ -13,7 +13,8 @@ use DoleLeilao\Shared\Domain\Money;
 /**
  * Taxa repassada a quem arrematou (D-54), para mostrar nas telas (D-58, D-59): pronta para um
  * arremate (% + valor + total) ou as faixas, para as telas ao vivo recalcularem a cada lance.
- * Nulo quando o lote é da opção "o leiloeiro assume". A regra fica em `QuoteBidderFee`.
+ * Nulo quando o lote é da opção "o leiloeiro assume" ou quando o leiloeiro está isento (D-83).
+ * A regra fica em `QuoteBidderFee`.
  */
 final readonly class BidderFee
 {
@@ -29,9 +30,9 @@ final readonly class BidderFee
      * @param  array<string, mixed>  $settings
      * @return array{rate_bps: int, fee_cents: int, total_cents: int}|null
      */
-    public function forAward(array $settings, int $amountCents, \DateTimeInterface $awardedAt): ?array
+    public function forAward(array $settings, int $amountCents, \DateTimeInterface $awardedAt, int $auctioneerId): ?array
     {
-        $fee = $this->quote->forAward(QuoteBidderFee::payerOf($settings), Money::fromCents($amountCents), \DateTimeImmutable::createFromInterface($awardedAt));
+        $fee = $this->quote->forAward(QuoteBidderFee::payerOf($settings), Money::fromCents($amountCents), \DateTimeImmutable::createFromInterface($awardedAt), $auctioneerId);
 
         return $fee === null ? null : [
             'rate_bps' => $fee->rateBps,
@@ -44,9 +45,9 @@ final readonly class BidderFee
      * @param  array<string, mixed>  $settings
      * @return array{payer: string, tiers: list<array{min_cents: int, max_cents: int|null, rate_bps: int}>}|null
      */
-    public function tiers(array $settings): ?array
+    public function tiers(array $settings, int $auctioneerId): ?array
     {
-        if (! self::passedOn($settings)) {
+        if (! self::passedOn($settings) || $this->quote->isExempt($auctioneerId)) {
             return null;
         }
 

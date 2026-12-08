@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    // Cobrança (D-77). Chaves só no .env, nunca no git. STRIPE_MODE escolhe qual trinca vale:
+    // test (sandbox, nada é cobrado de verdade) ou live (cobrança real). Ver StripeSettings.
+    'stripe' => [
+        'mode' => env('STRIPE_MODE', 'test'),
+        'keys' => [
+            'test' => [
+                'secret' => env('STRIPE_TEST_SECRET', ''),
+                'publishable' => env('STRIPE_TEST_PUBLISHABLE_KEY', ''),
+                'webhook_secret' => env('STRIPE_TEST_WEBHOOK_SECRET', ''),
+            ],
+            'live' => [
+                'secret' => env('STRIPE_LIVE_SECRET', ''),
+                'publishable' => env('STRIPE_LIVE_PUBLISHABLE_KEY', ''),
+                'webhook_secret' => env('STRIPE_LIVE_WEBHOOK_SECRET', ''),
+            ],
+        ],
+        // Só no local, se a rede não responder ao DNS do PHP de .tools/ ("Could not resolve host:
+        // api.stripe.com"): servidores DNS para as chamadas à Stripe, ex.: "1.1.1.1,8.8.8.8".
+        'dns_servers' => env('STRIPE_DNS_SERVERS', ''),
+        // Validade do QR code do Pix: cobrança em aberto (24 h) e patrocínio, pago na hora (30 min).
+        'pix_expires_seconds' => (int) env('STRIPE_PIX_EXPIRES_SECONDS', 86400),
+        'sponsorship_pix_expires_seconds' => (int) env('STRIPE_SPONSORSHIP_PIX_EXPIRES_SECONDS', 1800),
+    ],
+
 ];

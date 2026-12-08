@@ -28,7 +28,7 @@
 <meta name="page-type" content="software">
 <meta name="robots" content="index, follow">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.min.css?v=86e08e3a73">
+<link rel="stylesheet" href="assets/site.min.css?v=90a93985de">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
@@ -87,6 +87,7 @@
       <div class="nav__item"><a class="nav__link" href="#modelos">Modelos</a></div>
       <div class="nav__item"><a class="nav__link" href="#precos">Preços</a></div>
       <div class="nav__item"><a class="nav__link" href="#duvidas">Dúvidas</a></div>
+      <div class="nav__item"><a class="nav__link" href="/aovivo">Leilões ao vivo</a></div>
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href="/entrar" data-session-link>Entrar</a>
@@ -127,6 +128,15 @@
       <button class="loop-pause hc-pause" type="button" hidden aria-pressed="false" aria-label="Pausar animação" title="Pausar animação"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg></button>
     </div>
   </section>
+
+  <!-- Página Ao vivo (RF-V16): escondida até o site.js saber que há leilão (pedido depois do load). -->
+  <aside class="aovivo-strip" data-aovivo-strip hidden aria-label="Leilões acontecendo">
+    <div class="wrap aovivo-strip__bar">
+      <span class="aovivo-strip__dot" aria-hidden="true"></span>
+      <p class="aovivo-strip__text" data-aovivo-strip-text>Tem leilão acontecendo agora</p>
+      <a class="aovivo-strip__link" href="/aovivo">Ver leilões ao vivo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+  </aside>
 
   <section class="section ground-brand" id="auditorio" aria-labelledby="auditorio-h">
     <div class="wrap">
@@ -640,7 +650,7 @@
           <a class="nav__logo" href="#top"><img src="/brand/dole-leilao-horizontal-negativo-sem-fundo.svg" alt="Dole Leilão" width="135" height="44" loading="lazy"></a>
           <p class="footer__lede">Leilões ao vivo para quem tem algo para vender.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Como funciona</h3><ul><li><a href="#auditorio">Sala do leilão</a></li><li><a href="#passos">Primeiro leilão</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Como funciona</h3><ul><li><a href="#auditorio">Sala do leilão</a></li><li><a href="#passos">Primeiro leilão</a></li><li><a href="/aovivo">Leilões ao vivo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Recursos</h3><ul><li><a href="#recursos">Tudo o que o site faz</a></li><li><a href="#modelos">Modelos de página</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Preços</h3><ul><li><a href="#precos">Taxas por item</a></li><li><a href="#duvidas">Dúvidas frequentes</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Conta</h3><ul><li><a href="/entrar">Entrar</a></li><li><a href="#seguranca">Segurança</a></li></ul></div>
